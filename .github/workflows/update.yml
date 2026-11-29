@@ -56,7 +56,7 @@ jobs:
         if: always() && steps.cached_list.outputs.available == 'true'
         continue-on-error: true
         timeout-minutes: 30
-        run: python collect_1365_web.py --limit 400 --delay 1
+        run: python collect_1365_web.py --limit 400 --delay 0.25 --workers 8
 
       - name: 저장된 1365 상세정보 반영
         id: publish
