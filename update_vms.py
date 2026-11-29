@@ -113,13 +113,17 @@ def get_schedule(seq):
         value = parser.periods.get(label)
         if value is None:
             raise ValueError(f"VMS {label} 파싱 실패")
+        result[prefix + "PeriodRaw"] = value
         parts = value.split("~")
         if len(parts) != 2:
-            raise ValueError(f"VMS {label} 형식 오류")
+            parts = ("", "")
         for suffix, part in zip(("Start", "End"), parts):
             date = part.strip()
             if date:
-                datetime.strptime(date, "%Y-%m-%d")
+                try:
+                    date = datetime.strptime(date, "%Y-%m-%d").date().isoformat()
+                except ValueError:
+                    date = ""
             result[prefix + suffix] = date
     lines = [" ".join(line.split()) for line in "".join(parser.content_parts).splitlines()]
     result["description"] = "\n".join(line for line in lines if line)

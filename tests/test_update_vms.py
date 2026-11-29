@@ -108,6 +108,18 @@ class VmsCollectionTests(unittest.TestCase):
         self.assertEqual(result["recruitmentStart"], "2026-11-01")
         self.assertEqual(result["recruitmentEnd"], "")
 
+    def test_invalid_date_preserves_valid_dates_description_and_original_period(self):
+        html = '''<table><tr><th>활동기간</th><td>2026-06-1_ ~ 2027-05-31</td></tr>
+        <tr><th>모집기간</th><td>2026-06-01 ~ 2027-05-30</td></tr></table>
+        <div class="board-content">봉사 안내</div>'''
+        with patch.object(update_vms, "request", return_value=html.encode()):
+            result = update_vms.get_schedule("479724")
+        self.assertEqual(result["activityStart"], "")
+        self.assertEqual(result["activityEnd"], "2027-05-31")
+        self.assertEqual(result["activityPeriodRaw"], "2026-06-1_ ~ 2027-05-31")
+        self.assertEqual(result["recruitmentStart"], "2026-06-01")
+        self.assertEqual(result["description"], "봉사 안내")
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
