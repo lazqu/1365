@@ -25,9 +25,9 @@ def load_env():
                     os.environ.setdefault(key.strip(), val.strip().strip("'\""))
 
 load_env()
-SERVICE_KEY = os.environ.get("SERVICE_KEY")
+SERVICE_KEY = os.environ.get("V1365_SERVICE_KEY") or os.environ.get("SERVICE_KEY")
 if not SERVICE_KEY:
-    print("[ERROR] SERVICE_KEY is not set in .env file or environment variables!", file=sys.stderr)
+    print("[ERROR] V1365_SERVICE_KEY is not set in .env file or environment variables!", file=sys.stderr)
     sys.exit(1)
 
 class ProxyHandler(SimpleHTTPRequestHandler):
@@ -71,7 +71,7 @@ class ProxyHandler(SimpleHTTPRequestHandler):
 
 def run(server_class=HTTPServer, handler_class=ProxyHandler):
     print(f"[1365 Backend Proxy Server] Running on http://localhost:{PORT}")
-    print(f"Using SERVICE_KEY from .env: {SERVICE_KEY[:6]}...{SERVICE_KEY[-4:]}")
+    print("1365 API key loaded")
     httpd = server_class(("", PORT), handler_class)
     try:
         httpd.serve_forever()

@@ -1,0 +1,51 @@
+name: VMS 봉사 데이터 갱신
+
+on:
+  schedule:
+    - cron: '37 21,4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: volunteer-data-update
+  cancel-in-progress: false
+
+jobs:
+  update-vms:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: VMS 목록과 상세 일정 수집
+        id: collect
+        continue-on-error: true
+        env:
+          VMS_SERVICE_KEY: ${{ secrets.VMS_SERVICE_KEY }}
+        # 넓은 범위를 사용하지만 모든 공고가 포함됨을 보장하지 않는다.
+        # 실행당 상세 100건, 1초 간격, 7일 후 재확인한다.
+        run: >-
+          python update_vms.py
+          --areas 0101,0102,0103,0104,0105,0106,0107,0108,0109,0110,0111,0112,0113,0114,0115,0116,0117,0118
+          --start 2000-01-01 --end 2099-12-31
+          --detail-limit 100 --refresh-days 7 --delay 1
+      - name: VMS JSON과 스크립트 데이터 동기화
+        run: |
+          if [ -f vms-data.json ]; then
+            python -c 'import json; from pathlib import Path; from update_vms import save_json; p = Path("vms-data.json"); save_json(p, json.loads(p.read_text(encoding="utf-8")))'
+          fi
+      - name: 데이터 커밋 및 푸시
+        run: |
+          git config user.name "1365-Auto-Bot"
+          git config user.email "bot@github.com"
+          if [ -f vms-data.json ]; then git add vms-data.json vms-data.js; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Update VMS volunteer data"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
+      - name: 수집 오류 보고
+        if: steps.collect.outcome == 'failure'
+        run: exit 1
