@@ -75,7 +75,7 @@ class WebDetailTests(unittest.TestCase):
                 web.save_counters("1365-web", {"web_succeeded": 1})
                 write_summary("1365", listing, cache, "skipped", "failure", "success")
             result = summary.read_text(encoding="utf-8")
-            for row in ("| 목록 API 결과 | failure |", "| 웹 보완 결과 | success |", "| API 상세 보유 | 1 |", "| 웹 본문 보유 | 1 |", "| 신규 미수집 남은 건수 | 0 |", "| 웹 상세 성공 | 1 |"):
+            for row in ("| 목록 API 결과 | failure |", "| 웹 보완 결과 | success |", "| API 상세 보유 | 0 |", "| 출처 미표기 상세 보유 | 1 |", "| 웹 본문 보유 | 1 |", "| 신규 미수집 남은 건수 | 0 |", "| 웹 상세 성공 | 1 |"):
                 self.assertIn(row, result)
 
 

@@ -312,8 +312,9 @@
 
   <!-- Detail Modal -->
   <div class="modal-overlay" id="detailModal">
+    <div class="detail-dialog">
+    <button class="modal-close detail-close" id="modalClose" aria-label="상세 보기 닫기">&times;</button>
     <div class="modal-content">
-      <button class="modal-close" id="modalClose">&times;</button>
       <h3 class="modal-title" id="mTitle">봉사활동 상세 정보</h3>
 
       <div class="detail-grid">
@@ -366,6 +367,7 @@
           🔗 1365 포털에서 직접 신청하기
         </a>
       </div>
+    </div>
     </div>
   </div>
 
@@ -1890,6 +1892,7 @@
                 ${hideBadge}
                 ${adult}
                 ${youth}
+                <span class="list-deadline-badge">${dDayBadge}</span>
               </div>
               <h3 class="item-title">${isMissing && !bookmarkDetails[regNo] ? title : `<button type="button" class="item-title-button" onclick="openDetail(${regNoArgument})">${title}</button>`}</h3>
             </div>
@@ -1904,7 +1907,7 @@
                 <div class="meta-row meta-location"><span class="meta-label">지역</span><span>${locName}</span></div>
                 <div class="meta-row meta-organization"><span class="meta-label">기관</span><span>${org || '미제공'}</span></div>
                 <div class="meta-row meta-activity"><span class="meta-label">봉사기간</span><span>${progrmPeriod}</span></div>
-                <div class="meta-row meta-deadline"><span class="meta-label">모집마감</span><span>${deadline}</span>${dDayBadge}</div>
+                <div class="meta-row meta-deadline"><span class="meta-label">모집마감</span><span class="deadline-date">${deadline}</span><span class="card-deadline-badge">${dDayBadge}</span></div>
                 ${actTime ? `<div class="meta-row meta-time"><span class="meta-label">활동시간</span><span>${actTime}</span></div>` : ''}
               `}
             </div>

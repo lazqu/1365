@@ -13,8 +13,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from update_data import BASE_URL, INVALID_XML_CHARS, SERVICE_KEY, write_data, xml_to_dict
-from collection_summary import save_counters
+from update_data import BASE_URL, INVALID_XML_CHARS, LISTING_FIELDS, SERVICE_KEY, write_data, xml_to_dict, listing_snapshot
+from collection_summary import save_counters, count_request
 
 KST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent
@@ -37,6 +37,7 @@ def fetch_detail(registration_number):
     )
     for attempt in range(3):
         try:
+            count_request("1365-detail-http")
             with urllib.request.urlopen(request, timeout=45) as response:
                 raw = response.read().decode("utf-8")
             root = ET.fromstring(INVALID_XML_CHARS.sub(" ", raw))
@@ -96,31 +97,30 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
         cache = {}
 
     now = datetime.now(timezone.utc)
-    pending = []
+    queues = [[], [], [], []]
+    items_by_number = {}
     for item in listings:
         number = str(item.get("progrmRegistNo") or "")
-        if not number:
+        if not number or number in items_by_number:
             continue
+        items_by_number[number] = item
         saved = cache.get(number, {})
-        try:
-            checked_at = datetime.fromisoformat(saved.get("checkedAt", ""))
-            if checked_at.tzinfo is None:
-                raise ValueError("시간대 없음")
-        except ValueError:
-            checked_at = datetime.min.replace(tzinfo=timezone.utc)
-        if not saved.get("detail") or now - checked_at >= timedelta(days=refresh_days):
-            pending.append(number)
+        if not saved.get("detail"):
+            queues[0].append(number)
+        elif saved.get("source") == "web":
+            queues[1].append(number)
+        elif saved.get("listingChanged"):
+            queues[2].append(number)
+        elif item.get("progrmSttusSe") == "2" and (not item.get("noticeEndde") or item["noticeEndde"] >= now.astimezone(KST).strftime("%Y%m%d")):
+            queues[3].append(number)
 
-    # Finish initial collection before refreshing existing records.
-    new = [number for number in pending if not cache.get(number, {}).get("detail")]
-    stale = [number for number in pending if cache.get(number, {}).get("detail")]
-    for queue in (new, stale):
+    for queue in queues:
         queue.sort(key=lambda number: cache.get(number, {}).get("attemptedAt")
                    or cache.get(number, {}).get("checkedAt", ""))
-    pending = new + stale
-    new_numbers = set(new)
-    counters = {"pending": len(pending), "new_remaining": len(new),
-                "stale_remaining": len(stale), "attempted": 0,
+    pending = [number for queue in queues for number in queue]
+    new_numbers = set(queues[0])
+    counters = {"pending": len(pending), "new_remaining": len(queues[0]),
+                "stale_remaining": sum(map(len, queues[1:])), "attempted": 0,
                 "succeeded": 0, "failed": 0}
     save_counters("1365", counters)
     failed = 0
@@ -131,8 +131,12 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
         counters["attempted"] = attempted
         save_counters("1365", counters)
         try:
-            detail = fetch_detail(number)
-            cache[number] = {"checkedAt": datetime.now(timezone.utc).isoformat(), "source": "api", "detail": detail}
+            fetched = fetch_detail(number)
+            saved = cache.get(number, {})
+            detail = dict(saved.get("detail") or {})
+            detail.update({key: value for key, value in fetched.items() if value is not None and value != ""})
+            cache[number] = {"checkedAt": datetime.now(timezone.utc).isoformat(), "source": "api", "detail": detail,
+                             "listingSnapshot": saved.get("listingSnapshot", listing_snapshot(items_by_number[number]))}
             updated[number] = detail
             save_cache(cache_path, cache)
             counters["succeeded"] += 1
@@ -150,6 +154,7 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
         except RuntimeError as error:
             failed += 1
             cache.setdefault(number, {})["attemptedAt"] = datetime.now(timezone.utc).isoformat()
+            cache[number]["lastError"] = str(error)
             save_cache(cache_path, cache)
             print(f"[WARN] {number}: {error}", file=sys.stderr)
             counters["failed"] = failed
@@ -160,7 +165,8 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
         with list_path.open(encoding="utf-8") as source:
             output = json.load(source)
         for item in output["items"]:
-            item.update(updated.get(str(item.get("progrmRegistNo")), {}))
+            detail = updated.get(str(item.get("progrmRegistNo")), {})
+            item.update({key: value for key, value in detail.items() if key not in LISTING_FIELDS or not item.get(key)})
         write_data(output)
     print(f"1365 상세: 대상 {len(pending)}건, 시도 {attempted}건, 실패 {failed}건")
     return failed
@@ -171,7 +177,8 @@ def main():
     parser.add_argument("--list", type=Path, default=ROOT / "data" / "1365.json")
     parser.add_argument("--cache", type=Path, default=ROOT / "data" / "1365-details.json")
     parser.add_argument("--limit", type=int, default=100)
-    parser.add_argument("--refresh-days", type=int, default=7)
+    # Accepted for compatibility with existing scripts; selection no longer uses a fixed interval.
+    parser.add_argument("--refresh-days", type=int, default=7, help=argparse.SUPPRESS)
     parser.add_argument("--delay", type=float, default=0.2)
     args = parser.parse_args()
     if args.limit < 1 or args.refresh_days < 1 or args.delay < 0:
