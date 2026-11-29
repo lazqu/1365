@@ -1,5 +1,5 @@
 window.STATIC_VMS_DATA = {
-  "updatedAt": "2026-11-30T02:00:28.359319+09:00",
+  "updatedAt": "2026-11-30T02:29:03.946064+09:00",
   "totalCount": 5071,
   "query": {
     "areas": [
@@ -52480,7 +52480,7 @@ window.STATIC_VMS_DATA = {
       "areaName": "부산",
       "place": "사직장애인주간이용센터",
       "reqCnt": "0",
-      "partCnt": "6",
+      "partCnt": "7",
       "regDate": "2025-12-30",
       "actTypeName": "교육지원(학습지도 등)",
       "termType": "2",
@@ -52750,7 +52750,7 @@ window.STATIC_VMS_DATA = {
       "areaName": "부산",
       "place": "참누리장애인주간이용센터",
       "reqCnt": "10",
-      "partCnt": "7",
+      "partCnt": "8",
       "regDate": "2025-08-06",
       "actTypeName": "여가선용(각종 취미활동 등)",
       "termType": "2",
