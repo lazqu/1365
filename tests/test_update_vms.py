@@ -53,6 +53,28 @@ class VmsCollectionTests(unittest.TestCase):
             result = update_vms.get_schedule("123")
         self.assertEqual(result["detailRegion"], "")
 
+    def test_missing_dates_preserve_other_schedule_and_description(self):
+        html = '''<table><tr><th>활동기간</th><td>2026-12-28 ~ 2026-12-30</td></tr>
+        <tr><th>모집기간</th><td> ~ </td></tr></table>
+        <div class="board-content">봉사 안내</div>'''
+        with patch.object(update_vms, "request", return_value=html.encode()):
+            result = update_vms.get_schedule("123")
+        self.assertEqual(result["activityStart"], "2026-12-28")
+        self.assertEqual(result["recruitmentStart"], "")
+        self.assertEqual(result["recruitmentEnd"], "")
+        self.assertEqual(result["description"], "봉사 안내")
+
+    def test_one_missing_date_is_not_assigned_to_wrong_boundary(self):
+        html = '''<table><tr><th>활동기간</th><td> ~ 2026-12-30</td></tr>
+        <tr><th>모집기간</th><td>2026-11-01 ~ </td></tr></table>
+        <div class="board-content">봉사 안내</div>'''
+        with patch.object(update_vms, "request", return_value=html.encode()):
+            result = update_vms.get_schedule("123")
+        self.assertEqual(result["activityStart"], "")
+        self.assertEqual(result["activityEnd"], "2026-12-30")
+        self.assertEqual(result["recruitmentStart"], "2026-11-01")
+        self.assertEqual(result["recruitmentEnd"], "")
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)

@@ -110,12 +110,17 @@ def get_schedule(seq):
         raise ValueError("VMS 본문 파싱 실패")
     result = {}
     for label, prefix in (("활동기간", "activity"), ("모집기간", "recruitment")):
-        dates = re.findall(r"\d{4}-\d{2}-\d{2}", parser.periods.get(label, ""))
-        if len(dates) != 2:
+        value = parser.periods.get(label)
+        if value is None:
             raise ValueError(f"VMS {label} 파싱 실패")
-        for suffix, value in zip(("Start", "End"), dates):
-            datetime.strptime(value, "%Y-%m-%d")
-            result[prefix + suffix] = value
+        parts = value.split("~")
+        if len(parts) != 2:
+            raise ValueError(f"VMS {label} 형식 오류")
+        for suffix, part in zip(("Start", "End"), parts):
+            date = part.strip()
+            if date:
+                datetime.strptime(date, "%Y-%m-%d")
+            result[prefix + suffix] = date
     lines = [" ".join(line.split()) for line in "".join(parser.content_parts).splitlines()]
     result["description"] = "\n".join(line for line in lines if line)
     result["detailRegion"] = parser.periods.get("봉사지역", "")
