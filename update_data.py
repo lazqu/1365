@@ -198,7 +198,7 @@ def run_update():
 
 
 def merge_cached_details(output_data):
-    cache_path = os.path.join(os.path.dirname(__file__), "1365-details.json")
+    cache_path = os.path.join(os.path.dirname(__file__), "data", "1365-details.json")
     if not os.path.exists(cache_path):
         return
     with open(cache_path, encoding="utf-8") as source:
@@ -211,11 +211,13 @@ def merge_cached_details(output_data):
 
 def write_data(output_data):
 
-    out_path = os.path.join(os.path.dirname(__file__), "data.json")
+    data_dir = os.path.join(os.path.dirname(__file__), "data")
+    os.makedirs(data_dir, exist_ok=True)
+    out_path = os.path.join(data_dir, "1365.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(output_data, f, ensure_ascii=False, indent=2)
 
-    js_path = os.path.join(os.path.dirname(__file__), "data.js")
+    js_path = os.path.join(data_dir, "1365.js")
     with open(js_path, "w", encoding="utf-8") as f:
         f.write("window.STATIC_1365_DATA = ")
         json.dump(output_data, f, ensure_ascii=False, indent=2)

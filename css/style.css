@@ -86,7 +86,85 @@ header {
   border-bottom: 1px solid var(--glass-border);
   position: relative;
   z-index: 100;
-  padding: 0.85rem 2rem;
+  padding: 0.55rem 2rem;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--accent-blue);
+  color: #fff;
+  font-size: 1rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-input);
+  color: var(--text-main);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.theme-toggle:hover, .region-add:hover, .region-chip:hover {
+  background: var(--bg-card-hover);
+}
+
+.theme-toggle:focus-visible, .region-add:focus-visible, .region-chip:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.theme-icon { font-size: 1rem; line-height: 1; }
+
+.region-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.region-controls .form-control { min-width: 0; }
+
+.region-add {
+  grid-column: 1 / -1;
+  min-height: 36px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-input);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.region-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.region-chips:empty { display: none; }
+
+.region-chip {
+  max-width: 100%;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-input);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
 }
 
 .header-content {
@@ -717,12 +795,18 @@ button.sort-order-select.sort-order-flip {
   justify-content: center;
   align-items: center;
   gap: 0.4rem;
+  flex-wrap: wrap;
   z-index: 10;
 }
 
 .pagination-summary {
   min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
 }
+
+.page-jump { display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--text-muted); }
+.page-jump input { width: 4.5rem; min-height: 36px; padding: 0.3rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-input); color: var(--text-main); font: inherit; }
 
 /* Custom Scrollbars */
 .panel-sidebar::-webkit-scrollbar,

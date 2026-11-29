@@ -33,16 +33,22 @@ jobs:
           --areas 0101,0102,0103,0104,0105,0106,0107,0108,0109,0110,0111,0112,0113,0114,0115,0116,0117,0118
           --start 2000-01-01 --end 2099-12-31
           --detail-limit 1000 --refresh-days 7 --delay 1
+      - name: VMS 수집 현황 요약
+        if: always()
+        continue-on-error: true
+        env:
+          COLLECTION_STATUS: ${{ steps.collect.outcome }}
+        run: python -c 'import os; from collection_summary import write_summary; write_summary("vms", "data/vms.json", status=os.environ.get("COLLECTION_STATUS") or "skipped")'
       - name: VMS JSON과 스크립트 데이터 동기화
         run: |
-          if [ -f vms-data.json ]; then
-            python -c 'import json; from pathlib import Path; from update_vms import save_json; p = Path("vms-data.json"); save_json(p, json.loads(p.read_text(encoding="utf-8")))'
+          if [ -f data/vms.json ]; then
+            python -c 'import json; from pathlib import Path; from update_vms import save_json; p = Path("data/vms.json"); save_json(p, json.loads(p.read_text(encoding="utf-8")))'
           fi
       - name: 데이터 커밋 및 푸시
         run: |
           git config user.name "1365-Auto-Bot"
           git config user.email "bot@github.com"
-          if [ -f vms-data.json ]; then git add vms-data.json vms-data.js; fi
+          if [ -f data/vms.json ]; then git add data/vms.json data/vms.js; fi
           if ! git diff --cached --quiet; then
             git commit -m "Update VMS volunteer data"
             git pull --rebase origin "${GITHUB_REF_NAME}"

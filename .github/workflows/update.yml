@@ -1,4 +1,4 @@
-name: 1365 봉사 데이터 자동 갱신 (data.json)
+name: 1365 봉사 데이터 자동 갱신 (data/1365.json)
 
 on:
   schedule:
@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 1365 API 수집 스크립트 실행 (data.json 갱신)
+      - name: 1365 API 수집 스크립트 실행 (data/1365.json 갱신)
         env:
           V1365_SERVICE_KEY: ${{ secrets.V1365_SERVICE_KEY || secrets.SERVICE_KEY }}
         run: python update_data.py
@@ -37,6 +37,13 @@ jobs:
           V1365_SERVICE_KEY: ${{ secrets.V1365_SERVICE_KEY || secrets.SERVICE_KEY }}
         # 개발계정 1,000건 기준으로 목록 조회와 재시도를 위한 여유를 둔다.
         run: python collect_1365_details.py --limit 400
+
+      - name: 1365 수집 현황 요약
+        if: always()
+        continue-on-error: true
+        env:
+          COLLECTION_STATUS: ${{ steps.details.outcome }}
+        run: python -c 'import os; from collection_summary import write_summary; write_summary("1365", "data/1365.json", "data/1365-details.json", os.environ.get("COLLECTION_STATUS") or "skipped")'
 
       - name: 오류 진단 파일 보관
         if: always()
@@ -51,10 +58,10 @@ jobs:
         run: |
           git config --global user.name "1365-Auto-Bot"
           git config --global user.email "bot@github.com"
-          git add data.json data.js
-          if [ -f 1365-details.json ]; then git add 1365-details.json; fi
+          git add data/1365.json data/1365.js
+          if [ -f data/1365-details.json ]; then git add data/1365-details.json; fi
           if ! git diff --staged --quiet; then
-            git commit -m "🤖 [자동 갱신] 최신 1365 봉사데이터 수집 완료 (data.json & data.js)"
+            git commit -m "🤖 [자동 갱신] 최신 1365 봉사데이터 수집 완료 (data/1365.json & data/1365.js)"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push
           fi

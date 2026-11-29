@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from update_data import BASE_URL, INVALID_XML_CHARS, SERVICE_KEY, write_data, xml_to_dict
+from collection_summary import save_counters
 
 KST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent
@@ -117,18 +118,33 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
         queue.sort(key=lambda number: cache.get(number, {}).get("attemptedAt")
                    or cache.get(number, {}).get("checkedAt", ""))
     pending = new + stale
+    new_numbers = set(new)
+    counters = {"pending": len(pending), "new_remaining": len(new),
+                "stale_remaining": len(stale), "attempted": 0,
+                "succeeded": 0, "failed": 0}
+    save_counters("1365", counters)
     failed = 0
     updated = {}
     attempted = 0
     for number in pending[:limit]:
         attempted += 1
+        counters["attempted"] = attempted
+        save_counters("1365", counters)
         try:
             detail = fetch_detail(number)
             cache[number] = {"checkedAt": datetime.now(timezone.utc).isoformat(), "detail": detail}
             updated[number] = detail
             save_cache(cache_path, cache)
+            counters["succeeded"] += 1
+            if number in new_numbers:
+                counters["new_remaining"] -= 1
+            else:
+                counters["stale_remaining"] -= 1
+            save_counters("1365", counters)
         except DailyLimitExceeded as error:
             failed += 1
+            counters["failed"] = failed
+            save_counters("1365", counters)
             print(f"[WARN] {error}; 수집을 중단합니다.", file=sys.stderr)
             break
         except RuntimeError as error:
@@ -136,9 +152,11 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
             cache.setdefault(number, {})["attemptedAt"] = datetime.now(timezone.utc).isoformat()
             save_cache(cache_path, cache)
             print(f"[WARN] {number}: {error}", file=sys.stderr)
+            counters["failed"] = failed
+            save_counters("1365", counters)
         if delay:
             time.sleep(delay)
-    if updated and list_path.resolve() == (ROOT / "data.json").resolve():
+    if updated and list_path.resolve() == (ROOT / "data" / "1365.json").resolve():
         with list_path.open(encoding="utf-8") as source:
             output = json.load(source)
         for item in output["items"]:
@@ -150,8 +168,8 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--list", type=Path, default=ROOT / "data.json")
-    parser.add_argument("--cache", type=Path, default=ROOT / "1365-details.json")
+    parser.add_argument("--list", type=Path, default=ROOT / "data" / "1365.json")
+    parser.add_argument("--cache", type=Path, default=ROOT / "data" / "1365-details.json")
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--refresh-days", type=int, default=7)
     parser.add_argument("--delay", type=float, default=0.2)
