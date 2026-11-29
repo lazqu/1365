@@ -51,6 +51,12 @@ def fetch_detail(registration_number):
             if str(detail.get("progrmRegistNo")) != str(registration_number):
                 raise RuntimeError("상세정보의 공고 번호가 일치하지 않습니다")
             return detail
+        except urllib.error.HTTPError as error:
+            if error.code == 429:
+                raise DailyLimitExceeded("1365 API 호출 한도 초과") from None
+            if attempt == 2:
+                raise RuntimeError(f"상세정보 HTTP 오류 ({error.code})") from None
+            time.sleep(2 ** attempt)
         except (urllib.error.URLError, OSError, UnicodeError, ET.ParseError) as error:
             if attempt == 2:
                 raise RuntimeError("상세정보 요청 실패") from error

@@ -2,6 +2,7 @@ import io
 import json
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -30,18 +31,35 @@ class DetailTests(unittest.TestCase):
                 patch("urllib.request.urlopen", return_value=io.BytesIO(response)):
             with self.assertRaises(collector.DailyLimitExceeded):
                 collector.fetch_detail("1")
+        http_error = urllib.error.HTTPError("https://example.invalid", 429, "limit", {}, None)
+        with patch.object(collector, "SERVICE_KEY", "key"), \
+                patch("urllib.request.urlopen", side_effect=http_error) as request:
+            with self.assertRaises(collector.DailyLimitExceeded):
+                collector.fetch_detail("1")
+            self.assertEqual(request.call_count, 1)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            listings, cache = root / "list.json", root / "cache.json"
+            listings, cache = root / "data.json", root / "cache.json"
             listings.write_text(json.dumps({"items": [
                 {"progrmRegistNo": "1"}, {"progrmRegistNo": "2"}, {"progrmRegistNo": "3"}
             ]}), encoding="utf-8")
-            with patch.object(collector, "fetch_detail", side_effect=[
-                {"progrmRegistNo": "1"}, collector.DailyLimitExceeded("limit")
-            ]) as fetch:
+            with patch.object(collector, "ROOT", root), \
+                    patch.object(update_data, "__file__", str(root / "update_data.py")), \
+                    patch.object(collector, "fetch_detail", side_effect=[
+                        {"progrmRegistNo": "1", "progrmCn": "saved"},
+                        collector.DailyLimitExceeded("limit")
+                    ]) as fetch:
                 self.assertEqual(collector.collect(listings, cache, 3, 7, 0), 1)
             self.assertEqual(fetch.call_count, 2)
             self.assertIn("1", json.loads(cache.read_text(encoding="utf-8")))
+            self.assertEqual(json.loads(listings.read_text(encoding="utf-8"))["items"][0]["progrmCn"], "saved")
+            self.assertTrue((root / "data.js").exists())
+
+    def test_main_reports_collection_failure(self):
+        with patch.object(collector, "SERVICE_KEY", "key"), \
+                patch.object(collector, "collect", return_value=1), \
+                patch("sys.argv", ["collect_1365_details.py"]):
+            self.assertEqual(collector.main(), 1)
 
     def test_empty_and_mismatched_responses_are_rejected(self):
         for item in ("", "<item><progrmRegistNo>other</progrmRegistNo></item>"):
