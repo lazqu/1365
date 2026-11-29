@@ -111,7 +111,7 @@ class DetailTests(unittest.TestCase):
             listings = root / "list.json"
             cache = root / "cache.json"
             listings.write_text(json.dumps({"items": [
-                {"progrmRegistNo": "1"}, {"progrmRegistNo": "2"}
+                {"progrmRegistNo": "1", "progrmSttusSe": "2"}, {"progrmRegistNo": "2"}
             ]}), encoding="utf-8")
             cache.write_text(json.dumps({"1": {"detail": {"progrmCn": "old"}}}), encoding="utf-8")
             with patch.object(collector, "fetch_detail", side_effect=RuntimeError("failure")):
@@ -119,6 +119,47 @@ class DetailTests(unittest.TestCase):
             saved = json.loads(cache.read_text(encoding="utf-8"))
             self.assertEqual(saved["1"]["detail"]["progrmCn"], "old")
             self.assertIn("attemptedAt", saved["2"])
+
+    def test_priorities_and_web_content_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            listings, cache = root / "list.json", root / "cache.json"
+            listings.write_text(json.dumps({"items": [
+                {"progrmRegistNo": "1", "progrmSttusSe": "2"},
+                {"progrmRegistNo": "2"}, {"progrmRegistNo": "3"},
+                {"progrmRegistNo": "4", "progrmSttusSe": "2"}]}), encoding="utf-8")
+            cache.write_text(json.dumps({
+                "1": {"source": "api", "listingChanged": True, "detail": {"progrmCn": "old"}},
+                "2": {"source": "web", "detail": {"progrmCn": "web text"}},
+                "4": {"source": "api", "detail": {"progrmCn": "current"}}}), encoding="utf-8")
+            with patch.object(collector, "fetch_detail", side_effect=lambda n: {"progrmRegistNo": n, "progrmCn": ""}) as fetch:
+                collector.collect(listings, cache, 4, 7, 0)
+            self.assertEqual([c.args[0] for c in fetch.call_args_list], ["3", "2", "1", "4"])
+            saved = json.loads(cache.read_text(encoding="utf-8"))
+            self.assertEqual(saved["2"]["detail"]["progrmCn"], "web text")
+            self.assertNotIn("listingChanged", saved["1"])
+
+    def test_listing_change_tracking_initializes_then_detects(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory) / "cache.json"
+            cache.write_text(json.dumps({"1": {"detail": {"progrmCn": "x"}}}), encoding="utf-8")
+            first = [{"progrmRegistNo": "1", "progrmSj": "before"}]
+            update_data.track_listing_changes(first, str(cache))
+            self.assertNotIn("listingChanged", json.loads(cache.read_text(encoding="utf-8"))["1"])
+            update_data.track_listing_changes([{"progrmRegistNo": "1", "progrmSj": "after"}], str(cache))
+            self.assertTrue(json.loads(cache.read_text(encoding="utf-8"))["1"]["listingChanged"])
+
+    def test_http_request_counter_includes_retries(self):
+        response = (b"<response><header><resultCode>00</resultCode></header>"
+                    b"<body><items><item><progrmRegistNo>1</progrmRegistNo></item></items></body></response>")
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.dict("os.environ", {"RUNNER_TEMP": directory}), \
+                patch.object(collector, "SERVICE_KEY", "key"), \
+                patch.object(collector.time, "sleep"), \
+                patch("urllib.request.urlopen", side_effect=[urllib.error.URLError("timeout"), io.BytesIO(response)]):
+            collector.fetch_detail("1")
+            counters = json.loads((Path(directory) / "volunteer-1365-detail-http-counters.json").read_text(encoding="utf-8"))
+            self.assertEqual(counters["requests"], 2)
 
     def test_successful_detail_is_published_and_reused_on_next_list(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -7,12 +7,48 @@ import urllib.error
 import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
+import tempfile
 from datetime import datetime, timezone, timedelta
+from collection_summary import count_request
 
 KST = timezone(timedelta(hours=9))
 
 BASE_URL = "https://apis.data.go.kr/1741000/volunteerPartcptnService"
 MAX_ATTEMPTS = 3
+LISTING_FIELDS = ("progrmSj", "noticeBgnde", "noticeEndde", "progrmBgnde", "progrmEndde", "actPlace", "nanmmbyNm", "mnnstNm", "progrmSttusSe")
+
+
+def listing_snapshot(item):
+    return {field: item[field] for field in LISTING_FIELDS if field in item}
+
+
+def track_listing_changes(items, cache_path):
+    if not os.path.exists(cache_path):
+        return
+    with open(cache_path, encoding="utf-8") as source:
+        cache = json.load(source)
+    changed = False
+    for item in items:
+        saved = cache.get(str(item.get("progrmRegistNo") or ""))
+        if not saved or not saved.get("detail"):
+            continue
+        snapshot = listing_snapshot(item)
+        previous = saved.get("listingSnapshot")
+        if previous is not None and any(previous.get(k) != snapshot.get(k) for k in previous.keys() & snapshot.keys()):
+            saved["listingChanged"] = True
+        if previous != snapshot:
+            saved["listingSnapshot"] = snapshot
+            changed = True
+    if changed:
+        directory = os.path.dirname(cache_path)
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory, delete=False) as output:
+            temporary = output.name
+            json.dump(cache, output, ensure_ascii=False)
+        try:
+            os.replace(temporary, cache_path)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
 # XML 1.0 permits tab, LF, CR, U+0020–D7FF, U+E000–FFFD and
 # U+10000–10FFFF. Replace only characters outside these ranges.
 INVALID_XML_CHARS = re.compile(
@@ -87,6 +123,7 @@ def fetch_page(page_no=1, page_size=10000):
     for attempt in range(1, MAX_ATTEMPTS + 1):
         print(f"[{datetime.now(KST).strftime('%Y-%m-%d %H:%M:%S')}] API 수집 요청 (page {page_no}, 시도 {attempt}/{MAX_ATTEMPTS})...")
         try:
+            count_request("1365-list-http")
             with urllib.request.urlopen(req, timeout=45) as response:
                 raw_data = response.read()
                 response_headers = dict(response.headers.items()) if hasattr(response, "headers") else {}
@@ -192,6 +229,7 @@ def run_update():
         "items": final_items
     }
 
+    track_listing_changes(final_items, os.path.join(os.path.dirname(__file__), "data", "1365-details.json"))
     merge_cached_details(output_data)
     write_data(output_data)
     print(f"[SUCCESS] Total {len(final_items)} items collected ({now_str})")

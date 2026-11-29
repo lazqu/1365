@@ -18,6 +18,17 @@ def save_counters(source, counters):
         os.replace(temporary, path)
 
 
+def count_request(source):
+    path = counter_path(source)
+    if path:
+        try:
+            counters = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            counters = {}
+        counters["requests"] = counters.get("requests", 0) + 1
+        save_counters(source, counters)
+
+
 def write_summary(source, data_path, cache_path=None, status="unknown", list_status=None, web_status=None):
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not summary_path:
@@ -30,6 +41,10 @@ def write_summary(source, data_path, cache_path=None, status="unknown", list_sta
         web_file = counter_path("1365-web")
         if web_file and web_file.exists():
             counters.update(json.loads(web_file.read_text(encoding="utf-8")))
+        for suffix, key in (("list-http", "list_http"), ("detail-http", "detail_http")):
+            path = counter_path("1365-" + suffix)
+            if path and path.exists():
+                counters[key] = json.loads(path.read_text(encoding="utf-8")).get("requests", 0)
     rows = [("수집 단계 결과", status)]
     if list_status is not None:
         rows.append(("목록 API 결과", list_status))
@@ -47,7 +62,8 @@ def write_summary(source, data_path, cache_path=None, status="unknown", list_sta
         rows.extend([("목록 전체", len(items)), ("상세 수집 완료", completed),
                      ("상세 미수집", len(items) - completed)])
         if source == "1365":
-            rows.extend([("API 상세 보유", completed - web_count), ("웹 본문 보유", web_count)])
+            api_count = sum(cache.get(str(item.get("progrmRegistNo") or ""), {}).get("source") == "api" and bool(cache.get(str(item.get("progrmRegistNo") or ""), {}).get("detail")) for item in items)
+            rows.extend([("API 상세 보유", api_count), ("출처 미표기 상세 보유", completed - web_count - api_count), ("웹 본문 보유", web_count)])
             if "new_remaining" in counters:
                 counters["new_remaining"] = len(items) - completed
     except (OSError, ValueError, KeyError, TypeError):
@@ -57,6 +73,9 @@ def write_summary(source, data_path, cache_path=None, status="unknown", list_sta
                        ("stale_remaining", "재확인 대기 남은 건수"), ("attempted", "상세 시도"),
                        ("succeeded", "상세 성공"), ("failed", "상세 실패"),
                        ("api_requests", "목록 API 요청"), ("detail_requests", "상세 페이지 요청")):
+        if key in counters:
+            rows.append((label, counters[key]))
+    for key, label in (("list_http", "1365 목록 API HTTP 요청"), ("detail_http", "1365 상세 API HTTP 요청")):
         if key in counters:
             rows.append((label, counters[key]))
     for key, label in (("web_pending", "웹 수집 시작 시 대기"), ("web_attempted", "웹 상세 시도"),
