@@ -1,13 +1,39 @@
 import json
+import io
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import update_vms
+from collection_summary import write_summary
 
 
 class VmsCollectionTests(unittest.TestCase):
+    def test_request_counts_retries_separately_by_endpoint(self):
+        with patch.dict("os.environ", {"RUNNER_TEMP": self.directory.name}), \
+                patch.object(update_vms.time, "sleep"), \
+                patch.object(update_vms.urllib.request, "urlopen", side_effect=[
+                    OSError("retry"), io.BytesIO(b"ok"), io.BytesIO(b"detail")]):
+            update_vms.request_counters.clear()
+            self.assertEqual(update_vms.request(update_vms.API_URL), b"ok")
+            self.assertEqual(update_vms.request(update_vms.DETAIL_URL + "1"), b"detail")
+        self.assertEqual(update_vms.request_counters["api_requests"], 2)
+        self.assertEqual(update_vms.request_counters["detail_requests"], 1)
+
+    def test_summary_reports_collection_and_request_counts_on_partial_failure(self):
+        output = Path(self.directory.name) / "report.md"
+        pages = lambda *args: ([{"seq": "1"}, {"seq": "2"}], 2) if args[1] == "0101" else ([], 0)
+        with patch.dict("os.environ", {"RUNNER_TEMP": self.directory.name, "GITHUB_STEP_SUMMARY": str(output)}), \
+                patch("sys.argv", self.args), patch.object(update_vms, "get_page", side_effect=pages), \
+                patch.object(update_vms, "get_schedule", side_effect=RuntimeError("failure")):
+            self.assertEqual(update_vms.main(), 1)
+            write_summary("vms", self.output, status="failure")
+        report = output.read_text(encoding="utf-8")
+        for row in ("| 목록 전체 | 2 |", "| 상세 미수집 | 2 |", "| 상세 시도 | 1 |",
+                    "| 상세 성공 | 0 |", "| 상세 실패 | 1 |", "| 목록 API 요청 | 0 |"):
+            self.assertIn(row, report)
+
     def test_save_retries_transient_permission_error(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "vms-data.json"

@@ -8,17 +8,37 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('volunteer_theme') || 'dark'; }
     catch (e) { document.documentElement.dataset.theme = 'dark'; }
   </script>
-  <title>1365 자원봉사 탐색기 (개선판)</title>
+  <title>자원봉사 탐색기</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
   <script src="area_mapper.js"></script>
-  <script src="data.js"></script>
-  <script src="vms-data.js"></script>
+  <script src="data/1365.js"></script>
+  <script src="data/vms.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/mobile.css">
+  <style>
+    .sort-popover { position: relative; }
+    .sort-popover summary { cursor: pointer; list-style: none; padding: 0.35rem 0.7rem; }
+    .sort-popover summary::-webkit-details-marker { display: none; }
+    .sort-popover-content {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.4rem);
+      z-index: 100;
+      width: min(360px, calc(100vw - 2rem));
+      max-height: 65vh;
+      overflow-y: auto;
+      padding: 0.85rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+    .sort-popover-content > .form-group { margin-bottom: 0; }
+  </style>
   <script src="js/mobile-ui.js" defer></script>
 </head>
 
@@ -27,27 +47,14 @@
   <header>
     <div class="header-content">
       <div class="brand">
-        <div class="brand-logo">1365</div>
-        <div>
-          <div class="brand-title" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-            <span>1365 자원봉사 탐색기 (개선판)</span>
-            <span
-              style="font-size: 0.72rem; background: var(--accent-blue); color: #ffffff; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700;">v2.0.0
-              Static</span>
-          </div>
-          <div class="brand-sub">Area Mapper 엔진 이식 & 브라우저 인메모리 반응형 필터링 & ⭐ 개인화 동기화 지원</div>
-        </div>
+        <span class="brand-mark" aria-hidden="true">♥</span>
+        <div class="brand-title">자원봉사 탐색기</div>
       </div>
-      <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
-        <button type="button" id="themeToggle" class="btn-detail" aria-label="화면 테마 전환">라이트 모드</button>
-        <!-- <button id="btnOpenSync" type="button" class="btn-detail" style="background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: #60a5fa; font-weight: 600; padding: 0.45rem 0.85rem; font-size: 0.825rem; display: none; align-items: center; gap: 0.35rem;" onclick="openSyncModal()">
-          📱 모바일 동기화 & 백업
-        </button> -->
-        <div class="badge-status">
-          <span class="badge-dot"></span>
-          Static Database Loaded
-        </div>
-      </div>
+      <button type="button" id="themeToggle" class="theme-toggle" role="switch" aria-label="라이트 모드" aria-checked="false">
+        <span class="theme-toggle-label" aria-hidden="true">다크</span>
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+        <span class="theme-toggle-label" aria-hidden="true">라이트</span>
+      </button>
     </div>
   </header>
 
@@ -71,16 +78,12 @@
         style="background: var(--glass-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem; margin-bottom: 1.25rem;">
         <div
           style="font-size: 0.825rem; font-weight: 700; color: var(--accent-emerald); display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem;">
-          <span>⚡ 정적 데이터베이스 로드됨</span>
+          <span>수집 데이터</span>
         </div>
         <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.6rem;">
-          수집 건수: <strong id="staticCountBadge" style="color: var(--accent-blue);">0</strong>건<br>
-          <span id="staticTimeBadge">📅 수집 시각: 확인 중...</span>
+          1365 <strong id="staticCountBadge" style="color: var(--accent-blue);">0</strong>건 <span id="staticTimeBadge"></span><br>
+          VMS <strong id="staticVmsCount" style="color: var(--accent-blue);">확인 중</strong> <span id="vmsTimeBadge"></span>
         </div>
-        <button type="button" class="btn-submit" id="btnReload" onclick="reloadStaticData()"
-          style="padding: 0.45rem 0.75rem; font-size: 0.78rem; margin: 0; width: 100%;">
-          🔄 데이터 다시 읽기 (새로고침)
-        </button>
       </div>
 
         <!-- 반응형 필터 -->
@@ -112,17 +115,12 @@
             </label>
             <label class="checkbox-label"><input type="checkbox" id="hideExpired"><span>모집 기간이 지난 공고 숨기기</span></label>
           </div>
-          <small>성인 가능 선택 시 성인 여부가 제공되지 않는 VMS 공고는 제외됩니다.</small>
+          <small>VMS는 성인 가능 여부를 제공하지 않아 원문에서 확인해 주세요.</small>
         </div>
 
         <div class="form-group">
-          <label for="serviceCategory">봉사 분야</label>
-          <select id="serviceCategory" class="form-control"><option value="">전체 분야</option></select>
-        </div>
-
-        <div class="form-group">
-          <label>지역 선택 (Area Mapper 연동)</label>
-          <div class="form-row">
+          <label>지역 선택</label>
+          <div class="region-controls">
             <select id="sidoSelect" class="form-control" aria-label="시·도 선택">
               <option value="">전국 (시/도 전체)</option>
               <option value="6110000">서울특별시</option>
@@ -144,10 +142,25 @@
               <option value="6500000">제주도</option>
             </select>
             <select id="districtSelect" class="form-control" aria-label="시·군·구 선택"><option value="">시·도 전체</option></select>
-            <button type="button" id="addRegion">지역 추가</button>
+            <button type="button" id="addRegion" class="region-add">지역 추가</button>
           </div>
-          <div id="selectedRegions"></div>
+          <div id="selectedRegions" class="region-chips" aria-label="선택한 지역"></div>
           <div id="regionMigrationNotice" role="status"></div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-header-row">
+            <label style="font-weight: 600; display: flex; align-items: center; gap: 0.35rem;">
+              <span>📅 활동 지정일 (Target Date)</span>
+            </label>
+            <label class="toggle-switch-wrapper" title="활동 지정일 필터 전원 On/Off">
+              <span id="dateStatusBadge" style="font-size: 0.72rem; color: var(--accent-amber); font-weight: 600;"></span>
+              <input type="checkbox" id="useTargetDate" class="toggle-checkbox" checked>
+              <span class="toggle-switch"></span>
+            </label>
+          </div>
+          <input type="date" id="targetDate" class="form-control" aria-label="활동 지정일" max="9999-12-31" style="transition: opacity 0.25s;">
+          <small id="activityDateNotice" style="display:none">활동기간을 확인하지 못한 공고는 결과에서 제외됩니다.</small>
         </div>
 
         <div class="form-group">
@@ -176,44 +189,17 @@
         </div>
 
         <div class="form-group">
-          <div class="form-header-row">
-            <label style="font-weight: 600; display: flex; align-items: center; gap: 0.35rem;">
-              <span>📅 활동 지정일 (Target Date)</span>
-            </label>
-            <label class="toggle-switch-wrapper" title="활동 지정일 필터 전원 On/Off">
-              <span id="dateStatusBadge" style="font-size: 0.72rem; color: var(--accent-amber); font-weight: 600;"></span>
-              <input type="checkbox" id="useTargetDate" class="toggle-checkbox" checked>
-              <span class="toggle-switch"></span>
-            </label>
+          <div id="category1365Group">
+            <label for="serviceCategory">1365 봉사 분야</label>
+            <select id="serviceCategory" class="form-control"><option value="">전체 분야</option></select>
           </div>
-          <input type="date" id="targetDate" class="form-control" aria-label="활동 지정일" max="9999-12-31" style="transition: opacity 0.25s;">
-          <small id="activityDateNotice" style="display:none">활동기간을 확인하지 못한 VMS 공고는 결과에서 제외됩니다.</small>
+          <div id="categoryVmsGroup">
+            <label for="vmsCategory">VMS 활동 분야</label>
+            <select id="vmsCategory" class="form-control"><option value="">전체 분야</option></select>
+          </div>
+          <small>전체 탭에서 분야를 선택하면 선택한 출처의 분야에 해당하는 공고만 표시됩니다.</small>
         </div>
 
-        <div class="form-group">
-          <div class="form-header-row" style="margin-bottom: 0.4rem;">
-            <label style="font-weight: 600; margin-bottom: 0; display: flex; align-items: center; gap: 0.35rem;">
-              <span>🔀 정렬</span>
-            </label>
-            <label class="toggle-switch-wrapper" title="정렬 기능 전원 On/Off (끄면 원천 수집 순서로 표시)">
-              <span id="sortStatusBadge" style="font-size: 0.72rem; color: var(--accent-amber); font-weight: 600;"></span>
-              <input type="checkbox" id="useSorting" class="toggle-checkbox" checked>
-              <span class="toggle-switch"></span>
-            </label>
-          </div>
-          <div id="sortControlsWrapper" style="transition: opacity 0.25s;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
-              <button type="button" class="btn-reset-chip" onclick="resetSortRules()" title="기존 1차 마감일 순으로 정렬 초기화">
-                🔄 정렬 초기화
-              </button>
-              <span style="font-size: 0.72rem; color: var(--text-muted);">⠿ 드래그하여 순서 변경</span>
-            </div>
-            <div id="sortBlocksList" class="sort-blocks-list"></div>
-            <button type="button" id="btnAddSort" class="btn-add-sort" onclick="addSortRule()">
-              <span>➕ 정렬 기준 추가</span>
-            </button>
-          </div>
-        </div>
       </div><!-- /sidebar-content-wrapper -->
     </section>
 
@@ -228,7 +214,7 @@
           <h2 class="panel-title" id="resultsPanelTitle" style="margin-bottom: 0; border: none; padding: 0;">📊 자원봉사 목록
           </h2>
           <div id="resultsCountInfo" style="font-size: 0.825rem; color: var(--text-muted);">
-            원천 수집: <strong id="totalCount" style="color: var(--accent-blue);">0</strong>건 | ⚡ 필터링 적용: <strong
+            검색 결과 <strong
               id="filteredCount" style="color: var(--accent-emerald); font-size: 0.95rem;">0</strong>건
           </div>
 
@@ -266,6 +252,39 @@
           <button class="tab-btn" id="tabBookmark">⭐ 관심 (<span id="bookmarkCount">0</span>)</button>
           <button class="tab-btn" id="tabHidden">🚫 숨김 (<span id="hiddenCount">0</span>)</button>
         </div>
+        <div class="view-mode-toggle" role="group" aria-label="결과 보기 방식">
+          <button type="button" class="view-mode-btn" data-view-mode="card" aria-pressed="true">카드형</button>
+          <button type="button" class="view-mode-btn" data-view-mode="list" aria-pressed="false">리스트형</button>
+        </div>
+        <details class="sort-popover">
+          <summary class="btn-filter-popover">🔀 정렬 설정</summary>
+          <div class="sort-popover-content">
+        <div class="form-group">
+          <div class="form-header-row" style="margin-bottom: 0.4rem;">
+            <label style="font-weight: 600; margin-bottom: 0; display: flex; align-items: center; gap: 0.35rem;">
+              <span>🔀 정렬</span>
+            </label>
+            <label class="toggle-switch-wrapper" title="정렬 기능 전원 On/Off (끄면 원천 수집 순서로 표시)">
+              <span id="sortStatusBadge" style="font-size: 0.72rem; color: var(--accent-amber); font-weight: 600;"></span>
+              <input type="checkbox" id="useSorting" class="toggle-checkbox" checked>
+              <span class="toggle-switch"></span>
+            </label>
+          </div>
+          <div id="sortControlsWrapper" style="transition: opacity 0.25s;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
+              <button type="button" class="btn-reset-chip" onclick="resetSortRules()" title="기존 1차 마감일 순으로 정렬 초기화">
+                🔄 정렬 초기화
+              </button>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">⠿ 드래그하여 순서 변경</span>
+            </div>
+            <div id="sortBlocksList" class="sort-blocks-list"></div>
+            <button type="button" id="btnAddSort" class="btn-add-sort" onclick="addSortRule()">
+              <span>➕ 정렬 기준 추가</span>
+            </button>
+          </div>
+        </div>
+          </div>
+        </details>
       </div>
 
       <!-- 독립 내부 스크롤 영역 -->
@@ -432,8 +451,7 @@
     const themeToggle = document.getElementById('themeToggle');
     function updateThemeButton() {
       const isLight = document.documentElement.dataset.theme === 'light';
-      themeToggle.textContent = isLight ? '다크 모드' : '라이트 모드';
-      themeToggle.setAttribute('aria-pressed', String(isLight));
+      themeToggle.setAttribute('aria-checked', String(isLight));
     }
     themeToggle.addEventListener('click', () => {
       const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
@@ -449,6 +467,8 @@
     document.querySelectorAll('[data-source]').forEach(button => {
       button.addEventListener('click', () => {
         sourceFilter = button.dataset.source;
+        document.getElementById('category1365Group').hidden = sourceFilter === 'vms';
+        document.getElementById('categoryVmsGroup').hidden = sourceFilter === '1365';
         document.querySelectorAll('[data-source]').forEach(other => {
           const selected = other === button;
           other.classList.toggle('active', selected);
@@ -466,6 +486,27 @@
     let currentPage = 1;
     let currentFilteredItems = [];
     let selectedRegions = [];
+    let resultView = 'card';
+    try {
+      if (localStorage.getItem('volunteer_result_view') === 'list') resultView = 'list';
+    } catch (e) { }
+
+    function setResultView(view) {
+      resultView = view === 'list' ? 'list' : 'card';
+      try { localStorage.setItem('volunteer_result_view', resultView); } catch (e) { }
+      document.getElementById('resultsContainer').classList.toggle('list-view', resultView === 'list');
+      document.querySelectorAll('[data-view-mode]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.viewMode === resultView));
+      });
+      renderCardsList();
+    }
+    document.querySelectorAll('[data-view-mode]').forEach(button => {
+      button.addEventListener('click', () => setResultView(button.dataset.viewMode));
+    });
+    document.getElementById('resultsContainer').classList.toggle('list-view', resultView === 'list');
+    document.querySelectorAll('[data-view-mode]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.viewMode === resultView));
+    });
 
     function renderRegions() {
       const container = document.getElementById('selectedRegions');
@@ -473,7 +514,9 @@
       selectedRegions.forEach((region, index) => {
         const button = document.createElement('button');
         button.type = 'button';
+        button.className = 'region-chip';
         button.textContent = `${AREA_MAPPER.SIDO_MAP[region.sido]} ${region.gugun ? AREA_MAPPER.COMPOSITE_GUGUN[`${region.sido}_${region.gugun}`] || region.gugun : '전체'} ×`;
+        button.setAttribute('aria-label', button.textContent.replace(/ ×$/, '') + ' 삭제');
         button.addEventListener('click', () => { selectedRegions.splice(index, 1); renderRegions(); applyFiltersAndRender(); });
         container.appendChild(button);
       });
@@ -720,7 +763,8 @@
           adultPosbl: document.getElementById('adultPosbl')?.checked || false,
           youthPosbl: document.getElementById('youthPosbl')?.checked || false,
           selectedRegions,
-          serviceCategory: document.getElementById('serviceCategory').value,
+          serviceCategory: document.getElementById('serviceCategory').value || document.getElementById('serviceCategory').dataset.saved || '',
+          vmsCategory: document.getElementById('vmsCategory').value || document.getElementById('vmsCategory').dataset.saved || '',
           hideExpired: document.getElementById('hideExpired')?.checked || false,
           keywordFields: Array.from(document.querySelectorAll('#keywordFields input:checked'), el => el.value),
           sidoSelect: document.getElementById('sidoSelect')?.value || '',
@@ -746,6 +790,8 @@
         const state = JSON.parse(saved);
         document.getElementById('serviceCategory').dataset.saved = state.serviceCategory || '';
         document.getElementById('serviceCategory').value = state.serviceCategory || '';
+        document.getElementById('vmsCategory').dataset.saved = state.vmsCategory || '';
+        document.getElementById('vmsCategory').value = state.vmsCategory || '';
 
         if (Array.isArray(state.selectedRegions)) {
           selectedRegions = state.selectedRegions.filter(r => r && AREA_MAPPER.SIDO_MAP[r.sido]);
@@ -842,6 +888,9 @@
       if (youth) youth.checked = false;
       document.getElementById('hideExpired').checked = false;
       document.getElementById('serviceCategory').value = '';
+      document.getElementById('serviceCategory').dataset.saved = '';
+      document.getElementById('vmsCategory').value = '';
+      document.getElementById('vmsCategory').dataset.saved = '';
       document.querySelectorAll('#keywordFields input').forEach(el => { el.checked = el.value === 'progrmSj'; });
 
       const sido = document.getElementById('sidoSelect');
@@ -919,7 +968,7 @@
 
     // Configuration (Hybrid Switch)
     const CONFIG = {
-      // false: Static data.json (0.01s super fast, $0 server cost)
+      // false: Static 1365 data
       // true : Backend python server.py via /api/volunteer
       USE_BACKEND_SERVER: false
     };
@@ -992,7 +1041,7 @@
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(pkg, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `1365_settings_backup_${new Date().toISOString().slice(0, 10)}.json`);
+      downloadAnchor.setAttribute("download", `volunteer_settings_backup_${new Date().toISOString().slice(0, 10)}.json`);
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
@@ -1165,11 +1214,11 @@
       if (tElem) tElem.textContent = latestTotalCount.toLocaleString();
 
       const badgeElem = document.getElementById('staticCountBadge');
-      if (badgeElem) badgeElem.textContent = latestTotalCount.toLocaleString();
+      if (badgeElem) badgeElem.textContent = items.length.toLocaleString();
 
       const timeFormatted = formatUpdateTime(data.updatedAt);
       const timeElem = document.getElementById('staticTimeBadge');
-      if (timeElem) timeElem.textContent = `📅 수집 시각: ${timeFormatted}`;
+      if (timeElem) timeElem.textContent = `· ${timeFormatted}`;
 
       windowRawData.forEach(item => {
         if (bookmarks.includes(item.progrmRegistNo)) {
@@ -1186,35 +1235,12 @@
       return true;
     }
 
-    async function reloadStaticData() {
-      const btnReload = document.getElementById('btnReload');
-      if (btnReload) btnReload.textContent = '🔄 데이터 다시 읽는 중...';
-
-      let success = false;
-      try {
-        const resp = await fetch('./data.json?t=' + Date.now());
-        if (resp.ok) {
-          const data = await resp.json();
-          success = loadStaticDataFromObj(data);
-        }
-      } catch (e) {
-        console.warn("Reload fetch error:", e);
-      }
-
-      if (!success && window.STATIC_1365_DATA) {
-        success = loadStaticDataFromObj(window.STATIC_1365_DATA);
-      }
-
-      if (btnReload) btnReload.textContent = '🔄 데이터 다시 읽기 (새로고침)';
-      await loadVmsData();
-    }
-
     async function loadVmsData() {
       try {
         let data = null;
         if (window.location.protocol !== 'file:') {
           try {
-            const response = await fetch('./vms-data.json?t=' + Date.now());
+            const response = await fetch('./data/vms.json?t=' + Date.now());
             if (response.ok) data = await response.json();
           } catch (error) {
             console.warn('VMS JSON을 불러오지 못해 저장된 데이터를 확인합니다.', error);
@@ -1240,15 +1266,17 @@
           let sidoCode = vmsSidoCodes[area] || '';
           let gugunCode = '';
           const detailRegion = String(item.detailRegion || '').trim();
-          if (area === '전남광주' && detailRegion) {
+          if (detailRegion && (sidoCode || area === '전남광주')) {
             const tokens = detailRegion.match(/[가-힣]+(?:시|군|구)/g) || [];
-            const matches = tokens.flatMap(token => districtCodes.get(token) || []);
-            if (matches.length === 1 && /^(6290000|6460000)_/.test(matches[0])) {
-              [sidoCode, gugunCode] = matches[0].split('_');
+            const matches = [...new Set(tokens.flatMap(token => districtCodes.get(token) || []))];
+            const eligible = sidoCode ? matches.filter(code => code.startsWith(sidoCode + '_')) : matches;
+            if (eligible.length === 1 && (sidoCode || /^(6290000|6460000)_/.test(eligible[0]))) {
+              [sidoCode, gugunCode] = eligible[0].split('_');
             }
           }
           return {
             source: 'vms', progrmRegistNo: 'vms:' + item.seq,
+            vmsCategory: item.actTypeName || '',
             progrmSj: item.title || '', nanmmbyNm: item.reqName || item.centName || '',
             locationName: detailRegion || area || '지역 확인 필요', sidoCd: sidoCode, gugunCd: gugunCode,
             actPlace: item.place || '', progrmCn: item.description || '', progrmSttusSe: item.status === '1' ? '2' : '3',
@@ -1261,7 +1289,16 @@
           };
         });
         windowRawData = windowRawData.filter(item => item.source !== 'vms').concat(vmsItems);
+        const categorySelect = document.getElementById('vmsCategory');
+        const categoryValue = categorySelect.value || categorySelect.dataset.saved || '';
+        categorySelect.replaceChildren(new Option('전체 분야', ''));
+        [...new Set(vmsItems.map(item => item.vmsCategory).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b, 'ko'))
+          .forEach(name => categorySelect.add(new Option(name, name)));
+        categorySelect.value = categoryValue;
         latestTotalCount = windowRawData.length;
+        document.getElementById('staticVmsCount').textContent = vmsItems.length.toLocaleString() + '건';
+        document.getElementById('vmsTimeBadge').textContent = `· ${formatUpdateTime(data.updatedAt)}`;
         applyFiltersAndRender();
       } catch (error) {
         console.warn('VMS 데이터를 불러오지 못했습니다.', error);
@@ -1290,16 +1327,16 @@
 
       if (initDataLoad()) return;
 
-      // Fetch ./data.json fallback
+      // Fetch 1365 JSON fallback
       if (!CONFIG.USE_BACKEND_SERVER) {
         try {
-          const resp = await fetch('./data.json');
+          const resp = await fetch('./data/1365.json');
           if (resp.ok) {
             const data = await resp.json();
             if (loadStaticDataFromObj(data)) return;
           }
         } catch (e) {
-          console.warn("Static data.json fetch error, falling back to local cache:", e);
+          console.warn("Static 1365 data fetch error, falling back to local cache:", e);
         }
       }
 
@@ -1348,7 +1385,7 @@
         alert('원천 데이터에 미포함된 과거 관심 공고가 없습니다.');
         return;
       }
-      if (confirm(`현재 1365 원천 데이터 목록에 없는 과거 관심 공고 ${missing.length}건을 정리하시겠습니까?\n(공고 번호: ${missing.join(', ')})`)) {
+      if (confirm(`현재 수집 목록에 없는 과거 관심 공고 ${missing.length}건을 정리하시겠습니까?\n(공고 번호: ${missing.join(', ')})`)) {
         bookmarks = bookmarks.filter(id => rawIds.has(id));
         missing.forEach(id => delete bookmarkDetails[id]);
         localStorage.setItem('1365_bookmarks', JSON.stringify(bookmarks));
@@ -1487,7 +1524,7 @@
           const finalItems = Array.from(uniqueMap.values());
 
           latestTotalCount = totalCount || finalItems.length;
-          document.getElementById('totalCount').textContent = latestTotalCount.toLocaleString();
+          document.getElementById('staticCountBadge').textContent = finalItems.length.toLocaleString();
           windowRawData = finalItems;
 
           // Cache details for currently known bookmarks
@@ -1544,7 +1581,7 @@
       if (windowRawData.length === 0) {
         document.getElementById('resultsContainer').innerHTML = `
           <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
-            수집된 원천 데이터가 없습니다. [🚀 1365 원천 데이터 1회 수집] 버튼을 클릭하세요.
+            수집된 데이터가 없습니다. 데이터 파일을 확인한 뒤 페이지를 다시 열어 주세요.
           </div>
         `;
         document.getElementById('filteredCount').textContent = '0';
@@ -1558,6 +1595,9 @@
       const youthPosbl = document.getElementById('youthPosbl')?.checked || false;
       const hideExpired = document.getElementById('hideExpired').checked;
       const serviceCategory = document.getElementById('serviceCategory').value;
+      const vmsCategory = document.getElementById('vmsCategory').value;
+      const active1365Category = sourceFilter !== 'vms' && serviceCategory;
+      const activeVmsCategory = sourceFilter !== '1365' && vmsCategory;
       const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date()).replace(/-/g, '');
       const keywordFields = Array.from(document.querySelectorAll('#keywordFields input:checked'), el => el.value);
       const normalizeKeyword = value => String(value || '').normalize('NFC').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
@@ -1574,7 +1614,7 @@
       const targetDate = useTargetDate ? rawTargetDate.replace(/-/g, '') : '';
       const useSorting = document.getElementById('useSorting') ? document.getElementById('useSorting').checked : true;
       document.getElementById('detailSearchNotice').style.display = useKwds && keywordFields.includes('progrmCn') && (includeKwds.length || excludeKwds.length) ? 'block' : 'none';
-      document.getElementById('activityDateNotice').style.display = targetDate && sourceFilter !== '1365' ? 'block' : 'none';
+      document.getElementById('activityDateNotice').style.display = targetDate ? 'block' : 'none';
 
       const rawIds = new Set(windowRawData.map(item => item.progrmRegistNo));
       const missingBookmarkIds = bookmarks.filter(id => !rawIds.has(id));
@@ -1599,10 +1639,15 @@
         // 1. Recruiting status
         if (recruitingOnly && item.progrmSttusSe && item.progrmSttusSe !== '2') return false;
         if (hideExpired && /^\d{8}$/.test(item.noticeEndde || '') && item.noticeEndde < today) return false;
-        if (serviceCategory && item.source !== 'vms' && item.srvcClCode !== serviceCategory) return false;
+        if (active1365Category || activeVmsCategory) {
+          const matchesCategory = item.source === 'vms'
+            ? activeVmsCategory && item.vmsCategory === activeVmsCategory
+            : active1365Category && item.srvcClCode === active1365Category;
+          if (!matchesCategory) return false;
+        }
 
         // 2. Adult / Youth
-        if (adultPosbl && item.adultPosblAt !== 'Y') return false;
+        if (adultPosbl && item.source !== 'vms' && item.adultPosblAt !== 'Y') return false;
         if (youthPosbl && item.yngbgsPosblAt !== 'Y') return false;
 
         // 3. Location Filter
@@ -1624,8 +1669,7 @@
         if (targetDate) {
           const bgnde = item.progrmBgnde || '';
           const endde = item.progrmEndde || '';
-          if (item.source === 'vms' && (!bgnde || !endde)) return false;
-          if (bgnde && endde && (targetDate < bgnde || targetDate > endde)) return false;
+          if (!bgnde || !endde || targetDate < bgnde || targetDate > endde) return false;
         }
 
         return true;
@@ -1662,14 +1706,14 @@
         if (resultsCountInfo) {
           if (missingBookmarkIds.length > 0) {
             resultsCountInfo.innerHTML = `
-              ⭐ 등록된 관심 봉사: <strong style="color: var(--accent-amber); font-size: 1rem;">${bookmarks.length}</strong>건
+              검색 결과 <strong style="color: var(--accent-emerald);">${filtered.length.toLocaleString()}</strong>건 · ⭐ 관심 공고 <strong style="color: var(--accent-amber); font-size: 1rem;">${bookmarks.length}</strong>건
               (현재 수집 데이터 일치: <strong style="color: var(--accent-emerald);">${bookmarks.length - missingBookmarkIds.length}</strong>건 |
               ⚠️ 원천 데이터 미포함: <strong style="color: #f43f5e;">${missingBookmarkIds.length}</strong>건)
               <button onclick="cleanMissingBookmarks()" style="margin-left: 0.6rem; padding: 0.2rem 0.6rem; font-size: 0.75rem; font-weight: 600; background: rgba(244,63,94,0.15); color: #f43f5e; border: 1px solid rgba(244,63,94,0.3); border-radius: 4px; cursor: pointer; transition: all 0.2s;">🗑️ 미포함 ${missingBookmarkIds.length}건 일괄 정리</button>
             `;
           } else {
             resultsCountInfo.innerHTML = `
-              ⭐ 등록된 관심 봉사: <strong style="color: var(--accent-amber); font-size: 1rem;">${bookmarks.length}</strong>건 (전체 표시 중)
+              검색 결과 <strong style="color: var(--accent-emerald);">${filtered.length.toLocaleString()}</strong>건 · ⭐ 관심 공고 <strong style="color: var(--accent-amber); font-size: 1rem;">${bookmarks.length}</strong>건
             `;
           }
         }
@@ -1677,15 +1721,14 @@
         if (resultsPanelTitle) resultsPanelTitle.textContent = '🚫 숨김 봉사 목록 (블랙리스트)';
         if (resultsCountInfo) {
           resultsCountInfo.innerHTML = `
-            🚫 등록된 숨김 봉사: <strong style="color: #f43f5e; font-size: 1rem;">${hiddenItems.length}</strong>건 | ⚡ 표시 중: <strong style="color: var(--accent-emerald);">${filtered.length}</strong>건
+            검색 결과 <strong style="color: var(--accent-emerald);">${filtered.length.toLocaleString()}</strong>건 · 숨김 공고 <strong style="color: #f43f5e; font-size: 1rem;">${hiddenItems.length}</strong>건
           `;
         }
       } else {
         if (resultsPanelTitle) resultsPanelTitle.textContent = '📊 자원봉사 목록';
         if (resultsCountInfo) {
-          const tot = latestTotalCount || document.getElementById('totalCount')?.textContent || windowRawData.length;
           resultsCountInfo.innerHTML = `
-            원천 수집: <strong id="totalCount" style="color: var(--accent-blue);">${escapeText(tot)}</strong>건 | ⚡ 필터링 적용: <strong id="filteredCount" style="color: var(--accent-emerald); font-size: 1rem;">${filtered.length}</strong>건
+            검색 결과 <strong id="filteredCount" style="color: var(--accent-emerald); font-size: 1rem;">${filtered.length.toLocaleString()}</strong>건
           `;
         }
       }
@@ -1738,6 +1781,8 @@
       if (recruitingOnly) badges.push('<span class="tag tag-blue">✓ 모집중만</span>');
       if (adultPosbl) badges.push('<span class="tag tag-emerald">✓ 성인가능</span>');
       if (youthPosbl) badges.push('<span class="tag tag-emerald">✓ 청소년가능</span>');
+      if (active1365Category) badges.push(`<span class="tag tag-blue">1365 분야: ${escapeText(active1365Category)}</span>`);
+      if (activeVmsCategory) badges.push(`<span class="tag tag-blue">VMS 분야: ${escapeText(activeVmsCategory)}</span>`);
       if (locText) badges.push(`<span class="tag tag-amber">📍 지역: ${escapeText(locText)}</span>`);
       if (useKwds && includeKwds.length > 0) badges.push(`<span class="tag tag-purple">🔍 포함: ${escapeText(includeKwds.join(', '))}</span>`);
       if (useKwds && excludeKwds.length > 0) badges.push(`<span class="tag tag-amber" style="color:#f43f5e; border-color:#f43f5e;">🚫 제외: ${escapeText(excludeKwds.join(', '))}</span>`);
@@ -1801,16 +1846,24 @@
         const mnnst = (item.mnnstNm && item.mnnstNm.trim()) ? item.mnnstNm.trim() : '';
         const nanm = (item.nanmmbyNm && item.nanmmbyNm.trim()) ? item.nanmmbyNm.trim() : '';
         const org = escapeText(mnnst || cleanAgencyName(nanm));
-        const noticePeriod = (item.noticeBgnde && item.noticeEndde) ? `${escapeText(formatDate(item.noticeBgnde))} ~ ${escapeText(formatDate(item.noticeEndde))}` : '-';
-        const progrmPeriod = (item.progrmBgnde && item.progrmEndde) ? `${escapeText(formatDate(item.progrmBgnde))} ~ ${escapeText(formatDate(item.progrmEndde))}` : '-';
-        const actTime = (item.actBeginTm || item.actEndTm) ? `${escapeText(item.actBeginTm || '')}시 ~ ${escapeText(item.actEndTm || '')}시` : '-';
-        const locName = escapeText(item.locationName || '전국');
+        const deadline = item.noticeEndde ? escapeText(formatDate(item.noticeEndde)) : '미제공';
+        const progrmPeriod = (item.progrmBgnde && item.progrmEndde) ? `${escapeText(formatDate(item.progrmBgnde))} ~ ${escapeText(formatDate(item.progrmEndde))}` : '확인 필요';
+        let actTime = '';
+        if (item.actBeginTm && item.actEndTm) {
+          actTime = `${escapeText(item.actBeginTm)}시 ~ ${escapeText(item.actEndTm)}시`;
+        } else if (item.actBeginTm) {
+          actTime = `${escapeText(item.actBeginTm)}시 시작`;
+        } else if (item.actEndTm) {
+          actTime = `${escapeText(item.actEndTm)}시 종료`;
+        }
+        const locName = escapeText(item.locationName || '지역 확인 필요');
+        const category = escapeText((item.source === 'vms' ? item.vmsCategory : item.srvcClCode) || '미제공');
         const adult = item.adultPosblAt === 'Y' ? '<span class="tag tag-blue">성인가능</span>' : '';
         const youth = item.yngbgsPosblAt === 'Y' ? '<span class="tag tag-emerald">청소년가능</span>' : '';
 
         // D-DAY 마감 임박 배지 계산!
         const dDayInfo = calculateDDay(item.noticeEndde);
-        const dDayBadge = dDayInfo ? `<span class="tag ${dDayInfo.badgeClass}" style="font-weight: 700;">${dDayInfo.label}</span>` : '';
+        const dDayBadge = dDayInfo && (dDayInfo.isClosed || dDayInfo.badgeClass !== 'tag-emerald') ? `<span class="tag ${dDayInfo.badgeClass}">${escapeText(dDayInfo.label)}</span>` : '';
 
         const isMissing = !!item._isMissingFromRaw;
         const missingBadge = isMissing ? '<span class="tag tag-rose" style="background: rgba(244,63,94,0.18); color:#f43f5e; border: 1px solid rgba(244,63,94,0.35); font-weight: 700;">⚠️ 현재 수집 목록에 없음</span>' : '';
@@ -1823,23 +1876,22 @@
         const hideBadge = isHd ? '<span class="tag tag-rose" style="background: rgba(244,63,94,0.2); color:#f43f5e;">🚫 숨김 처리됨</span>' : '';
 
         return `
-          <div class="item-card ${cardBmClass}" ${isMissing ? 'style="border-color: rgba(244,63,94,0.35); background: rgba(30, 41, 59, 0.7);"' : ''}>
-            <button class="hide-btn ${hideClass}" title="${isHd ? '숨기기 해제' : '관심 없음 (숨기기)'}" onclick="toggleHide(${regNoArgument}, event)">
+          <div class="item-card ${cardBmClass}">
+            <button type="button" class="hide-btn ${hideClass}" aria-label="${isHd ? '숨기기 해제' : '공고 숨기기'}" aria-pressed="${isHd}" title="${isHd ? '숨기기 해제' : '공고 숨기기'}" onclick="toggleHide(${regNoArgument}, event)">
               🚫
             </button>
-            <button class="bookmark-btn ${bmClass}" title="관심 등록 토글" onclick="toggleBookmark(${regNoArgument}, event)">
+            <button type="button" class="bookmark-btn ${bmClass}" aria-label="${isBm ? '관심 공고 해제' : '관심 공고 등록'}" aria-pressed="${isBm}" title="${isBm ? '관심 공고 해제' : '관심 공고 등록'}" onclick="toggleBookmark(${regNoArgument}, event)">
               ★
             </button>
-            <div>
-              <div class="tag-container" style="margin-bottom: 0.6rem;">
-                <span class="tag tag-amber">${item.source === 'vms' ? 'VMS' : '1365'} · NO. ${escapeText(regNo)}</span>
+            <div class="item-heading">
+              <div class="tag-container">
+                <span class="tag tag-blue">${item.source === 'vms' ? 'VMS' : '1365'}</span>
                 ${missingBadge}
-                ${dDayBadge}
                 ${hideBadge}
                 ${adult}
                 ${youth}
               </div>
-              <h3 class="item-title">${title}</h3>
+              <h3 class="item-title">${isMissing && !bookmarkDetails[regNo] ? title : `<button type="button" class="item-title-button" onclick="openDetail(${regNoArgument})">${title}</button>`}</h3>
             </div>
 
             <div class="item-meta">
@@ -1848,21 +1900,12 @@
                   ⚠️ 현재 수집 목록에 포함되지 않은 관심 공고입니다. 원문에서 상태를 확인해 주세요.
                 </div>
               ` : `
-                <div class="meta-row">
-                  <span class="meta-icon">📍</span> <strong style="color: var(--accent-blue);">${locName}</strong>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-icon">🏢</span> ${org}
-                </div>
-                <div class="meta-row">
-                  <span class="meta-icon">📢</span> <span style="color: var(--accent-amber); font-weight: 500;">모집: ${noticePeriod}</span>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-icon">📅</span> <span style="color: var(--accent-emerald); font-weight: 500;">봉사: ${progrmPeriod}</span>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-icon">⏰</span> <span style="color: var(--accent-purple); font-weight: 500;">시간: ${actTime}</span>
-                </div>
+                <div class="meta-row meta-category"><span class="meta-label">분야</span><span>${category}</span></div>
+                <div class="meta-row meta-location"><span class="meta-label">지역</span><span>${locName}</span></div>
+                <div class="meta-row meta-organization"><span class="meta-label">기관</span><span>${org || '미제공'}</span></div>
+                <div class="meta-row meta-activity"><span class="meta-label">봉사기간</span><span>${progrmPeriod}</span></div>
+                <div class="meta-row meta-deadline"><span class="meta-label">모집마감</span><span>${deadline}</span>${dDayBadge}</div>
+                ${actTime ? `<div class="meta-row meta-time"><span class="meta-label">활동시간</span><span>${actTime}</span></div>` : ''}
               `}
             </div>
 
@@ -1900,12 +1943,17 @@
         const nextDisabled = currentPage === totalPages ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : '';
 
         const paginationHtml = `
+          <button class="btn-detail" ${prevDisabled} onclick="goToPage(1)" aria-label="첫 페이지">처음</button>
           <button class="btn-detail" ${prevDisabled} onclick="goToPage(${currentPage - 1})" aria-label="이전 페이지">◀<span class="page-nav-label"> 이전</span></button>
           ${pageBtns}
           <button class="btn-detail" ${nextDisabled} onclick="goToPage(${currentPage + 1})" aria-label="다음 페이지"><span class="page-nav-label">다음 </span>▶</button>
-          <span class="pagination-summary" style="font-size: 0.8rem; color: var(--text-muted); margin-left: 0.8rem;">
-            (${currentPage} / ${totalPages} 페이지, 총 ${currentFilteredItems.length}건)
-          </span>
+          <button class="btn-detail" ${nextDisabled} onclick="goToPage(${totalPages})" aria-label="마지막 페이지">마지막</button>
+          <form class="page-jump" onsubmit="goToRequestedPage(event)">
+            <label for="pageJumpInput">페이지</label>
+            <input id="pageJumpInput" type="number" min="1" max="${totalPages}" inputmode="numeric" required aria-label="이동할 페이지 번호">
+            <button class="btn-detail" type="submit">이동</button>
+          </form>
+          <span class="pagination-summary">${currentPage} / ${totalPages} 페이지</span>
         `;
         if (pagContainer) {
           pagContainer.innerHTML = paginationHtml;
@@ -1919,6 +1967,13 @@
       }
 
       container.innerHTML = cardsHtml;
+    }
+
+    function goToRequestedPage(event) {
+      event.preventDefault();
+      const input = document.getElementById('pageJumpInput');
+      if (!input.reportValidity()) return;
+      goToPage(Number(input.value));
     }
 
     function goToPage(page) {
@@ -1997,7 +2052,11 @@
     }
 
     // 1. 체크박스 / 드롭다운 / 날짜 ➔ 클릭 즉시 0초 실시간반영
-    ['recruitingOnly', 'adultPosbl', 'youthPosbl', 'hideExpired', 'serviceCategory', 'sidoSelect', 'useKwds', 'useTargetDate', 'useSorting', 'targetDate'].forEach(id => {
+    ['serviceCategory', 'vmsCategory'].forEach(id => {
+      const select = document.getElementById(id);
+      select.addEventListener('change', () => { select.dataset.saved = select.value; });
+    });
+    ['recruitingOnly', 'adultPosbl', 'youthPosbl', 'hideExpired', 'serviceCategory', 'vmsCategory', 'sidoSelect', 'useKwds', 'useTargetDate', 'useSorting', 'targetDate'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('change', applyFiltersAndRender);
     });

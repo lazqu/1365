@@ -8,9 +8,27 @@ from unittest.mock import patch
 
 import collect_1365_details as collector
 import update_data
+from collection_summary import write_summary
 
 
 class DetailTests(unittest.TestCase):
+    def test_summary_reports_actual_results_after_quota_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            listings, cache, summary = root / "data.json", root / "cache.json", root / "summary.md"
+            listings.write_text(json.dumps({"items": [{"progrmRegistNo": "1"},
+                                                       {"progrmRegistNo": "2"}]}), encoding="utf-8")
+            with patch.dict("os.environ", {"RUNNER_TEMP": directory, "GITHUB_STEP_SUMMARY": str(summary)}), \
+                    patch.object(collector, "fetch_detail", side_effect=[
+                        {"progrmRegistNo": "1"}, collector.DailyLimitExceeded("limit")]):
+                self.assertEqual(collector.collect(listings, cache, 2, 7, 0), 1)
+                write_summary("1365", listings, cache, "failure")
+            report = summary.read_text(encoding="utf-8")
+            for row in ("| 목록 전체 | 2 |", "| 상세 수집 완료 | 1 |", "| 상세 미수집 | 1 |",
+                        "| 신규 미수집 남은 건수 | 1 |", "| 재확인 대기 남은 건수 | 0 |",
+                        "| 상세 시도 | 2 |", "| 상세 성공 | 1 |", "| 상세 실패 | 1 |"):
+                self.assertIn(row, report)
+
     def test_uncollected_records_are_processed_before_stale_records(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -39,7 +57,8 @@ class DetailTests(unittest.TestCase):
             self.assertEqual(request.call_count, 1)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            listings, cache = root / "data.json", root / "cache.json"
+            (root / "data").mkdir()
+            listings, cache = root / "data" / "1365.json", root / "cache.json"
             listings.write_text(json.dumps({"items": [
                 {"progrmRegistNo": "1"}, {"progrmRegistNo": "2"}, {"progrmRegistNo": "3"}
             ]}), encoding="utf-8")
@@ -53,7 +72,7 @@ class DetailTests(unittest.TestCase):
             self.assertEqual(fetch.call_count, 2)
             self.assertIn("1", json.loads(cache.read_text(encoding="utf-8")))
             self.assertEqual(json.loads(listings.read_text(encoding="utf-8"))["items"][0]["progrmCn"], "saved")
-            self.assertTrue((root / "data.js").exists())
+            self.assertTrue((root / "data" / "1365.js").exists())
 
     def test_main_reports_collection_failure(self):
         with patch.object(collector, "SERVICE_KEY", "key"), \
@@ -104,8 +123,9 @@ class DetailTests(unittest.TestCase):
     def test_successful_detail_is_published_and_reused_on_next_list(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            listings = root / "data.json"
-            cache = root / "1365-details.json"
+            (root / "data").mkdir()
+            listings = root / "data" / "1365.json"
+            cache = root / "data" / "1365-details.json"
             listings.write_text(json.dumps({"items": [{"progrmRegistNo": "1", "progrmSj": "list"}]}), encoding="utf-8")
             detail = {"progrmRegistNo": "1", "progrmSj": "detail", "progrmCn": "content"}
             with patch.object(collector, "ROOT", root), \
@@ -114,7 +134,7 @@ class DetailTests(unittest.TestCase):
                 self.assertEqual(collector.collect(listings, cache, 1, 7, 0), 0)
                 published = json.loads(listings.read_text(encoding="utf-8"))
                 self.assertEqual(published["items"][0]["progrmCn"], "content")
-                self.assertTrue((root / "data.js").read_text(encoding="utf-8").startswith("window.STATIC_1365_DATA = "))
+                self.assertTrue((root / "data" / "1365.js").read_text(encoding="utf-8").startswith("window.STATIC_1365_DATA = "))
                 fresh = {"items": [{"progrmRegistNo": "1", "progrmSj": "new list"}]}
                 update_data.merge_cached_details(fresh)
                 self.assertEqual(fresh["items"][0]["progrmSj"], "new list")

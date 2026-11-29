@@ -204,8 +204,9 @@ class UpdateDataTests(unittest.TestCase):
     ):
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)
-            json_path = temp_path / "data.json"
-            js_path = temp_path / "data.js"
+            (temp_path / "data").mkdir()
+            json_path = temp_path / "data" / "1365.json"
+            js_path = temp_path / "data" / "1365.js"
             json_path.write_text("existing json", encoding="utf-8")
             js_path.write_text("existing js", encoding="utf-8")
 

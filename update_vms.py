@@ -16,18 +16,25 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from update_data import INVALID_XML_CHARS, load_env
+from collection_summary import save_counters
 
 
 ROOT = Path(__file__).resolve().parent
 KST = timezone(timedelta(hours=9))
 API_URL = "https://apis.data.go.kr/B460014/vmsdataview/getVollcolectionList"
 DETAIL_URL = "https://www.vms.or.kr/partspace/recruitView.do?seq="
+request_counters = {}
 
 
 def request(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     for attempt in range(3):
         try:
+            if url.startswith(API_URL):
+                request_counters["api_requests"] = request_counters.get("api_requests", 0) + 1
+            elif url.startswith(DETAIL_URL):
+                request_counters["detail_requests"] = request_counters.get("detail_requests", 0) + 1
+            save_counters("vms", request_counters)
             with urllib.request.urlopen(req, timeout=30) as response:
                 return response.read()
         except (OSError, TimeoutError):
@@ -158,6 +165,10 @@ def save_json(path, data):
 
 
 def main():
+    request_counters.clear()
+    request_counters.update({"api_requests": 0, "detail_requests": 0,
+                             "attempted": 0, "succeeded": 0, "failed": 0})
+    save_counters("vms", request_counters)
     parser = argparse.ArgumentParser(description="VMS 모집 목록 및 일정 수집")
     parser.add_argument("--areas", required=True, help="조회할 지역코드 목록, 쉼표 구분")
     parser.add_argument("--start", required=True, help="조회 시작일 YYYY-MM-DD")
@@ -165,7 +176,7 @@ def main():
     parser.add_argument("--detail-limit", type=int, default=100)
     parser.add_argument("--refresh-days", type=int, default=7)
     parser.add_argument("--delay", type=float, default=1.0)
-    parser.add_argument("--output", type=Path, default=ROOT / "vms-data.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "data" / "vms.json")
     args = parser.parse_args()
     start = datetime.strptime(args.start, "%Y-%m-%d")
     end = datetime.strptime(args.end, "%Y-%m-%d")
@@ -223,16 +234,23 @@ def main():
             pending.append(new.popleft())
         if stale:
             pending.append(stale.popleft())
+    request_counters["pending"] = len(pending)
+    save_counters("vms", request_counters)
     failures = 0
     for item in pending[:args.detail_limit]:
+        request_counters["attempted"] += 1
+        save_counters("vms", request_counters)
         try:
             item.update(get_schedule(item["seq"]))
             item.pop("detailAttemptedAt", None)
+            request_counters["succeeded"] += 1
         except (RuntimeError, ValueError, UnicodeError):
             failures += 1
+            request_counters["failed"] = failures
             item["detailAttemptedAt"] = datetime.now(KST).isoformat()
             print(f"상세 조회 실패: {item['seq']}", file=sys.stderr)
         save_json(args.output, data)
+        save_counters("vms", request_counters)
         time.sleep(args.delay)
     print(f"목록 {len(records)}건, 상세 대상 {len(pending)}건, 실패 {failures}건")
     return 1 if failures else 0
