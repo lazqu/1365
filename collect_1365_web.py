@@ -236,8 +236,8 @@ def main():
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--checkpoint", type=int, default=20)
     args = parser.parse_args()
-    if args.limit < 0 or args.delay < 0 or not 1 <= args.workers <= 4 or args.checkpoint < 1:
-        parser.error("limit과 delay는 0 이상, workers는 1~4, checkpoint는 양수여야 합니다")
+    if args.limit < 0 or args.delay < 0 or not 1 <= args.workers <= 8 or args.checkpoint < 1:
+        parser.error("limit과 delay는 0 이상, workers는 1~8, checkpoint는 양수여야 합니다")
     return 1 if collect(args.list, args.cache, args.limit, args.delay, args.workers, args.checkpoint) else 0
 
 
