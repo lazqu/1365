@@ -8,6 +8,39 @@ import update_vms
 
 
 class VmsCollectionTests(unittest.TestCase):
+    def test_save_retries_transient_permission_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "vms-data.json"
+            original_replace = update_vms.os.replace
+            attempts = []
+
+            def locked_once(source, target):
+                attempts.append(target)
+                if len(attempts) == 1:
+                    raise PermissionError("temporarily locked")
+                original_replace(source, target)
+
+            with patch.object(update_vms.os, "replace", side_effect=locked_once), \
+                    patch.object(update_vms.time, "sleep") as sleep:
+                update_vms.save_json(path, {"items": [{"seq": "1"}]})
+            self.assertEqual(len(attempts), 3)
+            sleep.assert_called_once_with(0.2)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["items"][0]["seq"], "1")
+            self.assertTrue(path.with_suffix(".js").exists())
+
+    def test_save_gives_up_after_persistent_lock_without_losing_previous_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "vms-data.json"
+            old = {"items": [{"seq": "1"}]}
+            update_vms.save_json(path, old)
+            with patch.object(update_vms.os, "replace", side_effect=PermissionError("locked")) as replace, \
+                    patch.object(update_vms.time, "sleep"):
+                with self.assertRaises(PermissionError):
+                    update_vms.save_json(path, {"items": [{"seq": "2"}]})
+            self.assertEqual(replace.call_count, 5)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), old)
+            self.assertEqual(sorted(p.name for p in Path(directory).iterdir()), ["vms-data.js", "vms-data.json"])
+
     def test_json_and_script_contain_same_data_and_recover_after_interruption(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "vms-data.json"

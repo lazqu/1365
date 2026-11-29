@@ -138,8 +138,15 @@ def save_json(path, data):
             with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
                 temporary_files.append(stream.name)
                 stream.write(content)
-        os.replace(temporary_files[0], path)
-        os.replace(temporary_files[1], js_path)
+        for source, destination in zip(temporary_files, (path, js_path)):
+            for attempt in range(5):
+                try:
+                    os.replace(source, destination)
+                    break
+                except PermissionError:
+                    if attempt == 4:
+                        raise
+                    time.sleep(0.2 * (2 ** attempt))
     finally:
         for temporary in temporary_files:
             if os.path.exists(temporary):
