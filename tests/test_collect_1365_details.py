@@ -10,7 +10,7 @@ import update_data
 
 
 class DetailTests(unittest.TestCase):
-    def test_new_and_stale_records_both_make_progress(self):
+    def test_uncollected_records_are_processed_before_stale_records(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             listings = root / "list.json"
@@ -22,7 +22,26 @@ class DetailTests(unittest.TestCase):
                                                       "detail": {"progrmCn": "old"}}}), encoding="utf-8")
             with patch.object(collector, "fetch_detail", side_effect=lambda number: {"progrmRegistNo": number}) as fetch:
                 collector.collect(listings, cache, 2, 7, 0)
-            self.assertEqual([call.args[0] for call in fetch.call_args_list], ["1", "3"])
+            self.assertEqual([call.args[0] for call in fetch.call_args_list], ["1", "2"])
+
+    def test_daily_limit_stops_collection_and_preserves_results(self):
+        response = b"<OpenAPI_ServiceResponse><cmmMsgHeader><returnReasonCode>22</returnReasonCode></cmmMsgHeader></OpenAPI_ServiceResponse>"
+        with patch.object(collector, "SERVICE_KEY", "key"), \
+                patch("urllib.request.urlopen", return_value=io.BytesIO(response)):
+            with self.assertRaises(collector.DailyLimitExceeded):
+                collector.fetch_detail("1")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            listings, cache = root / "list.json", root / "cache.json"
+            listings.write_text(json.dumps({"items": [
+                {"progrmRegistNo": "1"}, {"progrmRegistNo": "2"}, {"progrmRegistNo": "3"}
+            ]}), encoding="utf-8")
+            with patch.object(collector, "fetch_detail", side_effect=[
+                {"progrmRegistNo": "1"}, collector.DailyLimitExceeded("limit")
+            ]) as fetch:
+                self.assertEqual(collector.collect(listings, cache, 3, 7, 0), 1)
+            self.assertEqual(fetch.call_count, 2)
+            self.assertIn("1", json.loads(cache.read_text(encoding="utf-8")))
 
     def test_empty_and_mismatched_responses_are_rejected(self):
         for item in ("", "<item><progrmRegistNo>other</progrmRegistNo></item>"):
@@ -32,6 +51,22 @@ class DetailTests(unittest.TestCase):
                     patch("urllib.request.urlopen", return_value=io.BytesIO(response)):
                 with self.assertRaises(RuntimeError):
                     collector.fetch_detail("123")
+
+    def test_cache_save_retries_temporary_windows_lock(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "cache.json"
+            real_replace = collector.os.replace
+            attempts = []
+            def retry_replace(source, destination):
+                attempts.append(1)
+                if len(attempts) == 1:
+                    raise PermissionError()
+                return real_replace(source, destination)
+            with patch.object(collector.os, "replace", side_effect=retry_replace), \
+                    patch.object(collector.time, "sleep"):
+                collector.save_cache(path, {"1": {"detail": {}}})
+            self.assertTrue(path.exists())
+            self.assertEqual(len(attempts), 2)
 
     def test_resume_preserves_previous_detail_on_failure(self):
         with tempfile.TemporaryDirectory() as directory:

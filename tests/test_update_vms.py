@@ -35,13 +35,23 @@ class VmsCollectionTests(unittest.TestCase):
 
     def test_detail_extracts_plain_text_from_content_container(self):
         html = '''<table><tr><th>활동기간</th><td>2026-12-28 ~ 2026-12-30</td></tr>
-        <tr><th>모집기간</th><td>2026-11-01 ~ 2026-12-20</td></tr></table>
+        <tr><th>모집기간</th><td>2026-11-01 ~ 2026-12-20</td></tr>
+        <tr><th>봉사지역</th><td><span>[전남광주] 전남광주통합특별시 해남군</span></td></tr></table>
         <div class="board-content"><p>봉사 &amp; 활동<br>안내</p><div>추가</div>
         <script>unwanted()</script></div><div>참여자 정보</div>'''
         with patch.object(update_vms, "request", return_value=html.encode()):
             result = update_vms.get_schedule("123")
         self.assertEqual(result["description"], "봉사 & 활동\n안내추가")
         self.assertEqual(result["activityEnd"], "2026-12-30")
+        self.assertEqual(result["detailRegion"], "[전남광주] 전남광주통합특별시 해남군")
+
+    def test_detail_region_is_optional(self):
+        html = '''<table><tr><th>활동기간</th><td>2026-12-28 ~ 2026-12-30</td></tr>
+        <tr><th>모집기간</th><td>2026-11-01 ~ 2026-12-20</td></tr></table>
+        <div class="board-content">봉사 안내</div>'''
+        with patch.object(update_vms, "request", return_value=html.encode()):
+            result = update_vms.get_schedule("123")
+        self.assertEqual(result["detailRegion"], "")
 
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()

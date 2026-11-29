@@ -95,7 +95,7 @@ class ScheduleParser(HTMLParser):
         value = " ".join(" ".join(self.parts).split())
         if tag == "th":
             self.last_header = value
-        elif self.last_header in ("활동기간", "모집기간"):
+        elif self.last_header in ("활동기간", "모집기간", "봉사지역"):
             self.periods[self.last_header] = value
             self.last_header = ""
         self.tag = None
@@ -118,6 +118,7 @@ def get_schedule(seq):
             result[prefix + suffix] = value
     lines = [" ".join(line.split()) for line in "".join(parser.content_parts).splitlines()]
     result["description"] = "\n".join(line for line in lines if line)
+    result["detailRegion"] = parser.periods.get("봉사지역", "")
     result["detailCheckedAt"] = datetime.now(KST).isoformat()
     return result
 

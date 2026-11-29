@@ -123,7 +123,7 @@
         <div class="form-group">
           <label>지역 선택 (Area Mapper 연동)</label>
           <div class="form-row">
-            <select id="sidoSelect" class="form-control">
+            <select id="sidoSelect" class="form-control" aria-label="시·도 선택">
               <option value="">전국 (시/도 전체)</option>
               <option value="6110000">서울특별시</option>
               <option value="6410000">경기도</option>
@@ -143,7 +143,7 @@
               <option value="6470000">경상북도</option>
               <option value="6500000">제주도</option>
             </select>
-            <select id="districtSelect" class="form-control"><option value="">시·도 전체</option></select>
+            <select id="districtSelect" class="form-control" aria-label="시·군·구 선택"><option value="">시·도 전체</option></select>
             <button type="button" id="addRegion">지역 추가</button>
           </div>
           <div id="selectedRegions"></div>
@@ -162,8 +162,8 @@
             </label>
           </div>
           <div class="form-row" id="kwdsRow" style="transition: opacity 0.25s;">
-            <input type="text" id="includeKwds" class="form-control" placeholder="포함 (예: 복구, 지원)">
-            <input type="text" id="excludeKwds" class="form-control" placeholder="제외 (예: 운전, 주차)">
+            <input type="text" id="includeKwds" class="form-control" aria-label="포함 키워드" placeholder="포함 (예: 복구, 지원)">
+            <input type="text" id="excludeKwds" class="form-control" aria-label="제외 키워드" placeholder="제외 (예: 운전, 주차)">
           </div>
           <div class="checkbox-group" id="keywordFields">
             <label class="checkbox-label"><input type="checkbox" value="progrmSj" checked> 제목</label>
@@ -186,7 +186,7 @@
               <span class="toggle-switch"></span>
             </label>
           </div>
-          <input type="date" id="targetDate" class="form-control" max="9999-12-31" style="transition: opacity 0.25s;">
+          <input type="date" id="targetDate" class="form-control" aria-label="활동 지정일" max="9999-12-31" style="transition: opacity 0.25s;">
           <small id="activityDateNotice" style="display:none">활동기간을 확인하지 못한 VMS 공고는 결과에서 제외됩니다.</small>
         </div>
 
@@ -729,6 +729,7 @@
           includeKwds: document.getElementById('includeKwds')?.value || '',
           excludeKwds: document.getElementById('excludeKwds')?.value || '',
           useTargetDate: document.getElementById('useTargetDate')?.checked || false,
+          useSorting: document.getElementById('useSorting')?.checked || false,
           targetDate: document.getElementById('targetDate')?.value || '',
           currentTab: currentTab || 'all'
         };
@@ -809,9 +810,6 @@
           }
         }
 
-        // Smart Natural Persistence: 키워드/날짜 입력값이 존재하면 토글 스위치 자동 ON 활성화
-        const incVal = document.getElementById('includeKwds')?.value?.trim() || '';
-        const excVal = document.getElementById('excludeKwds')?.value?.trim() || '';
         const useKwdsEl = document.getElementById('useKwds');
         if (useKwdsEl) {
           if (state.useKwds !== undefined) {
@@ -819,26 +817,18 @@
           }
         }
 
-        const dateVal = document.getElementById('targetDate')?.value;
         const useTargetDateEl = document.getElementById('useTargetDate');
-        if (useTargetDateEl) {
-          if (dateVal) {
-            useTargetDateEl.checked = true;
-          } else if (state.useTargetDate !== undefined) {
-            useTargetDateEl.checked = state.useTargetDate;
-          }
+        if (useTargetDateEl && state.useTargetDate !== undefined) {
+          useTargetDateEl.checked = state.useTargetDate;
+        }
+        const useSortingEl = document.getElementById('useSorting');
+        if (useSortingEl && state.useSorting !== undefined) {
+          useSortingEl.checked = state.useSorting;
         }
 
       } catch (e) {
         console.error('필터 상태 복원 실패:', e);
       }
-    }
-
-    function forceFilterSwitchesOn() {
-      ['useKwds', 'useTargetDate', 'useSorting'].forEach(id => {
-        const toggle = document.getElementById(id);
-        if (toggle) toggle.checked = true;
-      });
     }
 
     function resetFilterConditions() {
@@ -1050,7 +1040,6 @@
           loadFilterState();
         } catch (e) { }
       }
-      forceFilterSwitchesOn();
       updateBookmarkCount();
       updateHiddenCount();
       applyFiltersAndRender(false);
@@ -1168,7 +1157,7 @@
       windowRawData = items.filter(item => item.source !== 'vms').concat(vmsItems);
       const categorySelect = document.getElementById('serviceCategory');
       const categoryValue = categorySelect.value || categorySelect.dataset.saved || '';
-      categorySelect.replaceChildren(new Option('?? ??', ''));
+      categorySelect.replaceChildren(new Option('전체 분야', ''));
       [...new Set(items.map(item => item.srvcClCode).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko')).forEach(name => categorySelect.add(new Option(name, name)));
       categorySelect.value = categoryValue;
       latestTotalCount = windowRawData.length;
@@ -1234,6 +1223,12 @@
         if (!data) data = window.STATIC_VMS_DATA;
         if (!data) return;
         if (!Array.isArray(data.items)) return;
+        const districtCodes = new Map();
+        Object.entries(AREA_MAPPER.COMPOSITE_GUGUN).forEach(([key, name]) => {
+          const codes = districtCodes.get(name) || [];
+          codes.push(key);
+          districtCodes.set(name, codes);
+        });
         vmsItems = data.items.filter(item => /^\d+$/.test(String(item.seq))).map(item => {
           const area = String(item.areaName || '').trim();
           const vmsSidoCodes = {
@@ -1242,10 +1237,20 @@
             강원: '6420000', 충북: '6430000', 충남: '6440000', 전북: '6450000',
             경북: '6470000', 경남: '6480000', 제주: '6500000'
           };
+          let sidoCode = vmsSidoCodes[area] || '';
+          let gugunCode = '';
+          const detailRegion = String(item.detailRegion || '').trim();
+          if (area === '전남광주' && detailRegion) {
+            const tokens = detailRegion.match(/[가-힣]+(?:시|군|구)/g) || [];
+            const matches = tokens.flatMap(token => districtCodes.get(token) || []);
+            if (matches.length === 1 && /^(6290000|6460000)_/.test(matches[0])) {
+              [sidoCode, gugunCode] = matches[0].split('_');
+            }
+          }
           return {
             source: 'vms', progrmRegistNo: 'vms:' + item.seq,
             progrmSj: item.title || '', nanmmbyNm: item.reqName || item.centName || '',
-            locationName: area || '지역 확인 필요', sidoCd: vmsSidoCodes[area] || '',
+            locationName: detailRegion || area || '지역 확인 필요', sidoCd: sidoCode, gugunCd: gugunCode,
             actPlace: item.place || '', progrmCn: item.description || '', progrmSttusSe: item.status === '1' ? '2' : '3',
             yngbgsPosblAt: item.teenager || '', rcritNmpr: item.reqCnt || '', appTotal: item.partCnt || '',
             progrmBgnde: (item.activityStart || '').replace(/-/g, ''),
@@ -1273,7 +1278,6 @@
 
     // Restore persisted controls before the first render can save default values.
     loadFilterState();
-    forceFilterSwitchesOn();
 
     // Stage 1: Immediate load attempt
     initDataLoad();

@@ -22,15 +22,17 @@ jobs:
       - name: VMS 목록과 상세 일정 수집
         id: collect
         continue-on-error: true
+        timeout-minutes: 90
         env:
           VMS_SERVICE_KEY: ${{ secrets.VMS_SERVICE_KEY }}
         # 넓은 범위를 사용하지만 모든 공고가 포함됨을 보장하지 않는다.
-        # 실행당 상세 100건, 1초 간격, 7일 후 재확인한다.
+        # 실행당 최대 1,000건, 1초 간격, 7일 후 재확인한다.
+        # 지연이 길어지면 90분 후 수집을 중단하고 저장된 진행 상황을 커밋한다.
         run: >-
           python update_vms.py
           --areas 0101,0102,0103,0104,0105,0106,0107,0108,0109,0110,0111,0112,0113,0114,0115,0116,0117,0118
           --start 2000-01-01 --end 2099-12-31
-          --detail-limit 100 --refresh-days 7 --delay 1
+          --detail-limit 1000 --refresh-days 7 --delay 1
       - name: VMS JSON과 스크립트 데이터 동기화
         run: |
           if [ -f vms-data.json ]; then
