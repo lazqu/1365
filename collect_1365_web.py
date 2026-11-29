@@ -2,9 +2,13 @@
 
 import argparse
 import json
+import os
+import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -14,6 +18,14 @@ from collect_1365_details import ROOT, save_cache
 from update_data import write_data
 
 DETAIL_URL = "https://www.1365.go.kr/vols/P9210/partcptn/timeCptn.do"
+
+
+class WebRateLimited(RuntimeError):
+    """The source asked us to stop sending requests."""
+
+
+class WebRequestCancelled(Exception):
+    """A pending request was cancelled after a stop signal."""
 
 
 def valid_listing(path):
@@ -75,6 +87,10 @@ def fetch_web_detail(number):
             if urllib.parse.urlparse(response.url).hostname != "www.1365.go.kr":
                 raise RuntimeError("예상하지 않은 상세 페이지 주소")
             page = response.read().decode("utf-8")
+    except urllib.error.HTTPError as error:
+        if error.code in (403, 429, 503):
+            raise WebRateLimited(f"상세 페이지 HTTP {error.code}") from error
+        raise RuntimeError(f"상세 페이지 HTTP {error.code}") from error
     except (OSError, UnicodeError) as error:
         raise RuntimeError("상세 페이지 요청 실패") from error
     parser = DetailParser()
@@ -85,9 +101,26 @@ def fetch_web_detail(number):
     return {"progrmRegistNo": str(number), "progrmCn": content}
 
 
-def collect(list_path, cache_path, limit, delay):
+def collect(list_path, cache_path, limit, delay, workers=1, checkpoint=20):
     data = json.loads(list_path.read_text(encoding="utf-8"))
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+    recovered = {}
+    journal = cache_path.with_name(cache_path.name + ".web-journal")
+    if journal.exists():
+        with journal.open(encoding="utf-8") as source:
+            for line in source:
+                try:
+                    record = json.loads(line)
+                    existing = cache.get(record["number"], {})
+                    entry = record["entry"]
+                    if not existing.get("detail") or (existing.get("source") == "web" and entry.get("checkedAt", "") > existing.get("checkedAt", "")):
+                        cache[record["number"]] = record["entry"]
+                        if entry.get("source") == "web" and entry.get("detail"):
+                            recovered[record["number"]] = entry["detail"]
+                except (ValueError, KeyError):
+                    continue
+        save_cache(cache_path, cache)
+        journal.unlink()
     pending = []
     seen = set()
     for item in data["items"]:
@@ -99,29 +132,98 @@ def collect(list_path, cache_path, limit, delay):
     counters = {"web_pending": len(pending), "web_attempted": 0,
                 "web_succeeded": 0, "web_failed": 0}
     save_counters("1365-web", counters)
-    updated = {}
-    for number in pending[:limit]:
-        counters["web_attempted"] += 1
-        save_counters("1365-web", counters)
-        try:
-            detail = fetch_web_detail(number)
-            cache[number] = {"checkedAt": datetime.now(timezone.utc).isoformat(),
-                             "source": "web", "detail": detail}
-            updated[number] = detail
-            counters["web_succeeded"] += 1
-        except (RuntimeError, ValueError) as error:
-            cache.setdefault(number, {})["webAttemptedAt"] = datetime.now(timezone.utc).isoformat()
-            counters["web_failed"] += 1
-            print(f"[WARN] {number}: {error}", flush=True)
+    updated = recovered
+    lock = threading.Lock()
+    stop_event = threading.Event()
+    next_request = 0.0
+    started = time.monotonic()
+    stopped = False
+    transport_failures = 0
+    last_report = started
+
+    def request(number):
+        nonlocal next_request
+        with lock:
+            remaining = next_request - time.monotonic()
+            if remaining > 0:
+                time.sleep(remaining)
+            if stop_event.is_set():
+                raise WebRequestCancelled()
+            next_request = time.monotonic() + delay
+        return fetch_web_detail(number)
+
+    def report():
+        elapsed = max(time.monotonic() - started, 0.001)
+        print(f"1365 웹 진행: {counters['web_attempted']}/{min(limit, len(pending))} "
+              f"성공 {counters['web_succeeded']} 실패 {counters['web_failed']} "
+              f"남음 {max(len(pending) - counters['web_attempted'], 0)} "
+              f"속도 {counters['web_attempted'] / elapsed:.2f}건/초", flush=True)
+
+    def persist():
         save_cache(cache_path, cache)
+        if journal.exists():
+            journal.unlink()
         save_counters("1365-web", counters)
-        if delay:
-            time.sleep(delay)
+
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    iterator = iter(pending[:limit])
+    try:
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            running = {}
+            def submit_one():
+                number = next(iterator, None)
+                if number is not None:
+                    running[executor.submit(request, number)] = number
+            for _ in range(workers):
+                submit_one()
+            while running:
+                finished, _ = wait(running, return_when=FIRST_COMPLETED)
+                for future in finished:
+                    number = running.pop(future)
+                    if isinstance(future.exception(), WebRequestCancelled):
+                        continue
+                    counters["web_attempted"] += 1
+                    try:
+                        detail = future.result()
+                        transport_failures = 0
+                        cache[number] = {"checkedAt": datetime.now(timezone.utc).isoformat(),
+                                         "source": "web", "detail": detail}
+                        updated[number] = detail
+                        counters["web_succeeded"] += 1
+                    except (RuntimeError, ValueError) as error:
+                        cache.setdefault(number, {})["webAttemptedAt"] = datetime.now(timezone.utc).isoformat()
+                        counters["web_failed"] += 1
+                        if isinstance(error, WebRateLimited):
+                            stopped = True
+                            stop_event.set()
+                        if str(error) == "상세 페이지 요청 실패":
+                            transport_failures += 1
+                            if transport_failures >= 5:
+                                stopped = True
+                                stop_event.set()
+                        else:
+                            transport_failures = 0
+                        print(f"[WARN] {number}: {error}", flush=True)
+                    with journal.open("a", encoding="utf-8") as output:
+                        output.write(json.dumps({"number": number, "entry": cache[number]}, ensure_ascii=False) + "\n")
+                        output.flush()
+                        os.fsync(output.fileno())
+                    if counters["web_attempted"] % checkpoint == 0:
+                        persist()
+                    if counters["web_attempted"] % 50 == 0 or time.monotonic() - last_report >= 60:
+                        report()
+                        last_report = time.monotonic()
+                    if not stopped:
+                        submit_one()
+    finally:
+        persist()
     if updated and list_path.resolve() == (ROOT / "data" / "1365.json").resolve():
         for item in data["items"]:
             item.update(updated.get(str(item.get("progrmRegistNo")), {}))
         write_data(data)
     print(f"1365 웹 상세: 대상 {len(pending)}건, 시도 {counters['web_attempted']}건, 성공 {counters['web_succeeded']}건, 실패 {counters['web_failed']}건")
+    if stopped:
+        print("[WARN] 서버 요청 제한 또는 연속 접속 오류로 수집을 중단했습니다.", flush=True)
     return counters["web_failed"]
 
 
@@ -131,10 +233,12 @@ def main():
     parser.add_argument("--cache", type=Path, default=ROOT / "data" / "1365-details.json")
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--delay", type=float, default=1.0)
+    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--checkpoint", type=int, default=20)
     args = parser.parse_args()
-    if args.limit < 0 or args.delay < 0:
-        parser.error("limit과 delay는 0 이상이어야 합니다")
-    return 1 if collect(args.list, args.cache, args.limit, args.delay) else 0
+    if args.limit < 0 or args.delay < 0 or not 1 <= args.workers <= 4 or args.checkpoint < 1:
+        parser.error("limit과 delay는 0 이상, workers는 1~4, checkpoint는 양수여야 합니다")
+    return 1 if collect(args.list, args.cache, args.limit, args.delay, args.workers, args.checkpoint) else 0
 
 
 if __name__ == "__main__":

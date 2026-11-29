@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import collect_1365_web as web
+import merge_1365_web
 import update_data
 from collection_summary import write_summary
 
@@ -16,6 +17,46 @@ class Response(io.BytesIO):
 
 
 class WebDetailTests(unittest.TestCase):
+    def test_merge_uses_latest_api_and_current_listing(self):
+        listing = {"items": [{"progrmRegistNo": "1"}, {"progrmRegistNo": "2"}, {"progrmRegistNo": "3"}]}
+        cache = {"1": {"source": "api", "detail": {"progrmCn": "current API"}}}
+        staged = {
+            "1": {"source": "web", "detail": {"progrmRegistNo": "1", "progrmCn": "old web"}},
+            "2": {"source": "web", "detail": {"progrmRegistNo": "2", "progrmCn": "new web"}},
+            "3": {"source": "web", "detail": {"progrmRegistNo": "wrong", "progrmCn": "bad"}},
+            "4": {"source": "web", "detail": {"progrmRegistNo": "4", "progrmCn": "missing listing"}}}
+        self.assertEqual(merge_1365_web.merge(listing, cache, staged), 1)
+        self.assertEqual(cache["1"]["detail"]["progrmCn"], "current API")
+        self.assertEqual(listing["items"][1]["progrmCn"], "new web")
+        self.assertNotIn("3", cache)
+        self.assertNotIn("4", cache)
+
+    def test_recovers_journal_without_overwriting_existing_api_detail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            listing, cache = root / "list.json", root / "cache.json"
+            listing.write_text(json.dumps({"items": [{"progrmRegistNo": "1"}, {"progrmRegistNo": "2"}]}), encoding="utf-8")
+            cache.write_text(json.dumps({"1": {"source": "api", "detail": {"progrmCn": "api"}}}), encoding="utf-8")
+            journal = cache.with_name(cache.name + ".web-journal")
+            journal.write_text(json.dumps({"number": "2", "entry": {"source": "web", "detail": {"progrmCn": "saved"}}}) + "\n", encoding="utf-8")
+            with patch.object(web, "fetch_web_detail") as fetch:
+                self.assertEqual(web.collect(listing, cache, 10, 0, workers=2), 0)
+                fetch.assert_not_called()
+            saved = json.loads(cache.read_text(encoding="utf-8"))
+            self.assertEqual(saved["1"]["detail"]["progrmCn"], "api")
+            self.assertEqual(saved["2"]["detail"]["progrmCn"], "saved")
+            self.assertFalse(journal.exists())
+
+    def test_rate_limit_stops_before_remaining_requests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            listing, cache = root / "list.json", root / "cache.json"
+            listing.write_text(json.dumps({"items": [{"progrmRegistNo": str(i)} for i in range(10)]}), encoding="utf-8")
+            with patch.object(web, "fetch_web_detail", side_effect=web.WebRateLimited("429")) as fetch:
+                self.assertEqual(web.collect(listing, cache, 10, 0, workers=1), 1)
+                self.assertEqual(fetch.call_count, 1)
+            self.assertTrue(json.loads(cache.read_text(encoding="utf-8"))["0"].get("webAttemptedAt"))
+
     def test_saved_listing_validation(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "1365.json"
