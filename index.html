@@ -19,6 +19,26 @@
   <script src="data/vms.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/mobile.css">
+  <style>
+    .sort-popover { position: relative; }
+    .sort-popover summary { cursor: pointer; list-style: none; padding: 0.35rem 0.7rem; }
+    .sort-popover summary::-webkit-details-marker { display: none; }
+    .sort-popover-content {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.4rem);
+      z-index: 100;
+      width: min(360px, calc(100vw - 2rem));
+      max-height: 65vh;
+      overflow-y: auto;
+      padding: 0.85rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+    .sort-popover-content > .form-group { margin-bottom: 0; }
+  </style>
   <script src="js/mobile-ui.js" defer></script>
 </head>
 
@@ -30,12 +50,11 @@
         <span class="brand-mark" aria-hidden="true">♥</span>
         <div class="brand-title">자원봉사 탐색기</div>
       </div>
-      <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
-        <button type="button" id="themeToggle" class="theme-toggle" aria-label="화면 테마 전환"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label"></span></button>
-        <!-- <button id="btnOpenSync" type="button" class="btn-detail" style="background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: #60a5fa; font-weight: 600; padding: 0.45rem 0.85rem; font-size: 0.825rem; display: none; align-items: center; gap: 0.35rem;" onclick="openSyncModal()">
-          📱 모바일 동기화 & 백업
-        </button> -->
-      </div>
+      <button type="button" id="themeToggle" class="theme-toggle" role="switch" aria-label="라이트 모드" aria-checked="false">
+        <span class="theme-toggle-label" aria-hidden="true">다크</span>
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+        <span class="theme-toggle-label" aria-hidden="true">라이트</span>
+      </button>
     </div>
   </header>
 
@@ -100,18 +119,6 @@
         </div>
 
         <div class="form-group">
-          <div id="category1365Group">
-            <label for="serviceCategory">1365 봉사 분야</label>
-            <select id="serviceCategory" class="form-control"><option value="">전체 분야</option></select>
-          </div>
-          <div id="categoryVmsGroup">
-            <label for="vmsCategory">VMS 활동 분야</label>
-            <select id="vmsCategory" class="form-control"><option value="">전체 분야</option></select>
-          </div>
-          <small>전체 탭에서 분야를 선택하면 선택한 출처의 분야에 해당하는 공고만 표시됩니다.</small>
-        </div>
-
-        <div class="form-group">
           <label>지역 선택</label>
           <div class="region-controls">
             <select id="sidoSelect" class="form-control" aria-label="시·도 선택">
@@ -144,6 +151,21 @@
         <div class="form-group">
           <div class="form-header-row">
             <label style="font-weight: 600; display: flex; align-items: center; gap: 0.35rem;">
+              <span>📅 활동 지정일 (Target Date)</span>
+            </label>
+            <label class="toggle-switch-wrapper" title="활동 지정일 필터 전원 On/Off">
+              <span id="dateStatusBadge" style="font-size: 0.72rem; color: var(--accent-amber); font-weight: 600;"></span>
+              <input type="checkbox" id="useTargetDate" class="toggle-checkbox" checked>
+              <span class="toggle-switch"></span>
+            </label>
+          </div>
+          <input type="date" id="targetDate" class="form-control" aria-label="활동 지정일" max="9999-12-31" style="transition: opacity 0.25s;">
+          <small id="activityDateNotice" style="display:none">활동기간을 확인하지 못한 공고는 결과에서 제외됩니다.</small>
+        </div>
+
+        <div class="form-group">
+          <div class="form-header-row">
+            <label style="font-weight: 600; display: flex; align-items: center; gap: 0.35rem;">
               <span>🔍 포함 / 미포함 키워드</span>
             </label>
             <label class="toggle-switch-wrapper" title="키워드 필터 전원 On/Off">
@@ -167,44 +189,17 @@
         </div>
 
         <div class="form-group">
-          <div class="form-header-row">
-            <label style="font-weight: 600; display: flex; align-items: center; gap: 0.35rem;">
-              <span>📅 활동 지정일 (Target Date)</span>
-            </label>
-            <label class="toggle-switch-wrapper" title="활동 지정일 필터 전원 On/Off">
-              <span id="dateStatusBadge" style="font-size: 0.72rem; color: var(--accent-amber); font-weight: 600;"></span>
-              <input type="checkbox" id="useTargetDate" class="toggle-checkbox" checked>
-              <span class="toggle-switch"></span>
-            </label>
+          <div id="category1365Group">
+            <label for="serviceCategory">1365 봉사 분야</label>
+            <select id="serviceCategory" class="form-control"><option value="">전체 분야</option></select>
           </div>
-          <input type="date" id="targetDate" class="form-control" aria-label="활동 지정일" max="9999-12-31" style="transition: opacity 0.25s;">
-          <small id="activityDateNotice" style="display:none">활동기간을 확인하지 못한 VMS 공고는 결과에서 제외됩니다.</small>
+          <div id="categoryVmsGroup">
+            <label for="vmsCategory">VMS 활동 분야</label>
+            <select id="vmsCategory" class="form-control"><option value="">전체 분야</option></select>
+          </div>
+          <small>전체 탭에서 분야를 선택하면 선택한 출처의 분야에 해당하는 공고만 표시됩니다.</small>
         </div>
 
-        <div class="form-group">
-          <div class="form-header-row" style="margin-bottom: 0.4rem;">
-            <label style="font-weight: 600; margin-bottom: 0; display: flex; align-items: center; gap: 0.35rem;">
-              <span>🔀 정렬</span>
-            </label>
-            <label class="toggle-switch-wrapper" title="정렬 기능 전원 On/Off (끄면 원천 수집 순서로 표시)">
-              <span id="sortStatusBadge" style="font-size: 0.72rem; color: var(--accent-amber); font-weight: 600;"></span>
-              <input type="checkbox" id="useSorting" class="toggle-checkbox" checked>
-              <span class="toggle-switch"></span>
-            </label>
-          </div>
-          <div id="sortControlsWrapper" style="transition: opacity 0.25s;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
-              <button type="button" class="btn-reset-chip" onclick="resetSortRules()" title="기존 1차 마감일 순으로 정렬 초기화">
-                🔄 정렬 초기화
-              </button>
-              <span style="font-size: 0.72rem; color: var(--text-muted);">⠿ 드래그하여 순서 변경</span>
-            </div>
-            <div id="sortBlocksList" class="sort-blocks-list"></div>
-            <button type="button" id="btnAddSort" class="btn-add-sort" onclick="addSortRule()">
-              <span>➕ 정렬 기준 추가</span>
-            </button>
-          </div>
-        </div>
       </div><!-- /sidebar-content-wrapper -->
     </section>
 
@@ -257,6 +252,39 @@
           <button class="tab-btn" id="tabBookmark">⭐ 관심 (<span id="bookmarkCount">0</span>)</button>
           <button class="tab-btn" id="tabHidden">🚫 숨김 (<span id="hiddenCount">0</span>)</button>
         </div>
+        <div class="view-mode-toggle" role="group" aria-label="결과 보기 방식">
+          <button type="button" class="view-mode-btn" data-view-mode="card" aria-pressed="true">카드형</button>
+          <button type="button" class="view-mode-btn" data-view-mode="list" aria-pressed="false">리스트형</button>
+        </div>
+        <details class="sort-popover">
+          <summary class="btn-filter-popover">🔀 정렬 설정</summary>
+          <div class="sort-popover-content">
+        <div class="form-group">
+          <div class="form-header-row" style="margin-bottom: 0.4rem;">
+            <label style="font-weight: 600; margin-bottom: 0; display: flex; align-items: center; gap: 0.35rem;">
+              <span>🔀 정렬</span>
+            </label>
+            <label class="toggle-switch-wrapper" title="정렬 기능 전원 On/Off (끄면 원천 수집 순서로 표시)">
+              <span id="sortStatusBadge" style="font-size: 0.72rem; color: var(--accent-amber); font-weight: 600;"></span>
+              <input type="checkbox" id="useSorting" class="toggle-checkbox" checked>
+              <span class="toggle-switch"></span>
+            </label>
+          </div>
+          <div id="sortControlsWrapper" style="transition: opacity 0.25s;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
+              <button type="button" class="btn-reset-chip" onclick="resetSortRules()" title="기존 1차 마감일 순으로 정렬 초기화">
+                🔄 정렬 초기화
+              </button>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">⠿ 드래그하여 순서 변경</span>
+            </div>
+            <div id="sortBlocksList" class="sort-blocks-list"></div>
+            <button type="button" id="btnAddSort" class="btn-add-sort" onclick="addSortRule()">
+              <span>➕ 정렬 기준 추가</span>
+            </button>
+          </div>
+        </div>
+          </div>
+        </details>
       </div>
 
       <!-- 독립 내부 스크롤 영역 -->
@@ -423,10 +451,7 @@
     const themeToggle = document.getElementById('themeToggle');
     function updateThemeButton() {
       const isLight = document.documentElement.dataset.theme === 'light';
-      themeToggle.querySelector('.theme-icon').textContent = isLight ? '☀' : '☾';
-      themeToggle.querySelector('.theme-label').textContent = isLight ? '라이트' : '다크';
-      themeToggle.setAttribute('aria-label', isLight ? '라이트 모드 사용 중. 다크 모드로 전환' : '다크 모드 사용 중. 라이트 모드로 전환');
-      themeToggle.setAttribute('aria-pressed', String(isLight));
+      themeToggle.setAttribute('aria-checked', String(isLight));
     }
     themeToggle.addEventListener('click', () => {
       const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
@@ -461,6 +486,27 @@
     let currentPage = 1;
     let currentFilteredItems = [];
     let selectedRegions = [];
+    let resultView = 'card';
+    try {
+      if (localStorage.getItem('volunteer_result_view') === 'list') resultView = 'list';
+    } catch (e) { }
+
+    function setResultView(view) {
+      resultView = view === 'list' ? 'list' : 'card';
+      try { localStorage.setItem('volunteer_result_view', resultView); } catch (e) { }
+      document.getElementById('resultsContainer').classList.toggle('list-view', resultView === 'list');
+      document.querySelectorAll('[data-view-mode]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.viewMode === resultView));
+      });
+      renderCardsList();
+    }
+    document.querySelectorAll('[data-view-mode]').forEach(button => {
+      button.addEventListener('click', () => setResultView(button.dataset.viewMode));
+    });
+    document.getElementById('resultsContainer').classList.toggle('list-view', resultView === 'list');
+    document.querySelectorAll('[data-view-mode]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.viewMode === resultView));
+    });
 
     function renderRegions() {
       const container = document.getElementById('selectedRegions');
@@ -1220,11 +1266,12 @@
           let sidoCode = vmsSidoCodes[area] || '';
           let gugunCode = '';
           const detailRegion = String(item.detailRegion || '').trim();
-          if (area === '전남광주' && detailRegion) {
+          if (detailRegion && (sidoCode || area === '전남광주')) {
             const tokens = detailRegion.match(/[가-힣]+(?:시|군|구)/g) || [];
-            const matches = tokens.flatMap(token => districtCodes.get(token) || []);
-            if (matches.length === 1 && /^(6290000|6460000)_/.test(matches[0])) {
-              [sidoCode, gugunCode] = matches[0].split('_');
+            const matches = [...new Set(tokens.flatMap(token => districtCodes.get(token) || []))];
+            const eligible = sidoCode ? matches.filter(code => code.startsWith(sidoCode + '_')) : matches;
+            if (eligible.length === 1 && (sidoCode || /^(6290000|6460000)_/.test(eligible[0]))) {
+              [sidoCode, gugunCode] = eligible[0].split('_');
             }
           }
           return {
@@ -1567,7 +1614,7 @@
       const targetDate = useTargetDate ? rawTargetDate.replace(/-/g, '') : '';
       const useSorting = document.getElementById('useSorting') ? document.getElementById('useSorting').checked : true;
       document.getElementById('detailSearchNotice').style.display = useKwds && keywordFields.includes('progrmCn') && (includeKwds.length || excludeKwds.length) ? 'block' : 'none';
-      document.getElementById('activityDateNotice').style.display = targetDate && sourceFilter !== '1365' ? 'block' : 'none';
+      document.getElementById('activityDateNotice').style.display = targetDate ? 'block' : 'none';
 
       const rawIds = new Set(windowRawData.map(item => item.progrmRegistNo));
       const missingBookmarkIds = bookmarks.filter(id => !rawIds.has(id));
@@ -1622,8 +1669,7 @@
         if (targetDate) {
           const bgnde = item.progrmBgnde || '';
           const endde = item.progrmEndde || '';
-          if (item.source === 'vms' && (!bgnde || !endde)) return false;
-          if (bgnde && endde && (targetDate < bgnde || targetDate > endde)) return false;
+          if (!bgnde || !endde || targetDate < bgnde || targetDate > endde) return false;
         }
 
         return true;
@@ -1800,16 +1846,24 @@
         const mnnst = (item.mnnstNm && item.mnnstNm.trim()) ? item.mnnstNm.trim() : '';
         const nanm = (item.nanmmbyNm && item.nanmmbyNm.trim()) ? item.nanmmbyNm.trim() : '';
         const org = escapeText(mnnst || cleanAgencyName(nanm));
-        const noticePeriod = (item.noticeBgnde && item.noticeEndde) ? `${escapeText(formatDate(item.noticeBgnde))} ~ ${escapeText(formatDate(item.noticeEndde))}` : '-';
-        const progrmPeriod = (item.progrmBgnde && item.progrmEndde) ? `${escapeText(formatDate(item.progrmBgnde))} ~ ${escapeText(formatDate(item.progrmEndde))}` : '-';
-        const actTime = (item.actBeginTm || item.actEndTm) ? `${escapeText(item.actBeginTm || '')}시 ~ ${escapeText(item.actEndTm || '')}시` : '-';
-        const locName = escapeText(item.locationName || '전국');
+        const deadline = item.noticeEndde ? escapeText(formatDate(item.noticeEndde)) : '미제공';
+        const progrmPeriod = (item.progrmBgnde && item.progrmEndde) ? `${escapeText(formatDate(item.progrmBgnde))} ~ ${escapeText(formatDate(item.progrmEndde))}` : '확인 필요';
+        let actTime = '';
+        if (item.actBeginTm && item.actEndTm) {
+          actTime = `${escapeText(item.actBeginTm)}시 ~ ${escapeText(item.actEndTm)}시`;
+        } else if (item.actBeginTm) {
+          actTime = `${escapeText(item.actBeginTm)}시 시작`;
+        } else if (item.actEndTm) {
+          actTime = `${escapeText(item.actEndTm)}시 종료`;
+        }
+        const locName = escapeText(item.locationName || '지역 확인 필요');
+        const category = escapeText((item.source === 'vms' ? item.vmsCategory : item.srvcClCode) || '미제공');
         const adult = item.adultPosblAt === 'Y' ? '<span class="tag tag-blue">성인가능</span>' : '';
         const youth = item.yngbgsPosblAt === 'Y' ? '<span class="tag tag-emerald">청소년가능</span>' : '';
 
         // D-DAY 마감 임박 배지 계산!
         const dDayInfo = calculateDDay(item.noticeEndde);
-        const dDayBadge = dDayInfo ? `<span class="tag ${dDayInfo.badgeClass}" style="font-weight: 700;">${dDayInfo.label}</span>` : '';
+        const dDayBadge = dDayInfo && (dDayInfo.isClosed || dDayInfo.badgeClass !== 'tag-emerald') ? `<span class="tag ${dDayInfo.badgeClass}">${escapeText(dDayInfo.label)}</span>` : '';
 
         const isMissing = !!item._isMissingFromRaw;
         const missingBadge = isMissing ? '<span class="tag tag-rose" style="background: rgba(244,63,94,0.18); color:#f43f5e; border: 1px solid rgba(244,63,94,0.35); font-weight: 700;">⚠️ 현재 수집 목록에 없음</span>' : '';
@@ -1822,23 +1876,22 @@
         const hideBadge = isHd ? '<span class="tag tag-rose" style="background: rgba(244,63,94,0.2); color:#f43f5e;">🚫 숨김 처리됨</span>' : '';
 
         return `
-          <div class="item-card ${cardBmClass}" ${isMissing ? 'style="border-color: rgba(244,63,94,0.35); background: rgba(30, 41, 59, 0.7);"' : ''}>
-            <button class="hide-btn ${hideClass}" title="${isHd ? '숨기기 해제' : '관심 없음 (숨기기)'}" onclick="toggleHide(${regNoArgument}, event)">
+          <div class="item-card ${cardBmClass}">
+            <button type="button" class="hide-btn ${hideClass}" aria-label="${isHd ? '숨기기 해제' : '공고 숨기기'}" aria-pressed="${isHd}" title="${isHd ? '숨기기 해제' : '공고 숨기기'}" onclick="toggleHide(${regNoArgument}, event)">
               🚫
             </button>
-            <button class="bookmark-btn ${bmClass}" title="관심 등록 토글" onclick="toggleBookmark(${regNoArgument}, event)">
+            <button type="button" class="bookmark-btn ${bmClass}" aria-label="${isBm ? '관심 공고 해제' : '관심 공고 등록'}" aria-pressed="${isBm}" title="${isBm ? '관심 공고 해제' : '관심 공고 등록'}" onclick="toggleBookmark(${regNoArgument}, event)">
               ★
             </button>
-            <div>
-              <div class="tag-container" style="margin-bottom: 0.6rem;">
-                <span class="tag tag-amber">${item.source === 'vms' ? 'VMS' : '1365'} · NO. ${escapeText(regNo)}</span>
+            <div class="item-heading">
+              <div class="tag-container">
+                <span class="tag tag-blue">${item.source === 'vms' ? 'VMS' : '1365'}</span>
                 ${missingBadge}
-                ${dDayBadge}
                 ${hideBadge}
                 ${adult}
                 ${youth}
               </div>
-              <h3 class="item-title">${title}</h3>
+              <h3 class="item-title">${isMissing && !bookmarkDetails[regNo] ? title : `<button type="button" class="item-title-button" onclick="openDetail(${regNoArgument})">${title}</button>`}</h3>
             </div>
 
             <div class="item-meta">
@@ -1847,21 +1900,12 @@
                   ⚠️ 현재 수집 목록에 포함되지 않은 관심 공고입니다. 원문에서 상태를 확인해 주세요.
                 </div>
               ` : `
-                <div class="meta-row">
-                  <span class="meta-icon">📍</span> <strong style="color: var(--accent-blue);">${locName}</strong>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-icon">🏢</span> ${org}
-                </div>
-                <div class="meta-row">
-                  <span class="meta-icon">📢</span> <span style="color: var(--accent-amber); font-weight: 500;">모집: ${noticePeriod}</span>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-icon">📅</span> <span style="color: var(--accent-emerald); font-weight: 500;">봉사: ${progrmPeriod}</span>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-icon">⏰</span> <span style="color: var(--accent-purple); font-weight: 500;">시간: ${actTime}</span>
-                </div>
+                <div class="meta-row meta-category"><span class="meta-label">분야</span><span>${category}</span></div>
+                <div class="meta-row meta-location"><span class="meta-label">지역</span><span>${locName}</span></div>
+                <div class="meta-row meta-organization"><span class="meta-label">기관</span><span>${org || '미제공'}</span></div>
+                <div class="meta-row meta-activity"><span class="meta-label">봉사기간</span><span>${progrmPeriod}</span></div>
+                <div class="meta-row meta-deadline"><span class="meta-label">모집마감</span><span>${deadline}</span>${dDayBadge}</div>
+                ${actTime ? `<div class="meta-row meta-time"><span class="meta-label">활동시간</span><span>${actTime}</span></div>` : ''}
               `}
             </div>
 

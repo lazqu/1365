@@ -132,7 +132,7 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
         save_counters("1365", counters)
         try:
             detail = fetch_detail(number)
-            cache[number] = {"checkedAt": datetime.now(timezone.utc).isoformat(), "detail": detail}
+            cache[number] = {"checkedAt": datetime.now(timezone.utc).isoformat(), "source": "api", "detail": detail}
             updated[number] = detail
             save_cache(cache_path, cache)
             counters["succeeded"] += 1

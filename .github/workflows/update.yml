@@ -26,24 +26,51 @@ jobs:
           python-version: '3.11'
 
       - name: 1365 API 수집 스크립트 실행 (data/1365.json 갱신)
+        id: listings
+        continue-on-error: true
         env:
           V1365_SERVICE_KEY: ${{ secrets.V1365_SERVICE_KEY || secrets.SERVICE_KEY }}
         run: python update_data.py
 
       - name: 1365 상세정보 갱신
         id: details
+        if: steps.listings.outcome == 'success'
         continue-on-error: true
         env:
           V1365_SERVICE_KEY: ${{ secrets.V1365_SERVICE_KEY || secrets.SERVICE_KEY }}
         # 개발계정 1,000건 기준으로 목록 조회와 재시도를 위한 여유를 둔다.
         run: python collect_1365_details.py --limit 400
 
+      - name: 저장된 1365 목록 확인
+        id: cached_list
+        if: always()
+        run: |
+          if python -c 'import sys; from collect_1365_web import valid_listing; sys.exit(0 if valid_listing("data/1365.json") else 1)'; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 1365 미수집 상세 웹 보완
+        id: web_details
+        if: always() && steps.cached_list.outputs.available == 'true'
+        continue-on-error: true
+        timeout-minutes: 30
+        run: python collect_1365_web.py --limit 400 --delay 1
+
+      - name: 저장된 1365 상세정보 반영
+        id: publish
+        if: always() && steps.cached_list.outputs.available == 'true'
+        run: python -c 'import json; from pathlib import Path; from update_data import merge_cached_details, write_data; data = json.loads(Path("data/1365.json").read_text(encoding="utf-8")); merge_cached_details(data); write_data(data)'
+
       - name: 1365 수집 현황 요약
         if: always()
         continue-on-error: true
         env:
           COLLECTION_STATUS: ${{ steps.details.outcome }}
-        run: python -c 'import os; from collection_summary import write_summary; write_summary("1365", "data/1365.json", "data/1365-details.json", os.environ.get("COLLECTION_STATUS") or "skipped")'
+          LIST_STATUS: ${{ steps.listings.outcome }}
+          WEB_STATUS: ${{ steps.web_details.outcome }}
+        run: python -c 'import os; from collection_summary import write_summary; write_summary("1365", "data/1365.json", "data/1365-details.json", os.environ.get("COLLECTION_STATUS") or "skipped", os.environ.get("LIST_STATUS") or "skipped", os.environ.get("WEB_STATUS") or "skipped")'
 
       - name: 오류 진단 파일 보관
         if: always()
@@ -55,6 +82,7 @@ jobs:
           retention-days: 7
 
       - name: 변경사항 Git 커밋 & 푸시
+        if: always() && steps.cached_list.outputs.available == 'true' && steps.publish.outcome == 'success'
         run: |
           git config --global user.name "1365-Auto-Bot"
           git config --global user.email "bot@github.com"
@@ -67,5 +95,5 @@ jobs:
           fi
 
       - name: 상세정보 수집 오류 보고
-        if: steps.details.outcome == 'failure'
+        if: always() && (steps.listings.outcome == 'failure' || steps.details.outcome == 'failure' || steps.web_details.outcome == 'failure' || steps.publish.outcome == 'failure' || steps.cached_list.outputs.available != 'true')
         run: exit 1

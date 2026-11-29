@@ -18,7 +18,7 @@
 
 ## 데이터 수집
 
-1365는 공공데이터포털 목록 API와 공고별 상세 API를 사용합니다. VMS는 목록 API와 공개 상세 페이지에서 활동기간·모집기간·본문을 수집합니다. 수집되지 않은 상세정보는 관련 검색에 반영되지 않으며, 원문에서 최신 내용을 확인할 수 있습니다.
+1365는 공공데이터포털 목록 API와 공고별 상세 API를 사용하며, 상세 캐시가 없는 공고는 공개 상세 페이지의 본문으로 보완합니다. VMS는 목록 API와 공개 상세 페이지에서 활동기간·모집기간·본문을 수집합니다. 수집되지 않은 상세정보는 관련 검색에 반영되지 않으며, 원문에서 최신 내용을 확인할 수 있습니다.
 
 로컬 수집에는 `.env.example`을 참고해 `.env`에 `V1365_SERVICE_KEY`, `VMS_SERVICE_KEY`를 설정합니다. GitHub Actions는 같은 이름의 저장소 Secret을 사용합니다. 1365의 기존 `SERVICE_KEY`도 호환합니다. 인증키를 저장소에 커밋하지 않습니다.
 
@@ -28,7 +28,7 @@
 
 - `index.html`, `css/`, `js/`, `area_mapper.js` — 검색 화면과 지역 매핑
 - `data/` — 1365와 VMS의 정적 데이터 및 1365 상세 수집 캐시
-- `update_data.py`, `collect_1365_details.py`, `update_vms.py` — 목록과 상세 수집
+- `update_data.py`, `collect_1365_details.py`, `collect_1365_web.py`, `update_vms.py` — 목록과 상세 수집
 - `.github/workflows/` — 출처별 갱신 작업
 - `docs/ARCHITECTURE.md` — 데이터 흐름과 운영 관련 사항
 - `docs/IMPLEMENTATION_PLAN.md` — 구현 계획과 확인 항목
