@@ -4,6 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('volunteer_theme') || 'dark'; }
+    catch (e) { document.documentElement.dataset.theme = 'dark'; }
+  </script>
   <title>1365 자원봉사 탐색기 (개선판)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +16,7 @@
     rel="stylesheet">
   <script src="area_mapper.js"></script>
   <script src="data.js"></script>
+  <script src="vms-data.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/mobile.css">
   <script src="js/mobile-ui.js" defer></script>
@@ -34,6 +39,7 @@
         </div>
       </div>
       <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+        <button type="button" id="themeToggle" class="btn-detail" aria-label="화면 테마 전환">라이트 모드</button>
         <!-- <button id="btnOpenSync" type="button" class="btn-detail" style="background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: #60a5fa; font-weight: 600; padding: 0.45rem 0.85rem; font-size: 0.825rem; display: none; align-items: center; gap: 0.35rem;" onclick="openSyncModal()">
           📱 모바일 동기화 & 백업
         </button> -->
@@ -62,7 +68,7 @@
       </div>
 
       <div
-        style="background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem; margin-bottom: 1.25rem;">
+        style="background: var(--glass-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem; margin-bottom: 1.25rem;">
         <div
           style="font-size: 0.825rem; font-weight: 700; color: var(--accent-emerald); display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem;">
           <span>⚡ 정적 데이터베이스 로드됨</span>
@@ -104,13 +110,20 @@
               <input type="checkbox" id="youthPosbl">
               <span>청소년 가능</span>
             </label>
+            <label class="checkbox-label"><input type="checkbox" id="hideExpired"><span>모집 기간이 지난 공고 숨기기</span></label>
           </div>
+          <small>성인 가능 선택 시 성인 여부가 제공되지 않는 VMS 공고는 제외됩니다.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="serviceCategory">봉사 분야</label>
+          <select id="serviceCategory" class="form-control"><option value="">전체 분야</option></select>
         </div>
 
         <div class="form-group">
           <label>지역 선택 (Area Mapper 연동)</label>
           <div class="form-row">
-            <select id="sidoSelect" class="form-control">
+            <select id="sidoSelect" class="form-control" aria-label="시·도 선택">
               <option value="">전국 (시/도 전체)</option>
               <option value="6110000">서울특별시</option>
               <option value="6410000">경기도</option>
@@ -130,8 +143,11 @@
               <option value="6470000">경상북도</option>
               <option value="6500000">제주도</option>
             </select>
-            <input type="text" id="locText" class="form-control" placeholder="시/군/구 (예: 강남구, 안산시)">
+            <select id="districtSelect" class="form-control" aria-label="시·군·구 선택"><option value="">시·도 전체</option></select>
+            <button type="button" id="addRegion">지역 추가</button>
           </div>
+          <div id="selectedRegions"></div>
+          <div id="regionMigrationNotice" role="status"></div>
         </div>
 
         <div class="form-group">
@@ -146,9 +162,17 @@
             </label>
           </div>
           <div class="form-row" id="kwdsRow" style="transition: opacity 0.25s;">
-            <input type="text" id="includeKwds" class="form-control" placeholder="포함 (예: 복구, 지원)">
-            <input type="text" id="excludeKwds" class="form-control" placeholder="제외 (예: 운전, 주차)">
+            <input type="text" id="includeKwds" class="form-control" aria-label="포함 키워드" placeholder="포함 (예: 복구, 지원)">
+            <input type="text" id="excludeKwds" class="form-control" aria-label="제외 키워드" placeholder="제외 (예: 운전, 주차)">
           </div>
+          <div class="checkbox-group" id="keywordFields">
+            <label class="checkbox-label"><input type="checkbox" value="progrmSj" checked> 제목</label>
+            <label class="checkbox-label"><input type="checkbox" value="nanmmbyNm"> 기관명</label>
+            <label class="checkbox-label"><input type="checkbox" value="actPlace"> 활동 장소</label>
+            <label class="checkbox-label"><input type="checkbox" value="progrmCn"> 상세 내용</label>
+          </div>
+          <small>포함 키워드는 하나 이상 일치하면 표시합니다. 제외 키워드는 하나라도 일치하면 숨깁니다.</small>
+          <small id="detailSearchNotice" style="display:none">상세 내용을 수집하지 못한 공고는 검색 결과가 실제 내용과 다를 수 있습니다.</small>
         </div>
 
         <div class="form-group">
@@ -162,7 +186,8 @@
               <span class="toggle-switch"></span>
             </label>
           </div>
-          <input type="date" id="targetDate" class="form-control" max="9999-12-31" style="transition: opacity 0.25s;">
+          <input type="date" id="targetDate" class="form-control" aria-label="활동 지정일" max="9999-12-31" style="transition: opacity 0.25s;">
+          <small id="activityDateNotice" style="display:none">활동기간을 확인하지 못한 VMS 공고는 결과에서 제외됩니다.</small>
         </div>
 
         <div class="form-group">
@@ -218,10 +243,10 @@
 
             <!-- 둥둥 뜨는 팝오버 박스 (Floating Overlay) -->
             <div id="filterPopoverMenu" class="filter-popover-menu"
-              style="display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 99; min-width: 260px; max-width: 360px; background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 0.75rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px);">
+              style="display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 99; min-width: 260px; max-width: 360px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.75rem; box-shadow: var(--shadow); backdrop-filter: blur(8px);">
               <div
                 style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
-                <span style="font-size: 0.78rem; font-weight: 700; color: #f8fafc;">🏷️ 현재 적용된 필터 조건</span>
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-main);">🏷️ 현재 적용된 필터 조건</span>
                 <span style="font-size: 0.75rem; color: var(--text-muted); cursor: pointer; padding: 0.1rem 0.3rem;"
                   onclick="closeFilterPopover()">&times; 닫기</span>
               </div>
@@ -231,6 +256,11 @@
           </div>
         </div>
 
+        <div class="results-tabs" role="group" aria-label="공고 출처">
+          <button class="tab-btn active" type="button" data-source="all" aria-pressed="true">전체 출처</button>
+          <button class="tab-btn" type="button" data-source="1365" aria-pressed="false">1365</button>
+          <button class="tab-btn" type="button" data-source="vms" aria-pressed="false">VMS</button>
+        </div>
         <div class="results-tabs">
           <button class="tab-btn active" id="tabAll">📋 전체 결과</button>
           <button class="tab-btn" id="tabBookmark">⭐ 관심 (<span id="bookmarkCount">0</span>)</button>
@@ -306,7 +336,7 @@
         </div>
       </div>
 
-      <div style="font-weight: 700; margin-top: 1rem; color: #f1f5f9;">📝 상세 내용</div>
+      <div style="font-weight: 700; margin-top: 1rem; color: var(--text-main);">📝 상세 내용</div>
       <div class="detail-desc" id="mDesc">
         내용을 불러오는 중...
       </div>
@@ -332,7 +362,7 @@
       </p>
 
       <div
-        style="background: rgba(30, 41, 59, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+        style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
         <h4
           style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--accent-blue); display: flex; align-items: center; gap: 0.4rem;">
           🔗 동기화 URL 링크 복사
@@ -347,7 +377,7 @@
       </div>
 
       <div
-        style="background: rgba(30, 41, 59, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; text-align: center;">
+        style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; text-align: center;">
         <h4 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--accent-emerald); text-align: left;">
           📷 QR 코드 스캔 동기화
         </h4>
@@ -361,7 +391,7 @@
       </div>
 
       <div
-        style="background: rgba(30, 41, 59, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem;">
+        style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem;">
         <h4 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--accent-purple);">
           💾 파일 백업 / 복원
         </h4>
@@ -382,8 +412,51 @@
   </div>
 
   <script>
+    function escapeText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+    }
+
+    function portalUrlFor(item) {
+      const id = String(item.progrmRegistNo || '');
+      if (item.source === 'vms' && /^vms:\d+$/.test(id)) {
+        return `https://www.vms.or.kr/partspace/recruitView.do?seq=${id.slice(4)}`;
+      }
+      if (/^\d+$/.test(id)) {
+        return `https://www.1365.go.kr/vols/P9210/partcptn/timeCptn.do?type=show&progrmRegistNo=${id}`;
+      }
+      return '#';
+    }
+
+    const themeToggle = document.getElementById('themeToggle');
+    function updateThemeButton() {
+      const isLight = document.documentElement.dataset.theme === 'light';
+      themeToggle.textContent = isLight ? '다크 모드' : '라이트 모드';
+      themeToggle.setAttribute('aria-pressed', String(isLight));
+    }
+    themeToggle.addEventListener('click', () => {
+      const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem('volunteer_theme', theme); } catch (e) { }
+      updateThemeButton();
+    });
+    updateThemeButton();
     // Global State
     let windowRawData = [];
+    let vmsItems = [];
+    let sourceFilter = 'all';
+    document.querySelectorAll('[data-source]').forEach(button => {
+      button.addEventListener('click', () => {
+        sourceFilter = button.dataset.source;
+        document.querySelectorAll('[data-source]').forEach(other => {
+          const selected = other === button;
+          other.classList.toggle('active', selected);
+          other.setAttribute('aria-pressed', String(selected));
+        });
+        applyFiltersAndRender();
+      });
+    });
     let bookmarks = [...new Set(JSON.parse(localStorage.getItem('1365_bookmarks') || '[]'))];
     let hiddenItems = [...new Set(JSON.parse(localStorage.getItem('1365_hidden') || '[]'))];
     let bookmarkDetails = JSON.parse(localStorage.getItem('1365_bookmark_details') || '{}');
@@ -392,6 +465,28 @@
     let displayLimit = 20;
     let currentPage = 1;
     let currentFilteredItems = [];
+    let selectedRegions = [];
+
+    function renderRegions() {
+      const container = document.getElementById('selectedRegions');
+      container.replaceChildren();
+      selectedRegions.forEach((region, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = `${AREA_MAPPER.SIDO_MAP[region.sido]} ${region.gugun ? AREA_MAPPER.COMPOSITE_GUGUN[`${region.sido}_${region.gugun}`] || region.gugun : '전체'} ×`;
+        button.addEventListener('click', () => { selectedRegions.splice(index, 1); renderRegions(); applyFiltersAndRender(); });
+        container.appendChild(button);
+      });
+    }
+    function updateDistricts() {
+      const sido = document.getElementById('sidoSelect').value;
+      const select = document.getElementById('districtSelect');
+      select.replaceChildren(new Option('시·도 전체', ''));
+      Object.entries(AREA_MAPPER.COMPOSITE_GUGUN).forEach(([key, name]) => {
+        const [s, g] = key.split('_');
+        if (s === sido) select.add(new Option(name, g));
+      });
+    }
 
     // ==========================================
     // 🔀 Notion-style Dynamic Sort Rules Engine
@@ -501,7 +596,7 @@
         const nextOrder = rule.order === 'asc' ? 'desc' : 'asc';
 
         return `
-          <div class="sort-block" data-index="${idx}" id="sortBlock_${rule.id}">
+          <div class="sort-block" data-index="${idx}" id="sortBlock_${escapeText(rule.id)}">
             <div class="sort-drag-handle" draggable="true" title="끌어서 순서 변경 (드래그)" aria-label="끌어서 정렬 기준 순서 변경">⠿</div>
             <select class="sort-field-select" aria-label="정렬 기준" onchange="updateSortRuleField(${idx}, this.value)">
               ${fieldOptsHtml}
@@ -624,12 +719,17 @@
           recruitingOnly: document.getElementById('recruitingOnly')?.checked || false,
           adultPosbl: document.getElementById('adultPosbl')?.checked || false,
           youthPosbl: document.getElementById('youthPosbl')?.checked || false,
+          selectedRegions,
+          serviceCategory: document.getElementById('serviceCategory').value,
+          hideExpired: document.getElementById('hideExpired')?.checked || false,
+          keywordFields: Array.from(document.querySelectorAll('#keywordFields input:checked'), el => el.value),
           sidoSelect: document.getElementById('sidoSelect')?.value || '',
           locText: document.getElementById('locText')?.value || '',
           useKwds: document.getElementById('useKwds')?.checked || false,
           includeKwds: document.getElementById('includeKwds')?.value || '',
           excludeKwds: document.getElementById('excludeKwds')?.value || '',
           useTargetDate: document.getElementById('useTargetDate')?.checked || false,
+          useSorting: document.getElementById('useSorting')?.checked || false,
           targetDate: document.getElementById('targetDate')?.value || '',
           currentTab: currentTab || 'all'
         };
@@ -644,6 +744,27 @@
         const saved = localStorage.getItem('1365_filter_state');
         if (!saved) return;
         const state = JSON.parse(saved);
+        document.getElementById('serviceCategory').dataset.saved = state.serviceCategory || '';
+        document.getElementById('serviceCategory').value = state.serviceCategory || '';
+
+        if (Array.isArray(state.selectedRegions)) {
+          selectedRegions = state.selectedRegions.filter(r => r && AREA_MAPPER.SIDO_MAP[r.sido]);
+        } else if (state.sidoSelect || state.locText) {
+          const matches = Object.entries(AREA_MAPPER.COMPOSITE_GUGUN).filter(([key, name]) => (!state.sidoSelect || key.startsWith(state.sidoSelect + '_')) && name === (state.locText || '').trim());
+          if (state.locText && matches.length === 1) {
+            const [sido, gugun] = matches[0][0].split('_');
+            selectedRegions = [{ sido, gugun }];
+          } else if (!state.locText && state.sidoSelect) {
+            selectedRegions = [{ sido: state.sidoSelect, gugun: '' }];
+          } else if (state.locText) {
+            document.getElementById('regionMigrationNotice').textContent = `기존 지역 “${state.locText}”을 확인할 수 없습니다. 지역을 다시 선택해 주세요.`;
+          }
+        }
+        renderRegions();
+
+        document.getElementById('hideExpired').checked = !!state.hideExpired;
+        const fields = Array.isArray(state.keywordFields) ? state.keywordFields : ['progrmSj', 'nanmmbyNm', 'actPlace'];
+        document.querySelectorAll('#keywordFields input').forEach(el => { el.checked = fields.includes(el.value); });
 
         if (state.recruitingOnly !== undefined && document.getElementById('recruitingOnly')) {
           document.getElementById('recruitingOnly').checked = state.recruitingOnly;
@@ -689,38 +810,25 @@
           }
         }
 
-        // Smart Natural Persistence: 키워드/날짜 입력값이 존재하면 토글 스위치 자동 ON 활성화
-        const incVal = document.getElementById('includeKwds')?.value?.trim() || '';
-        const excVal = document.getElementById('excludeKwds')?.value?.trim() || '';
         const useKwdsEl = document.getElementById('useKwds');
         if (useKwdsEl) {
-          if (incVal || excVal) {
-            useKwdsEl.checked = true;
-          } else if (state.useKwds !== undefined) {
+          if (state.useKwds !== undefined) {
             useKwdsEl.checked = state.useKwds;
           }
         }
 
-        const dateVal = document.getElementById('targetDate')?.value;
         const useTargetDateEl = document.getElementById('useTargetDate');
-        if (useTargetDateEl) {
-          if (dateVal) {
-            useTargetDateEl.checked = true;
-          } else if (state.useTargetDate !== undefined) {
-            useTargetDateEl.checked = state.useTargetDate;
-          }
+        if (useTargetDateEl && state.useTargetDate !== undefined) {
+          useTargetDateEl.checked = state.useTargetDate;
+        }
+        const useSortingEl = document.getElementById('useSorting');
+        if (useSortingEl && state.useSorting !== undefined) {
+          useSortingEl.checked = state.useSorting;
         }
 
       } catch (e) {
         console.error('필터 상태 복원 실패:', e);
       }
-    }
-
-    function forceFilterSwitchesOn() {
-      ['useKwds', 'useTargetDate', 'useSorting'].forEach(id => {
-        const toggle = document.getElementById(id);
-        if (toggle) toggle.checked = true;
-      });
     }
 
     function resetFilterConditions() {
@@ -732,12 +840,19 @@
 
       const youth = document.getElementById('youthPosbl');
       if (youth) youth.checked = false;
+      document.getElementById('hideExpired').checked = false;
+      document.getElementById('serviceCategory').value = '';
+      document.querySelectorAll('#keywordFields input').forEach(el => { el.checked = el.value === 'progrmSj'; });
 
       const sido = document.getElementById('sidoSelect');
       if (sido) sido.value = '';
 
       const loc = document.getElementById('locText');
       if (loc) loc.value = '';
+      selectedRegions = [];
+      renderRegions();
+      updateDistricts();
+      document.getElementById('regionMigrationNotice').textContent = '';
 
       const useK = document.getElementById('useKwds');
       if (useK) useK.checked = true;
@@ -925,7 +1040,6 @@
           loadFilterState();
         } catch (e) { }
       }
-      forceFilterSwitchesOn();
       updateBookmarkCount();
       updateHiddenCount();
       applyFiltersAndRender(false);
@@ -1040,8 +1154,13 @@
         }
       });
 
-      windowRawData = items;
-      latestTotalCount = data.totalCount || items.length;
+      windowRawData = items.filter(item => item.source !== 'vms').concat(vmsItems);
+      const categorySelect = document.getElementById('serviceCategory');
+      const categoryValue = categorySelect.value || categorySelect.dataset.saved || '';
+      categorySelect.replaceChildren(new Option('전체 분야', ''));
+      [...new Set(items.map(item => item.srvcClCode).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko')).forEach(name => categorySelect.add(new Option(name, name)));
+      categorySelect.value = categoryValue;
+      latestTotalCount = windowRawData.length;
       const tElem = document.getElementById('totalCount');
       if (tElem) tElem.textContent = latestTotalCount.toLocaleString();
 
@@ -1087,6 +1206,66 @@
       }
 
       if (btnReload) btnReload.textContent = '🔄 데이터 다시 읽기 (새로고침)';
+      await loadVmsData();
+    }
+
+    async function loadVmsData() {
+      try {
+        let data = null;
+        if (window.location.protocol !== 'file:') {
+          try {
+            const response = await fetch('./vms-data.json?t=' + Date.now());
+            if (response.ok) data = await response.json();
+          } catch (error) {
+            console.warn('VMS JSON을 불러오지 못해 저장된 데이터를 확인합니다.', error);
+          }
+        }
+        if (!data) data = window.STATIC_VMS_DATA;
+        if (!data) return;
+        if (!Array.isArray(data.items)) return;
+        const districtCodes = new Map();
+        Object.entries(AREA_MAPPER.COMPOSITE_GUGUN).forEach(([key, name]) => {
+          const codes = districtCodes.get(name) || [];
+          codes.push(key);
+          districtCodes.set(name, codes);
+        });
+        vmsItems = data.items.filter(item => /^\d+$/.test(String(item.seq))).map(item => {
+          const area = String(item.areaName || '').trim();
+          const vmsSidoCodes = {
+            서울: '6110000', 부산: '6260000', 대구: '6270000', 인천: '6280000',
+            대전: '6300000', 울산: '6310000', 세종: '5690000', 경기: '6410000',
+            강원: '6420000', 충북: '6430000', 충남: '6440000', 전북: '6450000',
+            경북: '6470000', 경남: '6480000', 제주: '6500000'
+          };
+          let sidoCode = vmsSidoCodes[area] || '';
+          let gugunCode = '';
+          const detailRegion = String(item.detailRegion || '').trim();
+          if (area === '전남광주' && detailRegion) {
+            const tokens = detailRegion.match(/[가-힣]+(?:시|군|구)/g) || [];
+            const matches = tokens.flatMap(token => districtCodes.get(token) || []);
+            if (matches.length === 1 && /^(6290000|6460000)_/.test(matches[0])) {
+              [sidoCode, gugunCode] = matches[0].split('_');
+            }
+          }
+          return {
+            source: 'vms', progrmRegistNo: 'vms:' + item.seq,
+            progrmSj: item.title || '', nanmmbyNm: item.reqName || item.centName || '',
+            locationName: detailRegion || area || '지역 확인 필요', sidoCd: sidoCode, gugunCd: gugunCode,
+            actPlace: item.place || '', progrmCn: item.description || '', progrmSttusSe: item.status === '1' ? '2' : '3',
+            yngbgsPosblAt: item.teenager || '', rcritNmpr: item.reqCnt || '', appTotal: item.partCnt || '',
+            progrmBgnde: (item.activityStart || '').replace(/-/g, ''),
+            progrmEndde: (item.activityEnd || '').replace(/-/g, ''),
+            noticeBgnde: (item.recruitmentStart || '').replace(/-/g, ''),
+            noticeEndde: (item.recruitmentEnd || '').replace(/-/g, ''),
+            url: 'https://www.vms.or.kr/partspace/recruitView.do?seq=' + item.seq
+          };
+        });
+        windowRawData = windowRawData.filter(item => item.source !== 'vms').concat(vmsItems);
+        latestTotalCount = windowRawData.length;
+        applyFiltersAndRender();
+      } catch (error) {
+        console.warn('VMS 데이터를 불러오지 못했습니다.', error);
+      }
     }
 
     function initDataLoad() {
@@ -1099,7 +1278,6 @@
 
     // Restore persisted controls before the first render can save default values.
     loadFilterState();
-    forceFilterSwitchesOn();
 
     // Stage 1: Immediate load attempt
     initDataLoad();
@@ -1107,6 +1285,8 @@
     // Stage 2: DOMContentLoaded load attempt
     window.addEventListener('DOMContentLoaded', async () => {
       checkUrlSync();
+
+      loadVmsData();
 
       if (initDataLoad()) return;
 
@@ -1346,7 +1526,7 @@
           btnFetch.style.opacity = '1';
           document.getElementById('resultsContainer').innerHTML = `
           <div style="grid-column: 1 / -1; background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); padding: 1.5rem; border-radius: 8px; color: #f87171;">
-            ⚠️ <strong>전국 데이터 수집 중 오류 발생:</strong> ${err.message}<br>
+            ⚠️ <strong>전국 데이터 수집 중 오류 발생:</strong> ${escapeText(err.message)}<br>
             잠시 후 다시 [수집] 버튼을 클릭해 주세요.
           </div>
         `;
@@ -1376,8 +1556,12 @@
       const recruitingOnly = document.getElementById('recruitingOnly')?.checked || false;
       const adultPosbl = document.getElementById('adultPosbl')?.checked || false;
       const youthPosbl = document.getElementById('youthPosbl')?.checked || false;
-      const sidoCd = document.getElementById('sidoSelect')?.value || '';
-      const locText = document.getElementById('locText')?.value?.trim() || '';
+      const hideExpired = document.getElementById('hideExpired').checked;
+      const serviceCategory = document.getElementById('serviceCategory').value;
+      const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date()).replace(/-/g, '');
+      const keywordFields = Array.from(document.querySelectorAll('#keywordFields input:checked'), el => el.value);
+      const normalizeKeyword = value => String(value || '').normalize('NFC').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+      const locText = selectedRegions.map(r => `${AREA_MAPPER.SIDO_MAP[r.sido]} ${r.gugun ? AREA_MAPPER.COMPOSITE_GUGUN[`${r.sido}_${r.gugun}`] || r.gugun : '전체'}`).join(', ');
 
       const useKwds = document.getElementById('useKwds')?.checked || false;
       const rawIncludeKwds = document.getElementById('includeKwds')?.value?.trim() || '';
@@ -1389,8 +1573,16 @@
       const rawTargetDate = document.getElementById('targetDate')?.value || '';
       const targetDate = useTargetDate ? rawTargetDate.replace(/-/g, '') : '';
       const useSorting = document.getElementById('useSorting') ? document.getElementById('useSorting').checked : true;
+      document.getElementById('detailSearchNotice').style.display = useKwds && keywordFields.includes('progrmCn') && (includeKwds.length || excludeKwds.length) ? 'block' : 'none';
+      document.getElementById('activityDateNotice').style.display = targetDate && sourceFilter !== '1365' ? 'block' : 'none';
 
-      let filtered = windowRawData.filter(item => {
+      const rawIds = new Set(windowRawData.map(item => item.progrmRegistNo));
+      const missingBookmarkIds = bookmarks.filter(id => !rawIds.has(id));
+      const missingItems = currentTab === 'bookmark' ? missingBookmarkIds.map(id => ({
+        ...bookmarkDetails[id], progrmRegistNo: id, source: bookmarkDetails[id]?.source || (String(id).startsWith('vms:') ? 'vms' : '1365'), _isMissingFromRaw: true
+      })) : [];
+      let filtered = windowRawData.concat(missingItems).filter(item => {
+        if (sourceFilter !== 'all' && (item.source || '1365') !== sourceFilter) return false;
         const isBm = bookmarks.includes(item.progrmRegistNo);
         const isHd = hiddenItems.includes(item.progrmRegistNo);
 
@@ -1406,49 +1598,33 @@
 
         // 1. Recruiting status
         if (recruitingOnly && item.progrmSttusSe && item.progrmSttusSe !== '2') return false;
+        if (hideExpired && /^\d{8}$/.test(item.noticeEndde || '') && item.noticeEndde < today) return false;
+        if (serviceCategory && item.source !== 'vms' && item.srvcClCode !== serviceCategory) return false;
 
         // 2. Adult / Youth
         if (adultPosbl && item.adultPosblAt !== 'Y') return false;
         if (youthPosbl && item.yngbgsPosblAt !== 'Y') return false;
 
         // 3. Location Filter
-        if (sidoCd && item.sidoCd !== sidoCd) return false;
-
-        if (locText) {
-          const locStr = `${item.locationName || ''} ${item.actPlace || ''} ${item.nanmmbyNm || ''} ${item.postAdres || ''}`;
-          let locMatched = locStr.includes(locText);
-          if (!locMatched) {
-            for (const [code, name] of Object.entries(AREA_MAPPER.SIDO_MAP)) {
-              if (name.includes(locText) || locText.includes(name.replace(/(특별시|광역시|특별자치도|도)/g, ''))) {
-                if (item.sidoCd === code) locMatched = true;
-              }
-            }
-            for (const [key, name] of Object.entries(AREA_MAPPER.COMPOSITE_GUGUN)) {
-              if (name.includes(locText) || locText.includes(name)) {
-                const [sCode, gCode] = key.split('_');
-                if (item.gugunCd === gCode) locMatched = true;
-              }
-            }
-          }
-          if (!locMatched) return false;
-        }
+        if (selectedRegions.length && !selectedRegions.some(region => item.sidoCd === region.sido && (!region.gugun || item.gugunCd === region.gugun))) return false;
 
         // 4. Included keywords
         if (includeKwds.length > 0) {
-          const text = `${item.progrmSj || ''} ${item.nanmmbyNm || ''} ${item.actPlace || ''}`;
-          if (!includeKwds.some(k => text.includes(k))) return false;
+          const text = normalizeKeyword(keywordFields.map(field => item[field] || '').join(' '));
+          if (!includeKwds.some(k => text.includes(normalizeKeyword(k)))) return false;
         }
 
         // 5. Excluded keywords
         if (excludeKwds.length > 0) {
-          const text = `${item.progrmSj || ''} ${item.nanmmbyNm || ''} ${item.actPlace || ''}`;
-          if (excludeKwds.some(k => text.includes(k))) return false;
+          const text = normalizeKeyword(keywordFields.map(field => item[field] || '').join(' '));
+          if (excludeKwds.some(k => text.includes(normalizeKeyword(k)))) return false;
         }
 
         // 6. Target date
         if (targetDate) {
           const bgnde = item.progrmBgnde || '';
           const endde = item.progrmEndde || '';
+          if (item.source === 'vms' && (!bgnde || !endde)) return false;
           if (bgnde && endde && (targetDate < bgnde || targetDate > endde)) return false;
         }
 
@@ -1472,29 +1648,6 @@
       }
 
       // Missing bookmarks handling (원천 데이터에 없는 과거 북마크 항목 보존 및 표시)
-      const rawIds = new Set(windowRawData.map(d => d.progrmRegistNo));
-      const missingBookmarkIds = bookmarks.filter(id => !rawIds.has(id));
-
-      if (currentTab === 'bookmark' && missingBookmarkIds.length > 0) {
-        const missingItems = missingBookmarkIds.map(regNo => {
-          const cached = bookmarkDetails[regNo] || {};
-          return {
-            progrmRegistNo: regNo,
-            progrmSj: cached.progrmSj || '1365 원천 목록에서 만료/종료된 봉사활동',
-            locationName: cached.locationName || '전국 (기존 저장)',
-            mnnstNm: cached.mnnstNm || '',
-            nanmmbyNm: cached.nanmmbyNm || '1365 원천 미포함',
-            noticeBgnde: cached.noticeBgnde || '',
-            noticeEndde: cached.noticeEndde || '',
-            progrmBgnde: cached.progrmBgnde || '',
-            progrmEndde: cached.progrmEndde || '',
-            actBeginTm: cached.actBeginTm || '',
-            actEndTm: cached.actEndTm || '',
-            _isMissingFromRaw: true
-          };
-        });
-        filtered = filtered.concat(missingItems);
-      }
 
       currentFilteredItems = filtered;
       const filteredCountElem = document.getElementById('filteredCount');
@@ -1532,7 +1685,7 @@
         if (resultsCountInfo) {
           const tot = latestTotalCount || document.getElementById('totalCount')?.textContent || windowRawData.length;
           resultsCountInfo.innerHTML = `
-            원천 수집: <strong id="totalCount" style="color: var(--accent-blue);">${tot}</strong>건 | ⚡ 필터링 적용: <strong id="filteredCount" style="color: var(--accent-emerald); font-size: 1rem;">${filtered.length}</strong>건
+            원천 수집: <strong id="totalCount" style="color: var(--accent-blue);">${escapeText(tot)}</strong>건 | ⚡ 필터링 적용: <strong id="filteredCount" style="color: var(--accent-emerald); font-size: 1rem;">${filtered.length}</strong>건
           `;
         }
       }
@@ -1585,18 +1738,17 @@
       if (recruitingOnly) badges.push('<span class="tag tag-blue">✓ 모집중만</span>');
       if (adultPosbl) badges.push('<span class="tag tag-emerald">✓ 성인가능</span>');
       if (youthPosbl) badges.push('<span class="tag tag-emerald">✓ 청소년가능</span>');
-      if (sidoCd) badges.push(`<span class="tag tag-amber">📍 시/도: ${AREA_MAPPER.SIDO_MAP[sidoCd] || sidoCd}</span>`);
-      if (locText) badges.push(`<span class="tag tag-amber">📍 지역: ${locText}</span>`);
-      if (useKwds && includeKwds.length > 0) badges.push(`<span class="tag tag-purple">🔍 포함: ${includeKwds.join(', ')}</span>`);
-      if (useKwds && excludeKwds.length > 0) badges.push(`<span class="tag tag-amber" style="color:#f43f5e; border-color:#f43f5e;">🚫 제외: ${excludeKwds.join(', ')}</span>`);
-      if (useTargetDate && targetDate) badges.push(`<span class="tag tag-amber">📅 날짜: ${rawTargetDate}</span>`);
+      if (locText) badges.push(`<span class="tag tag-amber">📍 지역: ${escapeText(locText)}</span>`);
+      if (useKwds && includeKwds.length > 0) badges.push(`<span class="tag tag-purple">🔍 포함: ${escapeText(includeKwds.join(', '))}</span>`);
+      if (useKwds && excludeKwds.length > 0) badges.push(`<span class="tag tag-amber" style="color:#f43f5e; border-color:#f43f5e;">🚫 제외: ${escapeText(excludeKwds.join(', '))}</span>`);
+      if (useTargetDate && targetDate) badges.push(`<span class="tag tag-amber">📅 날짜: ${escapeText(rawTargetDate)}</span>`);
       if (useSorting && sortRules.length > 0) {
         const sortSummary = sortRules.map(r => {
           const opt = SORT_FIELD_OPTIONS.find(o => o.value === r.field);
           const badgeInfo = getSortOrderBadgeInfo(r);
           return `${opt ? opt.label : r.field}(${badgeInfo.text})`;
         }).join(' ➔ ');
-        badges.push(`<span class="tag tag-blue">🔀 정렬: ${sortSummary}</span>`);
+        badges.push(`<span class="tag tag-blue">🔀 정렬: ${escapeText(sortSummary)}</span>`);
       }
 
       if (badgesContainer) badgesContainer.innerHTML = badges.join('');
@@ -1643,15 +1795,16 @@
       const visible = currentFilteredItems.slice(startIdx, startIdx + displayLimit);
 
       const cardsHtml = visible.map(item => {
-        const title = item.progrmSj || '제목 없음';
+        const title = escapeText(item.progrmSj || '제목 없음');
         const regNo = item.progrmRegistNo || '-';
+        const regNoArgument = escapeText(JSON.stringify(String(regNo)));
         const mnnst = (item.mnnstNm && item.mnnstNm.trim()) ? item.mnnstNm.trim() : '';
         const nanm = (item.nanmmbyNm && item.nanmmbyNm.trim()) ? item.nanmmbyNm.trim() : '';
-        const org = mnnst || cleanAgencyName(nanm);
-        const noticePeriod = (item.noticeBgnde && item.noticeEndde) ? `${formatDate(item.noticeBgnde)} ~ ${formatDate(item.noticeEndde)}` : '-';
-        const progrmPeriod = (item.progrmBgnde && item.progrmEndde) ? `${formatDate(item.progrmBgnde)} ~ ${formatDate(item.progrmEndde)}` : '-';
-        const actTime = (item.actBeginTm || item.actEndTm) ? `${item.actBeginTm || ''}시 ~ ${item.actEndTm || ''}시` : '-';
-        const locName = item.locationName || '전국';
+        const org = escapeText(mnnst || cleanAgencyName(nanm));
+        const noticePeriod = (item.noticeBgnde && item.noticeEndde) ? `${escapeText(formatDate(item.noticeBgnde))} ~ ${escapeText(formatDate(item.noticeEndde))}` : '-';
+        const progrmPeriod = (item.progrmBgnde && item.progrmEndde) ? `${escapeText(formatDate(item.progrmBgnde))} ~ ${escapeText(formatDate(item.progrmEndde))}` : '-';
+        const actTime = (item.actBeginTm || item.actEndTm) ? `${escapeText(item.actBeginTm || '')}시 ~ ${escapeText(item.actEndTm || '')}시` : '-';
+        const locName = escapeText(item.locationName || '전국');
         const adult = item.adultPosblAt === 'Y' ? '<span class="tag tag-blue">성인가능</span>' : '';
         const youth = item.yngbgsPosblAt === 'Y' ? '<span class="tag tag-emerald">청소년가능</span>' : '';
 
@@ -1660,7 +1813,7 @@
         const dDayBadge = dDayInfo ? `<span class="tag ${dDayInfo.badgeClass}" style="font-weight: 700;">${dDayInfo.label}</span>` : '';
 
         const isMissing = !!item._isMissingFromRaw;
-        const missingBadge = isMissing ? '<span class="tag tag-rose" style="background: rgba(244,63,94,0.18); color:#f43f5e; border: 1px solid rgba(244,63,94,0.35); font-weight: 700;">⚠️ 1365 원천 미포함</span>' : '';
+        const missingBadge = isMissing ? '<span class="tag tag-rose" style="background: rgba(244,63,94,0.18); color:#f43f5e; border: 1px solid rgba(244,63,94,0.35); font-weight: 700;">⚠️ 현재 수집 목록에 없음</span>' : '';
 
         const isBm = bookmarks.includes(regNo);
         const isHd = hiddenItems.includes(regNo);
@@ -1671,15 +1824,15 @@
 
         return `
           <div class="item-card ${cardBmClass}" ${isMissing ? 'style="border-color: rgba(244,63,94,0.35); background: rgba(30, 41, 59, 0.7);"' : ''}>
-            <button class="hide-btn ${hideClass}" title="${isHd ? '숨기기 해제' : '관심 없음 (숨기기)'}" onclick="toggleHide('${regNo}', event)">
+            <button class="hide-btn ${hideClass}" title="${isHd ? '숨기기 해제' : '관심 없음 (숨기기)'}" onclick="toggleHide(${regNoArgument}, event)">
               🚫
             </button>
-            <button class="bookmark-btn ${bmClass}" title="관심 등록 토글" onclick="toggleBookmark('${regNo}', event)">
+            <button class="bookmark-btn ${bmClass}" title="관심 등록 토글" onclick="toggleBookmark(${regNoArgument}, event)">
               ★
             </button>
             <div>
               <div class="tag-container" style="margin-bottom: 0.6rem;">
-                <span class="tag tag-amber">NO. ${regNo}</span>
+                <span class="tag tag-amber">${item.source === 'vms' ? 'VMS' : '1365'} · NO. ${escapeText(regNo)}</span>
                 ${missingBadge}
                 ${dDayBadge}
                 ${hideBadge}
@@ -1692,7 +1845,7 @@
             <div class="item-meta">
               ${isMissing ? `
                 <div class="meta-row" style="color: #fca5a5; font-size: 0.8rem; line-height: 1.45; background: rgba(244,63,94,0.1); padding: 0.6rem; border-radius: 6px; border: 1px solid rgba(244,63,94,0.25);">
-                  ⚠️ 현재 수집된 1365 원천 목록(10,573건)에 포함되어 있지 않은 과거 관심 공고입니다. (1365 포털에서 모집 마감 또는 삭제됨)
+                  ⚠️ 현재 수집 목록에 포함되지 않은 관심 공고입니다. 원문에서 상태를 확인해 주세요.
                 </div>
               ` : `
                 <div class="meta-row">
@@ -1714,13 +1867,13 @@
             </div>
 
             <div class="card-footer">
-              <a href="${item.url || 'https://www.1365.go.kr/vols/P9210/partcptn/timeCptn.do?type=show&progrmRegistNo=' + regNo}" target="_blank" style="font-size: 0.78rem; color: var(--accent-blue); text-decoration: none; display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 500;">
-                🔗 1365 포털에서 확인
+              <a href="${escapeText(portalUrlFor(item))}" target="_blank" rel="noopener noreferrer" style="font-size: 0.78rem; color: var(--accent-blue); text-decoration: none; display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 500;">
+                🔗 ${item.source === 'vms' ? 'VMS' : '1365'} 포털에서 확인
               </a>
               ${isMissing ? `
-                <button class="btn-detail" onclick="toggleBookmark('${regNo}', event)" style="background: rgba(244,63,94,0.15); color: #f43f5e; border: 1px solid rgba(244,63,94,0.35);">관심 목록에서 삭제</button>
+                <button class="btn-detail" onclick="toggleBookmark(${regNoArgument}, event)" style="background: rgba(244,63,94,0.15); color: #f43f5e; border: 1px solid rgba(244,63,94,0.35);">관심 목록에서 삭제</button>
               ` : `
-                <button class="btn-detail" onclick="openDetail('${regNo}')">상세보기</button>
+                <button class="btn-detail" onclick="openDetail(${regNoArgument})">상세보기</button>
               `}
             </div>
           </div>
@@ -1808,13 +1961,14 @@
         document.getElementById('mPeriod').textContent = (d.progrmBgnde && d.progrmEndde) ? `${formatDate(d.progrmBgnde)} ~ ${formatDate(d.progrmEndde)}` : '-';
         document.getElementById('mTime').textContent = (d.actBeginTm || d.actEndTm) ? `${d.actBeginTm || ''}시 ~ ${d.actEndTm || ''}시` : '-';
         document.getElementById('mPlace').textContent = d.actPlace || d.postAdres || '-';
-        document.getElementById('mQuota').textContent = `${d.rcritNmpr || '0'}명 / ${d.appTotal || '0'}명`;
+        document.getElementById('mQuota').textContent = `${d.rcritNmpr ? d.rcritNmpr + '명' : '확인 필요'} / ${d.appTotal ? d.appTotal + '명' : '확인 필요'}`;
         document.getElementById('mContact').textContent = `${d.nanmmbyNmAdmn || '-'} (${d.telno || '연락처 없음'})`;
-        document.getElementById('mDesc').textContent = d.progrmCn || '상세 모집 요강 및 신청은 1365 공식 포털 웹페이지에서 가능합니다.';
+        document.getElementById('mDesc').textContent = d.progrmCn || `상세 모집 요강 및 신청은 ${d.source === 'vms' ? 'VMS' : '1365'} 공식 포털에서 확인하세요.`;
 
-        const portalUrl = d.url || `https://www.1365.go.kr/vols/P9210/partcptn/timeCptn.do?type=show&progrmRegistNo=${regNo}`;
+        const portalUrl = portalUrlFor(d);
         const urlLink = document.getElementById('mUrl');
         urlLink.href = portalUrl;
+        urlLink.textContent = `🔗 ${d.source === 'vms' ? 'VMS' : '1365'} 포털에서 직접 신청하기`;
         urlLink.style.display = 'inline-flex';
         return;
       }
@@ -1825,6 +1979,7 @@
       const portalUrl = `https://www.1365.go.kr/vols/P9210/partcptn/timeCptn.do?type=show&progrmRegistNo=${regNo}`;
       const urlLink = document.getElementById('mUrl');
       urlLink.href = portalUrl;
+      urlLink.textContent = '🔗 1365 포털에서 직접 신청하기';
       urlLink.style.display = 'inline-flex';
     }
 
@@ -1842,10 +1997,21 @@
     }
 
     // 1. 체크박스 / 드롭다운 / 날짜 ➔ 클릭 즉시 0초 실시간반영
-    ['recruitingOnly', 'adultPosbl', 'youthPosbl', 'sidoSelect', 'useKwds', 'useTargetDate', 'useSorting', 'targetDate'].forEach(id => {
+    ['recruitingOnly', 'adultPosbl', 'youthPosbl', 'hideExpired', 'serviceCategory', 'sidoSelect', 'useKwds', 'useTargetDate', 'useSorting', 'targetDate'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('change', applyFiltersAndRender);
     });
+    document.querySelectorAll('#keywordFields input').forEach(el => el.addEventListener('change', applyFiltersAndRender));
+    document.getElementById('sidoSelect').addEventListener('change', updateDistricts);
+    document.getElementById('addRegion').addEventListener('click', () => {
+      const sido = document.getElementById('sidoSelect').value;
+      const gugun = document.getElementById('districtSelect').value;
+      if (!sido || selectedRegions.some(r => r.sido === sido && r.gugun === gugun)) return;
+      selectedRegions.push({ sido, gugun });
+      renderRegions();
+      applyFiltersAndRender();
+    });
+    updateDistricts();
 
     // 2. 날짜 선택/키보드 직접 입력: 값 변경 시 자동으로 useTargetDate 켜짐
     const targetDateEl = document.getElementById('targetDate');

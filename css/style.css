@@ -17,6 +17,41 @@
   --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-card-hover: #e2e8f0;
+  --bg-input: #f8fafc;
+  --accent-blue: #1d4ed8;
+  --accent-purple: #6d28d9;
+  --accent-emerald: #047857;
+  --accent-amber: #a16207;
+  --accent-rose: #be123c;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --border-color: #cbd5e1;
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(71, 85, 105, 0.2);
+  --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+}
+
+:root[data-theme="light"] .panel-title,
+:root[data-theme="light"] .item-title,
+:root[data-theme="light"] .modal-title {
+  color: var(--text-main);
+}
+
+:root[data-theme="light"] .results-header,
+:root[data-theme="light"] .pagination-footer,
+:root[data-theme="light"] .sort-block,
+:root[data-theme="light"] .sort-block:hover,
+:root[data-theme="light"] .btn-add-sort,
+:root[data-theme="light"] .bookmark-btn,
+:root[data-theme="light"] .hide-btn {
+  background: var(--bg-input);
+}
+
 * {
   box-sizing: border-box;
   margin: 0;

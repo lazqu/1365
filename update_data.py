@@ -57,7 +57,7 @@ def load_env():
                     os.environ.setdefault(key.strip(), val.strip().strip("'\""))
 
 load_env()
-SERVICE_KEY = os.environ.get("SERVICE_KEY")
+SERVICE_KEY = os.environ.get("V1365_SERVICE_KEY") or os.environ.get("SERVICE_KEY")
 
 def xml_to_dict(element):
     """ElementTree 객체를 딕셔너리로 변환"""
@@ -192,6 +192,25 @@ def run_update():
         "items": final_items
     }
 
+    merge_cached_details(output_data)
+    write_data(output_data)
+    print(f"[SUCCESS] Total {len(final_items)} items collected ({now_str})")
+
+
+def merge_cached_details(output_data):
+    cache_path = os.path.join(os.path.dirname(__file__), "1365-details.json")
+    if not os.path.exists(cache_path):
+        return
+    with open(cache_path, encoding="utf-8") as source:
+        cache = json.load(source)
+    for index, item in enumerate(output_data["items"]):
+        saved = cache.get(str(item.get("progrmRegistNo")), {})
+        detail = saved.get("detail") or {}
+        output_data["items"][index] = {**detail, **item}
+
+
+def write_data(output_data):
+
     out_path = os.path.join(os.path.dirname(__file__), "data.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(output_data, f, ensure_ascii=False, indent=2)
@@ -201,8 +220,6 @@ def run_update():
         f.write("window.STATIC_1365_DATA = ")
         json.dump(output_data, f, ensure_ascii=False, indent=2)
         f.write(";\n")
-
-    print(f"[SUCCESS] Total {len(final_items)} items collected -> {out_path} and {js_path} ({now_str})")
 
 if __name__ == "__main__":
     run_update()

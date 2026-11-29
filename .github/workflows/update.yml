@@ -6,6 +6,10 @@ on:
     - cron: '17 21,4 * * *'
   workflow_dispatch: # GitHub 웹 UI에서 수동 실행 버튼 활성화
 
+concurrency:
+  group: volunteer-data-update
+  cancel-in-progress: false
+
 jobs:
   update-volunteer-data:
     runs-on: ubuntu-24.04
@@ -23,8 +27,16 @@ jobs:
 
       - name: 1365 API 수집 스크립트 실행 (data.json 갱신)
         env:
-          SERVICE_KEY: ${{ secrets.SERVICE_KEY }}
+          V1365_SERVICE_KEY: ${{ secrets.V1365_SERVICE_KEY || secrets.SERVICE_KEY }}
         run: python update_data.py
+
+      - name: 1365 상세정보 갱신
+        id: details
+        continue-on-error: true
+        env:
+          V1365_SERVICE_KEY: ${{ secrets.V1365_SERVICE_KEY || secrets.SERVICE_KEY }}
+        # 개발계정 1,000건 기준으로 목록 조회와 재시도를 위한 여유를 둔다.
+        run: python collect_1365_details.py --limit 400
 
       - name: 오류 진단 파일 보관
         if: always()
@@ -40,4 +52,13 @@ jobs:
           git config --global user.name "1365-Auto-Bot"
           git config --global user.email "bot@github.com"
           git add data.json data.js
-          git diff --quiet && git diff --staged --quiet || (git commit -m "🤖 [자동 갱신] 최신 1365 봉사데이터 수집 완료 (data.json & data.js)" && git push)
+          if [ -f 1365-details.json ]; then git add 1365-details.json; fi
+          if ! git diff --staged --quiet; then
+            git commit -m "🤖 [자동 갱신] 최신 1365 봉사데이터 수집 완료 (data.json & data.js)"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
+
+      - name: 상세정보 수집 오류 보고
+        if: steps.details.outcome == 'failure'
+        run: exit 1

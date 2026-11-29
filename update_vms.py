@@ -1,0 +1,242 @@
+"""Collect VMS recruitment listings and their publicly displayed schedules."""
+
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from collections import deque
+from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+
+from update_data import INVALID_XML_CHARS, load_env
+
+
+ROOT = Path(__file__).resolve().parent
+KST = timezone(timedelta(hours=9))
+API_URL = "https://apis.data.go.kr/B460014/vmsdataview/getVollcolectionList"
+DETAIL_URL = "https://www.vms.or.kr/partspace/recruitView.do?seq="
+
+
+def request(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as response:
+                return response.read()
+        except (OSError, TimeoutError):
+            if attempt == 2:
+                raise RuntimeError("VMS 요청 실패") from None
+            time.sleep(2 ** attempt)
+
+
+def get_page(key, area, start, end, page):
+    params = {"serviceKey": urllib.parse.unquote(key), "areaCode": area,
+              "strDate": start, "endDate": end, "status": "1",
+              "pageNo": page, "numOfRows": 100}
+    raw = request(API_URL + "?" + urllib.parse.urlencode(params))
+    root = ET.fromstring(INVALID_XML_CHARS.sub(" ", raw.decode("utf-8-sig")))
+    code = root.findtext(".//resultCode")
+    if code != "00":
+        raise RuntimeError(f"VMS API 오류: {code or '응답 코드 없음'}")
+    total = root.findtext(".//totalCount")
+    if total is None:
+        raise RuntimeError("VMS API 전체 건수 누락")
+    items = [{child.tag: child.text or "" for child in item}
+             for item in root.findall(".//item")]
+    return items, int(total)
+
+
+class ScheduleParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tag = None
+        self.parts = []
+        self.last_header = ""
+        self.periods = {}
+        self.content_depth = 0
+        self.content_parts = []
+        self.content_found = False
+        self.ignored_content = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "div" and (self.content_depth or "board-content" in dict(attrs).get("class", "").split()):
+            self.content_depth += 1
+            self.content_found = True
+        if self.content_depth:
+            if tag in ("script", "style"):
+                self.ignored_content += 1
+            if tag in ("br", "p", "li"):
+                self.content_parts.append("\n")
+        if tag in ("th", "td"):
+            self.tag = tag
+            self.parts = []
+
+    def handle_data(self, data):
+        if self.content_depth and not self.ignored_content:
+            self.content_parts.append(data)
+        if self.tag:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if self.content_depth:
+            if tag in ("script", "style") and self.ignored_content:
+                self.ignored_content -= 1
+            if tag == "div":
+                self.content_depth -= 1
+        if tag != self.tag:
+            return
+        value = " ".join(" ".join(self.parts).split())
+        if tag == "th":
+            self.last_header = value
+        elif self.last_header in ("활동기간", "모집기간", "봉사지역"):
+            self.periods[self.last_header] = value
+            self.last_header = ""
+        self.tag = None
+
+
+def get_schedule(seq):
+    if not str(seq).isdigit():
+        raise ValueError("VMS 공고 번호가 숫자가 아닙니다")
+    parser = ScheduleParser()
+    parser.feed(request(DETAIL_URL + str(seq)).decode("utf-8"))
+    if not parser.content_found or parser.content_depth:
+        raise ValueError("VMS 본문 파싱 실패")
+    result = {}
+    for label, prefix in (("활동기간", "activity"), ("모집기간", "recruitment")):
+        value = parser.periods.get(label)
+        if value is None:
+            raise ValueError(f"VMS {label} 파싱 실패")
+        result[prefix + "PeriodRaw"] = value
+        parts = value.split("~")
+        if len(parts) != 2:
+            parts = ("", "")
+        for suffix, part in zip(("Start", "End"), parts):
+            date = part.strip()
+            if date:
+                try:
+                    date = datetime.strptime(date, "%Y-%m-%d").date().isoformat()
+                except ValueError:
+                    date = ""
+            result[prefix + suffix] = date
+    lines = [" ".join(line.split()) for line in "".join(parser.content_parts).splitlines()]
+    result["description"] = "\n".join(line for line in lines if line)
+    result["detailRegion"] = parser.periods.get("봉사지역", "")
+    result["detailCheckedAt"] = datetime.now(KST).isoformat()
+    return result
+
+
+def save_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    js_path = path.with_suffix(".js")
+    temporary_files = []
+    try:
+        for content in (payload, "window.STATIC_VMS_DATA = " + payload + ";\n"):
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+                temporary_files.append(stream.name)
+                stream.write(content)
+        for source, destination in zip(temporary_files, (path, js_path)):
+            for attempt in range(5):
+                try:
+                    os.replace(source, destination)
+                    break
+                except PermissionError:
+                    if attempt == 4:
+                        raise
+                    time.sleep(0.2 * (2 ** attempt))
+    finally:
+        for temporary in temporary_files:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="VMS 모집 목록 및 일정 수집")
+    parser.add_argument("--areas", required=True, help="조회할 지역코드 목록, 쉼표 구분")
+    parser.add_argument("--start", required=True, help="조회 시작일 YYYY-MM-DD")
+    parser.add_argument("--end", required=True, help="조회 종료일 YYYY-MM-DD")
+    parser.add_argument("--detail-limit", type=int, default=100)
+    parser.add_argument("--refresh-days", type=int, default=7)
+    parser.add_argument("--delay", type=float, default=1.0)
+    parser.add_argument("--output", type=Path, default=ROOT / "vms-data.json")
+    args = parser.parse_args()
+    start = datetime.strptime(args.start, "%Y-%m-%d")
+    end = datetime.strptime(args.end, "%Y-%m-%d")
+    areas = [area.strip() for area in args.areas.split(",") if area.strip()]
+    if start > end or not areas or not all(re.fullmatch(r"\d{4}", a) for a in areas):
+        parser.error("날짜 범위 또는 지역코드를 확인하세요")
+    if args.detail_limit < 0 or args.refresh_days < 1 or args.delay < 0:
+        parser.error("상세 조회 설정을 확인하세요")
+    load_env()
+    key = os.environ.get("VMS_SERVICE_KEY")
+    if not key:
+        raise RuntimeError("VMS_SERVICE_KEY가 설정되지 않았습니다")
+    old = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else {}
+    previous = {str(item["seq"]): item for item in old.get("items", [])}
+    records = {}
+    for area in areas:
+        page = 1
+        received = 0
+        while True:
+            items, total = get_page(key, area, args.start, args.end, page)
+            if not items and received < total:
+                raise RuntimeError(f"지역 {area}의 목록 수집이 중단되었습니다")
+            for item in items:
+                seq = item.get("seq", "")
+                if not seq.isdigit():
+                    raise RuntimeError(f"지역 {area}의 공고 번호가 누락되었습니다")
+                old_item = previous.get(seq, {})
+                records[seq] = {**old_item, **item, "url": DETAIL_URL + seq}
+            received += len(items)
+            if received >= total:
+                break
+            page += 1
+        print(f"지역 {area}: {received}건")
+    data = {"updatedAt": datetime.now(KST).isoformat(), "totalCount": len(records),
+            "query": {"areas": areas, "start": args.start, "end": args.end},
+            "items": list(records.values())}
+    save_json(args.output, data)
+    cutoff = datetime.now(KST) - timedelta(days=args.refresh_days)
+    pending = []
+    for item in data["items"]:
+        try:
+            checked = datetime.fromisoformat(item.get("detailCheckedAt", ""))
+            if checked.tzinfo is None or checked <= cutoff:
+                pending.append(item)
+        except ValueError:
+            pending.append(item)
+    new = [item for item in pending if not item.get("detailCheckedAt")]
+    stale = [item for item in pending if item.get("detailCheckedAt")]
+    for queue in (new, stale):
+        queue.sort(key=lambda item: item.get("detailAttemptedAt") or item.get("detailCheckedAt", ""))
+    new, stale = deque(new), deque(stale)
+    pending = []
+    while new or stale:
+        if new:
+            pending.append(new.popleft())
+        if stale:
+            pending.append(stale.popleft())
+    failures = 0
+    for item in pending[:args.detail_limit]:
+        try:
+            item.update(get_schedule(item["seq"]))
+            item.pop("detailAttemptedAt", None)
+        except (RuntimeError, ValueError, UnicodeError):
+            failures += 1
+            item["detailAttemptedAt"] = datetime.now(KST).isoformat()
+            print(f"상세 조회 실패: {item['seq']}", file=sys.stderr)
+        save_json(args.output, data)
+        time.sleep(args.delay)
+    print(f"목록 {len(records)}건, 상세 대상 {len(pending)}건, 실패 {failures}건")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
