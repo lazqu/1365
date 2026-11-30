@@ -96,4 +96,20 @@ jobs:
 
       - name: 상세정보 수집 오류 보고
         if: always() && (steps.listings.outcome == 'failure' || steps.details.outcome == 'failure' || steps.web_details.outcome == 'failure' || steps.publish.outcome == 'failure' || steps.cached_list.outputs.available != 'true')
-        run: exit 1
+        env:
+          LISTINGS_OUTCOME: ${{ steps.listings.outcome }}
+          DETAILS_OUTCOME: ${{ steps.details.outcome }}
+          WEB_DETAILS_OUTCOME: ${{ steps.web_details.outcome }}
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
+          CACHED_LIST_AVAILABLE: ${{ steps.cached_list.outputs.available }}
+        run: |
+          for step in LISTINGS DETAILS WEB_DETAILS PUBLISH; do
+            outcome_var="${step}_OUTCOME"
+            if [ "${!outcome_var}" = failure ]; then
+              echo "::error title=1365 update failed::${step,,} failed. See that step's log for the underlying error."
+            fi
+          done
+          if [ "$CACHED_LIST_AVAILABLE" != true ]; then
+            echo "::error title=1365 listing unavailable::No valid data/1365.json was confirmed. See the listing collection and cache check logs."
+          fi
+          exit 1

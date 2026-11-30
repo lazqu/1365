@@ -1,0 +1,67 @@
+name: 봉사 상세 조회 진단
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: 조회 대상
+        type: choice
+        options:
+          - 1365-web
+          - vms
+          - 1365-api
+        required: true
+      ids:
+        description: 공백으로 구분한 공고 번호 (웹 최대 3개, API 1개)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: 공고 번호와 조회 대상 확인
+        env:
+          SERVICE: ${{ inputs.service }}
+          IDS: ${{ inputs.ids }}
+        run: |
+          if [[ ! "$IDS" =~ ^[0-9]{1,12}([[:blank:]]+[0-9]{1,12}){0,2}$ ]]; then
+            echo "::error::Enter one to three numeric IDs separated by spaces."
+            exit 2
+          fi
+          if [[ "$SERVICE" == 1365-api && ! "$IDS" =~ ^[0-9]{1,12}$ ]]; then
+            echo "::error::Enter exactly one ID for an API probe."
+            exit 2
+          fi
+      - name: 웹 상세 조회
+        if: inputs.service != '1365-api'
+        env:
+          SERVICE: ${{ inputs.service }}
+          IDS: ${{ inputs.ids }}
+        run: |
+          case "$SERVICE" in
+            1365-web) script=collect_1365_web.py ;;
+            vms) script=update_vms.py ;;
+            *) exit 2 ;;
+          esac
+          read -r -a ids <<< "$IDS"
+          args=()
+          for id in "${ids[@]}"; do args+=(--probe "$id"); done
+          set -o pipefail
+          python -u "$script" "${args[@]}" |& tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 1365 API 상세 조회
+        if: inputs.service == '1365-api'
+        env:
+          ID: ${{ inputs.ids }}
+          V1365_SERVICE_KEY: ${{ secrets.V1365_SERVICE_KEY || secrets.SERVICE_KEY }}
+        run: |
+          set -o pipefail
+          python -u collect_1365_details.py --probe "$ID" |& tee -a "$GITHUB_STEP_SUMMARY"
