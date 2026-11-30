@@ -15,6 +15,10 @@ on:
         description: 공백으로 구분한 공고 번호 (웹 최대 3개, API 1개)
         type: string
         required: true
+      network_timing:
+        description: 웹 상세 첫 공고의 DNS·TCP·TLS·첫 응답 시간도 측정
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,6 +33,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: 공고 번호와 조회 대상 확인
+        id: validate
         env:
           SERVICE: ${{ inputs.service }}
           IDS: ${{ inputs.ids }}
@@ -57,6 +62,22 @@ jobs:
           for id in "${ids[@]}"; do args+=(--probe "$id"); done
           set -o pipefail
           python -u "$script" "${args[@]}" |& tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 웹 상세 연결 단계 측정
+        if: ${{ !cancelled() && steps.validate.outcome == 'success' && inputs.network_timing && inputs.service != '1365-api' }}
+        env:
+          SERVICE: ${{ inputs.service }}
+          IDS: ${{ inputs.ids }}
+        run: |
+          read -r id _ <<< "$IDS"
+          case "$SERVICE" in
+            1365-web) url="https://www.1365.go.kr/vols/P9210/partcptn/timeCptn.do?type=show&progrmRegistNo=$id" ;;
+            vms) url="https://www.vms.or.kr/partspace/recruitView.do?seq=$id" ;;
+            *) exit 2 ;;
+          esac
+          set -o pipefail
+          format='HTTP %{http_code} | DNS %{time_namelookup}s | TCP %{time_connect}s | TLS %{time_appconnect}s | first byte %{time_starttransfer}s | total %{time_total}s | curl exit %{exitcode}\n'
+          curl --silent --show-error --http1.1 --user-agent 'Mozilla/5.0' \
+            --max-time 35 --output /dev/null --write-out "$format" "$url" |& tee -a "$GITHUB_STEP_SUMMARY"
       - name: 1365 API 상세 조회
         if: inputs.service == '1365-api'
         env:
