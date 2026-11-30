@@ -12,6 +12,23 @@ from collection_summary import write_summary
 
 
 class DetailTests(unittest.TestCase):
+    def test_listing_and_detail_retry_share_request_budget(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.dict("os.environ", {"RUNNER_TEMP": directory, "V1365_HTTP_REQUEST_BUDGET": "2"}), \
+                patch.object(update_data, "SERVICE_KEY", "test"), \
+                patch.object(collector, "SERVICE_KEY", "test"), \
+                patch("urllib.request.urlopen", side_effect=[
+                    io.BytesIO(b"<response><header><resultCode>00</resultCode></header>"
+                               b"<body><totalCount>0</totalCount><items/></body></response>"),
+                    urllib.error.URLError("timeout"),
+                ]) as urlopen, patch("time.sleep"):
+            update_data.fetch_page()
+            with self.assertRaisesRegex(collector.DailyLimitExceeded, "예산 소진"):
+                collector.fetch_detail("1")
+            self.assertEqual(urlopen.call_count, 2)
+            stop = Path(directory) / "volunteer-1365-stop-counters.json"
+            self.assertIn("예산 소진", json.loads(stop.read_text(encoding="utf-8"))["reason"])
+
     def test_summary_reports_actual_results_after_quota_failure(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -113,7 +130,7 @@ class DetailTests(unittest.TestCase):
             listings.write_text(json.dumps({"items": [
                 {"progrmRegistNo": "1", "progrmSttusSe": "2"}, {"progrmRegistNo": "2"}
             ]}), encoding="utf-8")
-            cache.write_text(json.dumps({"1": {"detail": {"progrmCn": "old"}}}), encoding="utf-8")
+            cache.write_text(json.dumps({"1": {"listingChanged": True, "detail": {"progrmCn": "old"}}}), encoding="utf-8")
             with patch.object(collector, "fetch_detail", side_effect=RuntimeError("failure")):
                 self.assertEqual(collector.collect(listings, cache, 2, 7, 0), 2)
             saved = json.loads(cache.read_text(encoding="utf-8"))
@@ -129,12 +146,12 @@ class DetailTests(unittest.TestCase):
                 {"progrmRegistNo": "2"}, {"progrmRegistNo": "3"},
                 {"progrmRegistNo": "4", "progrmSttusSe": "2"}]}), encoding="utf-8")
             cache.write_text(json.dumps({
-                "1": {"source": "api", "listingChanged": True, "detail": {"progrmCn": "old"}},
+                "1": {"source": "web", "listingChanged": True, "detail": {"progrmCn": "old"}},
                 "2": {"source": "web", "detail": {"progrmCn": "web text"}},
                 "4": {"source": "api", "detail": {"progrmCn": "current"}}}), encoding="utf-8")
             with patch.object(collector, "fetch_detail", side_effect=lambda n: {"progrmRegistNo": n, "progrmCn": ""}) as fetch:
                 collector.collect(listings, cache, 4, 7, 0)
-            self.assertEqual([c.args[0] for c in fetch.call_args_list], ["3", "2", "1", "4"])
+            self.assertEqual([c.args[0] for c in fetch.call_args_list], ["3", "1"])
             saved = json.loads(cache.read_text(encoding="utf-8"))
             self.assertEqual(saved["2"]["detail"]["progrmCn"], "web text")
             self.assertNotIn("listingChanged", saved["1"])

@@ -81,8 +81,11 @@
           <span>수집 데이터</span>
         </div>
         <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.6rem;">
-          1365 <strong id="staticCountBadge" style="color: var(--accent-blue);">0</strong>건 <span id="staticTimeBadge"></span><br>
-          VMS <strong id="staticVmsCount" style="color: var(--accent-blue);">확인 중</strong> <span id="vmsTimeBadge"></span>
+          <div id="status1365List">1365 목록 · 확인 중</div>
+          <div id="status1365Detail">1365 상세 · 확인 중</div>
+          <div id="statusVmsList">VMS 목록 · 확인 중</div>
+          <div id="statusVmsDetail">VMS 상세 · 확인 중</div>
+          <div>VMS 상세 본문과 일정은 비정기적으로 갱신됩니다.</div>
         </div>
       </div>
 
@@ -1175,14 +1178,27 @@
       }
     }
 
-    // Format updatedAt to YYYY-MM-DD HH:mm format
-    function formatUpdateTime(updatedAtStr) {
-      if (!updatedAtStr) return '확인 중';
-      // If "2026-09-18 01:33:32", format to "2026-09-18 01:33"
-      if (updatedAtStr.length >= 16) {
-        return updatedAtStr.slice(0, 16);
-      }
-      return updatedAtStr;
+    const updateTimeFormatter = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit',
+    });
+
+    function updateTimestamp(value) {
+      if (typeof value !== 'string') return NaN;
+      const timestamp = /^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(?::\d\d)?$/.test(value)
+        ? value.replace(' ', 'T') + '+09:00' : value;
+      return Date.parse(timestamp);
+    }
+
+    function renderSourceStatus(id, label, count, updatedAt, detail) {
+      const listTime = updateTimestamp(updatedAt);
+      const detailTime = updateTimestamp(detail?.updatedAt);
+      const detailCount = Number.isInteger(detail?.count) ? detail.count.toLocaleString() : '확인 중';
+      const total = count.toLocaleString();
+      document.getElementById(`status${id}List`).textContent =
+        `${label} 목록 · ${total}건 · ${Number.isFinite(listTime) ? '갱신 ' + updateTimeFormatter.format(listTime) : '갱신 시각 확인 중'}`;
+      document.getElementById(`status${id}Detail`).textContent =
+        `${label} 상세 · ${detailCount}/${total}건 · ${Number.isFinite(detailTime) ? '최근 갱신 ' + updateTimeFormatter.format(detailTime) : '상세 갱신 기록 없음'}`;
     }
 
     // ==========================================
@@ -1215,12 +1231,7 @@
       const tElem = document.getElementById('totalCount');
       if (tElem) tElem.textContent = latestTotalCount.toLocaleString();
 
-      const badgeElem = document.getElementById('staticCountBadge');
-      if (badgeElem) badgeElem.textContent = items.length.toLocaleString();
-
-      const timeFormatted = formatUpdateTime(data.updatedAt);
-      const timeElem = document.getElementById('staticTimeBadge');
-      if (timeElem) timeElem.textContent = `· ${timeFormatted}`;
+      renderSourceStatus('1365', '1365', items.length, data.updatedAt, data.detailStatus);
 
       windowRawData.forEach(item => {
         if (bookmarks.includes(item.progrmRegistNo)) {
@@ -1302,8 +1313,13 @@
           .forEach(name => categorySelect.add(new Option(name, name)));
         categorySelect.value = categoryValue;
         latestTotalCount = windowRawData.length;
-        document.getElementById('staticVmsCount').textContent = vmsItems.length.toLocaleString() + '건';
-        document.getElementById('vmsTimeBadge').textContent = `· ${formatUpdateTime(data.updatedAt)}`;
+        const detailTimes = data.items
+          .map(item => updateTimestamp(item.detailCheckedAt))
+          .filter(Number.isFinite);
+        renderSourceStatus('Vms', 'VMS', data.items.length, data.updatedAt, {
+          count: detailTimes.length,
+          updatedAt: detailTimes.length ? new Date(Math.max(...detailTimes)).toISOString() : null,
+        });
         applyFiltersAndRender();
       } catch (error) {
         console.warn('VMS 데이터를 불러오지 못했습니다.', error);
@@ -1529,7 +1545,6 @@
           const finalItems = Array.from(uniqueMap.values());
 
           latestTotalCount = totalCount || finalItems.length;
-          document.getElementById('staticCountBadge').textContent = finalItems.length.toLocaleString();
           windowRawData = finalItems;
 
           // Cache details for currently known bookmarks

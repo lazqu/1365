@@ -255,6 +255,9 @@ def main():
             "query": {"areas": areas, "start": args.start, "end": args.end},
             "items": list(records.values())}
     save_json(args.output, data)
+    if args.detail_limit == 0:
+        print(f"목록 {len(records)}건, 상세 조회 0건")
+        return 0
     cutoff = datetime.now(KST) - timedelta(days=args.refresh_days)
     pending = []
     for item in data["items"]:
