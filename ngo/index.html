@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=ngo-ui">
   <link rel="stylesheet" href="../css/mobile.css">
-  <link rel="stylesheet" href="../css/ngo.css?v=ngo-ui">
+  <link rel="stylesheet" href="../css/ngo.css?v=ngo-compact-cards">
   <script src="../js/theme.js" defer></script>
   <script src="../js/ngo.js?v=ngo-ui" defer></script>
 </head>
@@ -67,7 +67,7 @@
             </select>
           </label>
         </div>
-        <p class="ngo-note">일부 단체의 정보는 보완 중입니다.</p>
+        <p class="ngo-note">공개 자료에서 확인된 정보를 제공합니다. 일부 항목은 확인되는 대로 추가합니다.</p>
         <ul id="ngo-results" class="ngo-results"></ul>
         <nav class="ngo-pagination" aria-label="단체 목록 페이지" hidden>
           <button id="ngo-previous" class="btn-detail" type="button">이전</button>
@@ -81,17 +81,19 @@
   </main>
   <template id="ngo-card">
     <li class="ngo-card">
-      <h3></h3>
+      <div class="ngo-card-header">
+        <h3></h3>
+        <div class="ngo-links">
+          <a class="btn-detail" data-link="website" hidden>공식 홈페이지 ↗</a>
+          <a class="btn-detail" data-link="participation" hidden>참여 안내 ↗</a>
+        </div>
+      </div>
       <dl>
         <div><dt>사업 분야</dt><dd data-field="fields"></dd></div>
-        <div><dt>해외 사업 권역</dt><dd data-field="regions"></dd></div>
         <div><dt>사무소 소재지</dt><dd data-field="office"></dd></div>
+        <div class="ngo-card-regions"><dt>해외 사업 권역</dt><dd data-field="regions"></dd></div>
       </dl>
       <details hidden><summary>소개 펼치기</summary><p></p></details>
-      <div class="ngo-links">
-        <a class="btn-detail" data-link="website" hidden>공식 홈페이지 ↗</a>
-        <a class="btn-detail" data-link="participation" hidden>참여 안내 ↗</a>
-      </div>
     </li>
   </template>
 </body>
