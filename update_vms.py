@@ -33,6 +33,7 @@ def request(url, *, record_counters=True):
     is_detail = url.startswith(DETAIL_URL) and detail_number.isdigit()
     for attempt in range(3):
         started = time.monotonic()
+        phase = "response headers"
         try:
             if record_counters:
                 if url.startswith(API_URL):
@@ -41,6 +42,7 @@ def request(url, *, record_counters=True):
                     request_counters["detail_requests"] = request_counters.get("detail_requests", 0) + 1
                 save_counters("vms", request_counters)
             with urllib.request.urlopen(req, timeout=30) as response:
+                phase = "response body"
                 return response.read()
         except OSError as error:
             if is_detail:
@@ -51,7 +53,7 @@ def request(url, *, record_counters=True):
                     failure = type(cause).__name__ if isinstance(cause, BaseException) else type(error).__name__
                 elapsed = time.monotonic() - started
                 print(f"[WARN] VMS {detail_number} 요청 {attempt + 1}/3 실패 "
-                      f"({elapsed:.2f}초): {failure}", file=sys.stderr, flush=True)
+                      f"({elapsed:.2f}초, {phase}): {failure}", file=sys.stderr, flush=True)
             if attempt == 2:
                 raise RuntimeError("VMS 요청 실패") from None
             time.sleep(2 ** attempt)

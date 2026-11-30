@@ -75,6 +75,10 @@ class DetailParser(HTMLParser):
             self.parts.append(data)
 
 
+class WebRequestFailed(RuntimeError):
+    """A detail request failed before the HTML could be parsed."""
+
+
 def fetch_web_detail(number):
     if not str(number).isdigit():
         raise ValueError("잘못된 공고 번호")
@@ -82,17 +86,21 @@ def fetch_web_detail(number):
     request = urllib.request.Request(
         f"{DETAIL_URL}?{query}", headers={"User-Agent": "Mozilla/5.0"}
     )
+    phase = "response headers"
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             if urllib.parse.urlparse(response.url).hostname != "www.1365.go.kr":
                 raise RuntimeError("예상하지 않은 상세 페이지 주소")
-            page = response.read().decode("utf-8")
+            phase = "response body"
+            body = response.read()
+            phase = "UTF-8 decoding"
+            page = body.decode("utf-8")
     except urllib.error.HTTPError as error:
         if error.code in (403, 429, 503):
             raise WebRateLimited(f"상세 페이지 HTTP {error.code}") from error
         raise RuntimeError(f"상세 페이지 HTTP {error.code}") from error
     except (OSError, UnicodeError) as error:
-        raise RuntimeError("상세 페이지 요청 실패") from error
+        raise WebRequestFailed(f"상세 페이지 요청 실패 ({phase})") from error
     parser = DetailParser()
     parser.feed(page)
     content = "".join(parser.parts).strip()
@@ -225,7 +233,7 @@ def collect(list_path, cache_path, limit, delay, workers=1, checkpoint=20):
                         if isinstance(error, WebRateLimited):
                             stopped = True
                             stop_event.set()
-                        if str(error) == "상세 페이지 요청 실패":
+                        if isinstance(error, WebRequestFailed):
                             transport_failures += 1
                             if transport_failures >= 5:
                                 stopped = True
