@@ -101,6 +101,35 @@ def fetch_web_detail(number):
     return {"progrmRegistNo": str(number), "progrmCn": content}
 
 
+def describe_web_error(error):
+    cause = error.__cause__
+    if isinstance(cause, urllib.error.URLError) and not isinstance(cause, urllib.error.HTTPError):
+        reason = cause.reason
+        if isinstance(reason, BaseException):
+            return f"{error} ({type(cause).__name__}: {type(reason).__name__})"
+    return f"{error} ({type(cause or error).__name__})"
+
+
+def probe_web_details(numbers, delay):
+    failures = 0
+    for index, number in enumerate(numbers):
+        if index:
+            time.sleep(delay)
+        started = time.monotonic()
+        try:
+            fetch_web_detail(number)
+        except (RuntimeError, ValueError) as error:
+            failures += 1
+            elapsed = time.monotonic() - started
+            print(f"[WARN] 1365 웹 진단 {number}: {describe_web_error(error)}, {elapsed:.2f}s", flush=True)
+            if isinstance(error, WebRateLimited):
+                break
+        else:
+            elapsed = time.monotonic() - started
+            print(f"1365 웹 진단 {number}: 성공, {elapsed:.2f}s", flush=True)
+    return 1 if failures else 0
+
+
 def collect(list_path, cache_path, limit, delay, workers=1, checkpoint=20):
     data = json.loads(list_path.read_text(encoding="utf-8"))
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
@@ -203,7 +232,7 @@ def collect(list_path, cache_path, limit, delay, workers=1, checkpoint=20):
                                 stop_event.set()
                         else:
                             transport_failures = 0
-                        print(f"[WARN] {number}: {error}", flush=True)
+                        print(f"[WARN] {number}: {describe_web_error(error)}", flush=True)
                     with journal.open("a", encoding="utf-8") as output:
                         output.write(json.dumps({"number": number, "entry": cache[number]}, ensure_ascii=False) + "\n")
                         output.flush()
@@ -235,9 +264,15 @@ def main():
     parser.add_argument("--delay", type=float, default=1.0)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--checkpoint", type=int, default=20)
+    parser.add_argument("--probe", action="append", metavar="ID",
+                        help="공고 상세 페이지를 조회하고 데이터는 저장하지 않습니다 (최대 5건)")
     args = parser.parse_args()
     if args.limit < 0 or args.delay < 0 or not 1 <= args.workers <= 8 or args.checkpoint < 1:
         parser.error("limit과 delay는 0 이상, workers는 1~8, checkpoint는 양수여야 합니다")
+    if args.probe:
+        if len(args.probe) > 5 or any(not (number.isascii() and number.isdecimal()) for number in args.probe):
+            parser.error("--probe에는 숫자 공고 번호를 최대 5건 지정하세요")
+        return probe_web_details(args.probe, args.delay)
     return 1 if collect(args.list, args.cache, args.limit, args.delay, args.workers, args.checkpoint) else 0
 
 

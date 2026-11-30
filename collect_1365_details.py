@@ -24,7 +24,7 @@ class DailyLimitExceeded(RuntimeError):
     """The API gateway reported that the request quota was exhausted."""
 
 
-def fetch_detail(registration_number):
+def fetch_detail(registration_number, *, probe=False):
     if not SERVICE_KEY:
         raise RuntimeError("V1365_SERVICE_KEY가 설정되지 않았습니다.")
     query = urllib.parse.urlencode({
@@ -35,13 +35,18 @@ def fetch_detail(registration_number):
         f"{BASE_URL}/getVltrPartcptnItem?{query}",
         headers={"User-Agent": "Mozilla/5.0"},
     )
-    for attempt in range(3):
+    attempts = 1 if probe else 3
+    for attempt in range(attempts):
         try:
-            count_request("1365-detail-http")
+            if not probe:
+                count_request("1365-detail-http")
             with urllib.request.urlopen(request, timeout=45) as response:
                 raw = response.read().decode("utf-8")
             root = ET.fromstring(INVALID_XML_CHARS.sub(" ", raw))
             code = root.findtext("header/resultCode") or root.findtext(".//returnReasonCode")
+            if probe:
+                code_label = code if code and code.isascii() and code.isdigit() and len(code) <= 8 else "unknown"
+                print(f"1365 API result code: {code_label}")
             if code == "22":
                 raise DailyLimitExceeded("1365 API 일일 호출 한도 초과")
             if code != "00":
@@ -54,13 +59,15 @@ def fetch_detail(registration_number):
                 raise RuntimeError("상세정보의 공고 번호가 일치하지 않습니다")
             return detail
         except urllib.error.HTTPError as error:
+            if probe:
+                print(f"1365 API HTTP status: {error.code}")
             if error.code == 429:
                 raise DailyLimitExceeded("1365 API 호출 한도 초과") from None
-            if attempt == 2:
+            if attempt == attempts - 1:
                 raise RuntimeError(f"상세정보 HTTP 오류 ({error.code})") from None
             time.sleep(2 ** attempt)
         except (urllib.error.URLError, OSError, UnicodeError, ET.ParseError) as error:
-            if attempt == 2:
+            if attempt == attempts - 1:
                 raise RuntimeError("상세정보 요청 실패") from error
             time.sleep(2 ** attempt)
 
@@ -174,6 +181,7 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--probe", metavar="ID", help="Read one detail record without saving data")
     parser.add_argument("--list", type=Path, default=ROOT / "data" / "1365.json")
     parser.add_argument("--cache", type=Path, default=ROOT / "data" / "1365-details.json")
     parser.add_argument("--limit", type=int, default=100)
@@ -185,6 +193,20 @@ def main():
         parser.error("limit과 refresh-days는 양수, delay는 0 이상이어야 합니다")
     if not SERVICE_KEY:
         parser.error("V1365_SERVICE_KEY가 설정되지 않았습니다")
+    if args.probe is not None:
+        if not args.probe.isascii() or not args.probe.isdigit() or len(args.probe) > 12:
+            parser.error("--probe requires a numeric ID of at most 12 digits")
+        started = time.monotonic()
+        try:
+            fetch_detail(args.probe, probe=True)
+        except RuntimeError as error:
+            cause = error.__cause__ or error
+            if isinstance(cause, urllib.error.URLError) and isinstance(cause.reason, BaseException):
+                cause = cause.reason
+            print(f"1365 API {args.probe}: failed ({type(cause).__name__}, {time.monotonic() - started:.2f}s)")
+            return 1
+        print(f"1365 API {args.probe}: success ({time.monotonic() - started:.2f}s)")
+        return 0
     return 1 if collect(args.list, args.cache, args.limit, args.refresh_days, args.delay) else 0
 
 

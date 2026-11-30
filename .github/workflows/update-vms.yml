@@ -56,4 +56,6 @@ jobs:
           fi
       - name: 수집 오류 보고
         if: steps.collect.outcome == 'failure'
-        run: exit 1
+        run: |
+          echo "::error title=VMS collection failed::See the VMS listing and details collection step's log for the underlying error."
+          exit 1

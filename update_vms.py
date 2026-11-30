@@ -7,6 +7,7 @@ import re
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -26,18 +27,31 @@ DETAIL_URL = "https://www.vms.or.kr/partspace/recruitView.do?seq="
 request_counters = {}
 
 
-def request(url):
+def request(url, *, record_counters=True):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    detail_number = url.removeprefix(DETAIL_URL)
+    is_detail = url.startswith(DETAIL_URL) and detail_number.isdigit()
     for attempt in range(3):
+        started = time.monotonic()
         try:
-            if url.startswith(API_URL):
-                request_counters["api_requests"] = request_counters.get("api_requests", 0) + 1
-            elif url.startswith(DETAIL_URL):
-                request_counters["detail_requests"] = request_counters.get("detail_requests", 0) + 1
-            save_counters("vms", request_counters)
+            if record_counters:
+                if url.startswith(API_URL):
+                    request_counters["api_requests"] = request_counters.get("api_requests", 0) + 1
+                elif url.startswith(DETAIL_URL):
+                    request_counters["detail_requests"] = request_counters.get("detail_requests", 0) + 1
+                save_counters("vms", request_counters)
             with urllib.request.urlopen(req, timeout=30) as response:
                 return response.read()
-        except (OSError, TimeoutError):
+        except OSError as error:
+            if is_detail:
+                if isinstance(error, urllib.error.HTTPError):
+                    failure = f"HTTP {error.code}"
+                else:
+                    cause = error.reason if isinstance(error, urllib.error.URLError) else error
+                    failure = type(cause).__name__ if isinstance(cause, BaseException) else type(error).__name__
+                elapsed = time.monotonic() - started
+                print(f"[WARN] VMS {detail_number} 요청 {attempt + 1}/3 실패 "
+                      f"({elapsed:.2f}초): {failure}", file=sys.stderr, flush=True)
             if attempt == 2:
                 raise RuntimeError("VMS 요청 실패") from None
             time.sleep(2 ** attempt)
@@ -108,11 +122,11 @@ class ScheduleParser(HTMLParser):
         self.tag = None
 
 
-def get_schedule(seq):
+def get_schedule(seq, *, record_counters=True):
     if not str(seq).isdigit():
         raise ValueError("VMS 공고 번호가 숫자가 아닙니다")
     parser = ScheduleParser()
-    parser.feed(request(DETAIL_URL + str(seq)).decode("utf-8"))
+    parser.feed(request(DETAIL_URL + str(seq), record_counters=record_counters).decode("utf-8"))
     if not parser.content_found or parser.content_depth:
         raise ValueError("VMS 본문 파싱 실패")
     result = {}
@@ -164,20 +178,45 @@ def save_json(path, data):
                 os.unlink(temporary)
 
 
+def probe_schedules(numbers):
+    failures = 0
+    for number in numbers:
+        started = time.monotonic()
+        try:
+            get_schedule(number, record_counters=False)
+        except (RuntimeError, ValueError) as error:
+            failures += 1
+            elapsed = time.monotonic() - started
+            print(f"[WARN] VMS {number} 상세 진단 실패 ({elapsed:.2f}초): "
+                  f"{type(error).__name__}", file=sys.stderr, flush=True)
+        else:
+            elapsed = time.monotonic() - started
+            print(f"VMS {number} 상세 진단 성공 ({elapsed:.2f}초)", flush=True)
+    return 1 if failures else 0
+
+
 def main():
-    request_counters.clear()
-    request_counters.update({"api_requests": 0, "detail_requests": 0,
-                             "attempted": 0, "succeeded": 0, "failed": 0})
-    save_counters("vms", request_counters)
     parser = argparse.ArgumentParser(description="VMS 모집 목록 및 일정 수집")
-    parser.add_argument("--areas", required=True, help="조회할 지역코드 목록, 쉼표 구분")
-    parser.add_argument("--start", required=True, help="조회 시작일 YYYY-MM-DD")
-    parser.add_argument("--end", required=True, help="조회 종료일 YYYY-MM-DD")
+    parser.add_argument("--probe", action="append", metavar="공고번호",
+                        help="상세 페이지만 진단합니다. 공고별로 반복 지정할 수 있습니다.")
+    parser.add_argument("--areas", help="조회할 지역코드 목록, 쉼표 구분")
+    parser.add_argument("--start", help="조회 시작일 YYYY-MM-DD")
+    parser.add_argument("--end", help="조회 종료일 YYYY-MM-DD")
     parser.add_argument("--detail-limit", type=int, default=100)
     parser.add_argument("--refresh-days", type=int, default=7)
     parser.add_argument("--delay", type=float, default=1.0)
     parser.add_argument("--output", type=Path, default=ROOT / "data" / "vms.json")
     args = parser.parse_args()
+    if args.probe:
+        if not all(re.fullmatch(r"[0-9]+", number) for number in args.probe):
+            parser.error("진단할 VMS 공고 번호는 숫자로 입력하세요")
+        return probe_schedules(args.probe)
+    if args.areas is None or args.start is None or args.end is None:
+        parser.error("--areas, --start, --end가 필요합니다")
+    request_counters.clear()
+    request_counters.update({"api_requests": 0, "detail_requests": 0,
+                             "attempted": 0, "succeeded": 0, "failed": 0})
+    save_counters("vms", request_counters)
     start = datetime.strptime(args.start, "%Y-%m-%d")
     end = datetime.strptime(args.end, "%Y-%m-%d")
     areas = [area.strip() for area in args.areas.split(",") if area.strip()]
@@ -244,11 +283,11 @@ def main():
             item.update(get_schedule(item["seq"]))
             item.pop("detailAttemptedAt", None)
             request_counters["succeeded"] += 1
-        except (RuntimeError, ValueError, UnicodeError):
+        except (RuntimeError, ValueError) as error:
             failures += 1
             request_counters["failed"] = failures
             item["detailAttemptedAt"] = datetime.now(KST).isoformat()
-            print(f"상세 조회 실패: {item['seq']}", file=sys.stderr)
+            print(f"상세 조회 실패: {item['seq']} ({type(error).__name__})", file=sys.stderr)
         save_json(args.output, data)
         save_counters("vms", request_counters)
         time.sleep(args.delay)
