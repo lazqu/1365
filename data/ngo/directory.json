@@ -8,6 +8,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 용산구 새창로 93 금강빌딩 5층",
         "website":  "http://www.adrf.or.kr/",
         "introduction":  "아프리카아시아 난민교육후원회는 아프리카와 몽골 아동들에게 교육지원과함께 꿈과 희망을 전하는데 목적을 둡니다. 1:1아동결연과 아이들의 꿈을 키우기위해 꿈프로젝트로 책가방보내기를 하고있어요~ 1년에 6번 단기해외자원봉사단을 모집하여 몽골, 아프리카, 캄보디아에 보내어 학교짓기, 우물파기, 문화체험 등을 하고있어요",
         "participation":  null
@@ -22,6 +23,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 노원구 화랑로 815 삼육대학교 제3과학관 112호",
         "website":  null,
         "introduction":  "",
         "participation":  null
@@ -36,6 +38,7 @@
 
                     ],
         "office":  "강원",
+        "address":  "강원도 속초시 중앙로 190 설악센트리움 311호",
         "website":  "http://kacf.re.kr/",
         "introduction":  "",
         "participation":  null
@@ -49,6 +52,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울시 종로구 새문안로 69 구세군회관 901호",
         "website":  "https://www.thesalvationarmy.or.kr/",
         "introduction":  "구세군은 사회봉사단체로서 소외된 이웃들을 돕고 희망을 주는 일에 앞장서서 세계 125국에서 활발한 사업을 전개하고 있습니다. 특히, 우리나라에서는 1908년에 설립되어 1928년부터 자선냄비를 통해 아동과 장애인 노인복지 등 160개 전문복지시설을 비롯하여 640여개 사업 처를 운영하여 어려운 이웃들을 돕기 위한 사회사업을 전개하고 있습니다. 구세군은 1928년부터 94년 동안 이웃사랑의 대명사 “자선냄비 모금” 활동을 펼치면서 사랑의 나눔 운동을 확산시켜 나가고 있으며 이를 통해 어려움에 처한 이웃들의 아픔과 눈물을 씻어주고 희망의 미래를 열어가고 있습니다.",
         "participation":  null
@@ -63,6 +67,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서초구 효령로 237 서초한신리빙타워 101동 1706호",
         "website":  "http://www.ewb.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -77,6 +82,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 테헤란로 37길 7 조이타워 5층",
         "website":  "https://www.msf.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -92,6 +98,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 대흥로 54 외4필지 401호",
         "website":  "https://www.ngokcoc.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -116,6 +123,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 영등포구 버드나루로14가길 5 4층",
         "website":  "https://iceon.kr/",
         "introduction":  "",
         "participation":  null
@@ -138,6 +146,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 대학로 19 한국기독교회관 601호",
         "website":  "http://www.ilf2004.org/",
         "introduction":  "",
         "participation":  null
@@ -155,6 +164,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울 성동구 뚝섬로1길 25 한라에코밸리 704호",
         "website":  "https://www.uhic.org/",
         "introduction":  "국제아동돕기연합은 세계 각국 불우 아동들을 위해 기금을 조성하여 전달하고, 그들의 생활환경개선에 도움을 줌으로서 국제적 구호 및 국제교류를 그 목적으로 한다. \u0027모든 존재를 널리 이롭게 한다\u0027는 이념아래 ㅗ치대다수의 최대행복을 추구하여 세계불우아동들이 보다 공평한 기회와 행복을 누릴 수 있는 자유를 지향하여 국제적 봉사활동을 통하여 서로 다른 문화를 가진 사람들의 가교가 되어주고 각국의 불우 아동들이 기본적인 생활조건을 갖추도록 물질적은 물론 정신적으로 지원한다.",
         "participation":  null
@@ -186,6 +196,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강서구 양천로 401 강서한강자이타워 에이동 406호",
         "website":  "http://www.icf.or.kr/",
         "introduction":  "국제옥수수재단은 식량위기의 절박한 상황 속에서 \u0027슈퍼옥수수개발\u0027을 통한 과학적이고 체계적인 공동농업연구를 바탕으로 세계 식량문제 해소와 평화를 열어 굶주림으로 죽어가는 이들이 없는 세상을 만들어 가고자 1998년 설립된 국제구호개발기구입니다.",
         "participation":  null
@@ -207,6 +218,7 @@
                         "남아프리카"
                     ],
         "office":  "전북",
+        "address":  "전라북도 전주시 완산구 선너머4길 34",
         "website":  "https://www.pmci.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -229,6 +241,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 중구 다산로 232 창원빌딩 203호",
         "website":  "https://www.gknf.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -250,6 +263,7 @@
                         "남아프리카"
                     ],
         "office":  "충남",
+        "address":  "충청남도 공주시 우금티로 549 2층",
         "website":  "http://iedp.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -268,6 +282,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 논현로 507 성지하이츠3차 5층동 12호",
         "website":  "http://gsfoundation.net/",
         "introduction":  "",
         "participation":  null
@@ -299,6 +314,7 @@
                         "오세아니아"
                     ],
         "office":  "경기",
+        "address":  "경기도 안산시 상록구 광덕1로 385 엔타운 405호",
         "website":  "https://www.goodpartners.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -330,6 +346,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 영등포구 버드나루 13",
         "website":  "http://www.goodneighbors.kr/",
         "introduction":  "굿네이버스는 가난하고 소외된 지구촌 이웃들의 문제에 관심을 가지며 전문적으로 해결해야 한다는 사회적 요청에 부응코자 1991년 3월 한국인에 의해 설립된 국제구호개발NGO입니다. 1996년에는 국내 최초로 유엔경제사회이사회(UN ECOSOC)로부터 NGO 최상위 지위인 포괄적협의지위(General Consultative Status)를 부여 받았으며, 지난 2007년에는 유엔 새천년개발목표(MDGs)와 관련한 사업의 성과를 인정받아 새천년개발목표상(MDGs Award)을 수상하였습니다.",
         "participation":  null
@@ -352,6 +369,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서초구 남부순환로342길 100-15",
         "website":  "https://www.gnmv.org/",
         "introduction":  "",
         "participation":  null
@@ -372,6 +390,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울시 영등포구 국회대로 74길 10 굿피플빌딩 4층",
         "website":  "http://www.goodpeople.or.kr/",
         "introduction":  "굿피플은 사회적 소외로 인해 가난과 병, 질병, 재난 등의 극심한 생존위험에 노출되어 있는 지구촌 이웃들을 알리고, 한사람 한사람의 나눔실천이 실질적인 희망의 실현이 될 수 있도록 국경을 초월한 체계적이고 전문적인 도움을 제공하기 위해 설립되었습니다. 이를 위해 문명과 정부기관의 보호로부터 소외된 소수종족들이 집중적으로 분포되어 있는 소외지역개발, 가난퇴치, 아동보호교육, 질병예방과 치료, 긴급구호 등의 다양한 사업을 전개하고 있습니다. 1999년 7월 외교통상부에 국제개발 NGO로 등록하여 설립된 이래, 현재 국내 10개지부, 해외 15개지부로 성장하였습니다.",
         "participation":  null
@@ -396,6 +415,7 @@
                         "중앙아시아"
                     ],
         "office":  "부산",
+        "address":  "부산광역시 부산진구 가야대로 719 코아빌딩 8층",
         "website":  "https://www.greendoctor.org/",
         "introduction":  "",
         "participation":  null
@@ -425,6 +445,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 영등포구 양평로12가길 5 2층동",
         "website":  "https://redi.re.kr/",
         "introduction":  "",
         "participation":  null
@@ -438,6 +459,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 구로구 디지털로 33길 28 302호",
         "website":  "http://www.globalcare.or.kr/",
         "introduction":  "글로벌케어는 한국을 본부로 해외에 지부를 설립하여 국내외 긴급구호 및 열악한 의료환경개선과 지원 등의 개발사업을 수행하는 국내 최초 국제의료구호기관 입니다.",
         "participation":  null
@@ -459,6 +481,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 중구 다산로 232 창원빌딩 201호",
         "website":  "https://www.gtgt.org/",
         "introduction":  "",
         "participation":  null
@@ -479,6 +502,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 월드컵북로 41 302호",
         "website":  "http://www.globalhope.kr/",
         "introduction":  "희망적인 지구촌 공동체를 꿈꾸는 해외아동청소년 지원단체 사단법인 글로벌호프입니다. 글로벌인재를 양성하는 Hope Line 2000, 다양한 문화교류를 위한 GH 문화센터, 다문화가정을 지원하는 레인보우홈, 한민족 동포의 자녀지원을 위한 희망나무가꾸기와 해외거주청소년 지원을 위한 TCK사업, 해외 빈국의 지속가능한 경제자립을 지원하는 희망은행 등 지구촌에 희망을 전하는 일을 하고 있습니다.",
         "participation":  null
@@ -492,6 +516,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 성북구 종암로 9길 9 201호",
         "website":  "http://www.joyfulworldtogether.org/",
         "introduction":  "설립목적 그리스도의 가르침과 인도주의의 이념에 따라 국내외에서 도움이 필요한 사람들에게 보편적인 사랑을 실천함으로써 인류의 행복과 세계평화에 기여하는 것을 목적으로 설립 주요연혁 ？장애인종합복지관 운영: 기쁜우리복지관(1997.7~) 장애인 주간보호센터 운영(1998.3) / 장애인 보호작업장 운영(1997.7) 장애인 직업재활센터 운영(2000.10)/ 정신장애인 사회복귀시설 운영 (2001.5) 장애인 체육센터 운영(2004.12~) ？무연고 장애인가족형 생활공동체 운영(2002.3~/ 현 23개소) ？노인복지관 운영 : 금천노인종합복지관(2000.10~) ？공동체 의식선진화 사업 - 전국 창작문화컨텐츠공모대상(1999~) - 전국 장애인대학생 장학금 지급(2001~) - 전국 정신지체장애인 볼링대회(2003~) - 전국 정신지체？발달장애인 수영대회 개최(2005~) ？아프리카 원조사업 시작(2006~) 탄자니아, 케냐, 우간다 현지 NGO 등록 및 직원 파견 사업 수행",
         "participation":  null
@@ -516,6 +541,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 서강대길 17 106호",
         "website":  "https://www.joyofsharing.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -535,6 +561,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 동작구 노들로2길 44 한국냉장 5층",
         "website":  "https://www.inanum.net/",
         "introduction":  "",
         "participation":  null
@@ -548,6 +575,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 양천구 목동 805-25 101호 나눔과 비전",
         "website":  "http://www.inavi.org/",
         "introduction":  "나눔 없는 비전은 욕망이며 비전 없는 나눔은 소진입니다. 나눔 운동은 여럿이 함께 실천할 때 그 가치가 더욱 빛나며, 사회적 비전을 제시할 때 그 힘과 영향력은 더욱 커집니다. 사람들이 행복하게 공존하기 위해서 나눔을 실천하고 비전을 창출하기 위해 o 나눔형 인재 육성 o 국내 및 해외 자원봉사 활동 o 지속가능한 농촌공동체 지원사업 등을 추진합니다.",
         "participation":  null
@@ -561,6 +589,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "인천광역시 중구 인천대교고속도로 3 나눔과평화재단",
         "website":  "http://www.nobispacem.org/",
         "introduction":  "○(재)나눔과평화재단은 나눔의 정신을 바탕으로 한반도 및 기타 지역의 빈곤 추방을 위해 노력하고, 이를 통하여 이들 지역에 평화실현을 목적으로 하는 단체입니다. ○ 국내 및 국제지원과 대북지원을 적극적으로 추진함으로써 한반도의 평화정착에 하고자합니다.",
         "participation":  null
@@ -574,6 +603,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 동작구 등용로 17",
         "website":  "http://www.koshine.org/",
         "introduction":  "(사) 나눔재단 월드채널은 국내외 긴급구호와 세계 빈국에 들어가 조건없는 사랑을 전하는 국제구호 NGO입니다. 주요사업 1.교육사업 - 캄보디아외국어학교 운영, 농촌학교 학용품지원, 장학금지원, 우수인재 한국유학의 채널 구축, 기술 직업훈련. 2.의식계몽 - 새마을운동 전수활동, 대한민국 새마을 운동 사진전, 교통안전 의식 캠페인 3.긴급구호 - 식량지원, 재난구호, 헌옷 나누기 운동 4.의료활동 - 보건교육, 무료진료와 검진, 의약품지원 5.지역개발 - 식수지원사업, 태양광 전등 설치사업, 빈민숙소건립.",
         "participation":  null
@@ -594,6 +624,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 대학로 19 기독교회관 7층 703호",
         "website":  "https://www.sharing.net/",
         "introduction":  "",
         "participation":  null
@@ -607,6 +638,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 동대문구 서울시립대로 57",
         "website":  "http://www.dail.org/",
         "introduction":  "1988년에 창립되어 26년째 사업을 펼쳐오고 있으며 재단 설립 등기는 1998년 12월에 이루어졌습니다. 밥퍼나눔운동으로 일컬어지는 무료급식사업을 주된 사업으로 시작하여 의료혜택을 받지 못하는 이웃들을 위한 전액 무료병원인 다일천사병원을 운영하고 있으며 다일자연치유센터, 다일예향어린이집 등 국내분원과 필리핀, 베트남, 네팔, 중국, 캄보디아, 탄자니아, 미주 등지에 해외분원을 두고 활동하고 있습니다. 밥퍼나눔운동본부와 다일천사병원은 연간 만이천명에 달하는 자원봉사자들의 활동현장으로 많은 분들의 사랑과 관심속에 운영되고 있으며 소액기부자들의 헌신으로 정부 보조금 없이 순수후원금으로 운영되고 있습니다.",
         "participation":  null
@@ -648,6 +680,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 동대문구 왕산로 10 9층",
         "website":  "https://www.dsa.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -676,6 +709,7 @@
                         "중앙아시아"
                     ],
         "office":  "경남",
+        "address":  "경상남도 산청군 중촌갈전로 762-12",
         "website":  "https://www.atcenter.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -708,6 +742,7 @@
                         "남유럽"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 중구 소파로 145",
         "website":  "http://www.redcross.or.kr/",
         "introduction":  "대한적십자사는 1905년 10월 27일 고종황제의 칙령(제47호)으로 탄생하였으며 우리의 이웃과 인류의 고통경감을 위해 언제 어디서나 어떤 형태로든 국민과 함께하며 고통이 있는 곳에 위로와 희망을 심어왔으며, 적십자의 인도주의 정신을 바탕으로 이웃과 람께하는 자원봉사 활동을 펼쳐오고 있습니다, 사업 및 활동분야로는 구호활동, 사회봉사활동, 지역보건활동, 안전활동, 청소년적십자활동, 국제협력활동, 혈액사업, 의료사업, 특수복지활동등을 하고 있습니다. 인류가 있는 곳에 고난이 있고, 고난이 있는 곳에 적십자가 있다라는 표어처럼 대한적십자사는 오늘도 내일도 세상의 어둠을 밝히는 등불이 될 것입니다",
         "participation":  null
@@ -738,6 +773,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강서구 허준로 91 대한한의사협회회관 3층 305호",
         "website":  "https://komsta.org/",
         "introduction":  "",
         "participation":  null
@@ -771,6 +807,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 성미산로 120",
         "website":  "http://www.1.or.kr/",
         "introduction":  "글로벌 시민의식과 역량을 갖춘 청소년을 육성하고, 국제협력으로 평화롭고 지속가능한 국제사회를 만드는 국제교류 전문기관입니다. 1999년 국제워크캠프기구를 모태로 하여 설립된 더나은세상은 2007년 국제학생교류기구를 설립하였고, 20011년에는 사단법인으로 통합되어 새로운 도약의 발판을 마련했습니다. 전 세계 80개 국가 270개 단체와 협력하여 다양한 국제사업을 수행하고 있으며 국내 정부기관, 교육기관, 기업 및 지역사회 NGO와 협력하고 있습니다.",
         "participation":  null
@@ -794,6 +831,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 논현로149길 17-6 4층 401호",
         "website":  "https://www.gcrfund.org/",
         "introduction":  "",
         "participation":  null
@@ -808,6 +846,7 @@
                         "동남아시아"
                     ],
         "office":  "서울",
+        "address":  "03161서울 종로구 종로 51 (종로타워)23층 108호",
         "website":  "http://www.thepromise.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -832,6 +871,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 송파구 올림칙로 300 롯데월드타워 32층",
         "website":  "https://www.descentesports.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -859,6 +899,7 @@
                         "북아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 학동로 88길 12 청진상가 305호",
         "website":  "https://www.dsi.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -888,6 +929,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서대문구 연희로 26",
         "website":  "https://www.eastern.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -908,6 +950,7 @@
                         "중앙아시아"
                     ],
         "office":  "대전",
+        "address":  "대전광역시 중구 달성로 56",
         "website":  "https://www.dsmcmwa.co.kr/",
         "introduction":  "",
         "participation":  null
@@ -921,6 +964,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 서초구 방배중앙로 134",
         "website":  "http://www.durihana.com/",
         "introduction":  "사단법인 두리하나는 1999년 설립되어 2010년 3월 까지 약 900여명의 탈북자를 구출하여 한국 및 제3국에 정착시켰으며 2009년에는 탈북청소년을 위한 대안학교인 두리하나국제학교를 설립하여 탈북청소년의 교육과 정착을 위해 노력하고 있습니다. 또한 중국내에 탈북고아를 위한 고아원 천사의집과 탈북자 쉘터를 운영하고 있으며 2006년 부터 운영중인 탈북이탈주민의 공동체 두리하나복음자리에는 30여명의 탈북자들이 공동체생활을 하고 있습니다.",
         "participation":  null
@@ -936,6 +980,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 동작구 대방동1길 39 영상빌딩 300호",
         "website":  "https://www.lifeofthechildren.org/",
         "introduction":  "",
         "participation":  null
@@ -958,6 +1003,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 성북구 창경궁로43길 7 라파엘센터",
         "website":  "http://nanum.raphael.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -979,6 +1025,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 성북구 창경궁로43길 7",
         "website":  "https://www.rint.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1001,6 +1048,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 도산대로85길 45 지하1층",
         "website":  "https://www.lovefnc.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1025,6 +1073,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 월드컵북로1길 20 4층",
         "website":  "https://www.lovinghands.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1047,6 +1096,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 삼봉로 81 두산위브파빌리온 707호",
         "website":  "http://www.lotusworld.or.kr/",
         "introduction":  "로터스 월드(Lotus World)는 자비와 평등, 평화사상에 입각하여 국내외의 가난하고 소외된 이웃들을 돕기 위해 설립된 국제구호 지역개발 단체입니다. 2002년부터 캄보디아에 관심을 갖고 낙후된 빈민지역에 컴퓨터와 생필품 및 구호품을 전달하는 등의 지원사업을 해왔으며 2004년 캄보디아 정부와 업무협정(MOU)을 체결하고 현지에 국제NGO를 설립하였습니다. 또한 앙코르 와트 유적지가 소재한 시엠립 지역에 BWC아동센터와 진료소를 설립하여 빈곤아동의 복지와 교육사업, 지역 주민들에 대한 무료진료 및 식수개발 학교 화장실 건축 등의 지역개발 사업을 진행하고 있습니다. 2007년부터 김안과와 함께 백내장 수술 및 안과기초진료를 정기적으로 실시하여 지역 내 주민들로부터 많은 호응을 얻고 있습니다. 더불어 북한의 어린이들을 위하여 유치원에 콩우유를 지원하는 사업과 의복, 생필품 및 학용품을 지원하는 사업도 실시하고 있습니다.",
         "participation":  null
@@ -1064,6 +1114,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 자하문로 19길 7",
         "website":  "https://mcancer.com/",
         "introduction":  "",
         "participation":  null
@@ -1087,6 +1138,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 도곡로 515 한도빌딩 401호",
         "website":  "http://www.maumdonghaeng.org/",
         "introduction":  "",
         "participation":  null
@@ -1106,6 +1158,7 @@
                         "중아프리카"
                     ],
         "office":  "경기",
+        "address":  "경기도 성남시 분당구 판교로 228번길 15 판교세븐벤처밸리 2동 302호",
         "website":  "http://www.midasfoundation.org/",
         "introduction":  "",
         "participation":  null
@@ -1119,6 +1172,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 구로구 디지털로 32길 30 코오롱디지털타워빌란트 1차 401호",
         "website":  "http://www.medipeace.org/",
         "introduction":  "(사)메디피스는 2009년 보건의료인이 중심으로 시작된 한국 최초의 비종교적 보건의료전문 NGO입니다. 보건의료활동을 통해 세계평화에 기여하며, 의료혜택의 사각지역에 있는 지구촌 주치의로 활동하고 있습니다. (사)메디피스의 전신은 (사)동북아평화연대 의료지원회로 2001년부터 러시아 연해주, 중국 동북3성 등 동북아시아지역에서 활동을 시작하였으며, 해외원조 민간지원 사업의 전문화의 필요성과 대상지역 확대를 위해 2009년 별도의 사단법인으로 독립하였습니다.",
         "participation":  null
@@ -1142,6 +1196,7 @@
                         "북아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 봉은사로 176 다나빌딩 4층",
         "website":  "https://www.hopetofuture.org/",
         "introduction":  "",
         "participation":  null
@@ -1166,6 +1221,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 밤고개로1길 34 한울 오피스텔 201호",
         "website":  "http://www.miral.org/",
         "introduction":  "밀알복지재단은 1993년도에 ‘사랑과 봉사’, ‘섬김과 나눔’의 기독교 이념으로 설립되어 장애인을 비롯한 소외된 이웃의 사회통합과 복지증진에 기여하고자 국내 43여개의 산하시설을 설립？운영하고 있으며 아프리카를 비롯한 해외빈곤국가 17개국에서 해외구호사업을 수행하고 있는 민간 사회복지법인입니다.",
         "participation":  null
@@ -1184,6 +1240,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 창경궁로 243 3층",
         "website":  "http://www.pom.or.kr/g4/",
         "introduction":  "",
         "participation":  null
@@ -1206,6 +1263,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서대문구 독립문로6길 16 부스러기사랑나눔회",
         "website":  "https://www.busrugy.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1228,6 +1286,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 테헤란로87길 47 서규빌딩 2층",
         "website":  null,
         "introduction":  "",
         "participation":  null
@@ -1247,6 +1306,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서초구 서운로 184 336-1호",
         "website":  "https://www.srbasket.org/",
         "introduction":  "",
         "participation":  null
@@ -1268,6 +1328,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 토정로 282 3층 2호동",
         "website":  "https://www.loveinlights.org/",
         "introduction":  "",
         "participation":  null
@@ -1286,6 +1347,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 구로구 디지털로31길 53, 이앤씨밴쳐드림타워 5차 207호",
         "website":  "https://www.samcare.org/",
         "introduction":  "",
         "participation":  null
@@ -1308,6 +1370,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서대문구 성산로 527 하늬솔빌딩 A동 3층 3호",
         "website":  "https://www.sfp.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1326,6 +1389,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 관악구 관악로 1 서울대학교 농업생명과학대하 75-1동",
         "website":  "https://seohyunfound.com/",
         "introduction":  "",
         "participation":  null
@@ -1340,6 +1404,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강서구 허준로 202-22",
         "website":  null,
         "introduction":  "",
         "participation":  null
@@ -1370,6 +1435,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시서대문구이화여대길79.성안나빌딩5층",
         "website":  null,
         "introduction":  "",
         "participation":  null
@@ -1388,6 +1454,7 @@
                         "중앙아시아"
                     ],
         "office":  "강원",
+        "address":  "강원도 원주시 연봉정길 5",
         "website":  "https://www.wcm.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1409,6 +1476,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 동작구 현충로 75",
         "website":  "http://www.wbgf.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1425,6 +1493,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 영동대로 429 세아빌딩9층",
         "website":  "http://www.sae-afoundation.org/",
         "introduction":  "",
         "participation":  null
@@ -1455,6 +1524,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 토정로 174",
         "website":  "https://www.sc.or.kr/",
         "introduction":  "Save the Children 세이브더칠드런은 29개 회원국이 전 세계 120여 국가에서 아동의 생존, 보호, 발달 및 참여의 권리를 실현하기 위해 국적, 종교, 정치적 이념을 초월하여 활동하는 국제아동권리기관입니다. 세이브더칠드런코리아는 아동권리옹호, 아동보호, 보건의료, 아동교육 및 발달을 지원하고 있으며, 해외개발사업, 긴급구호 및 대북지원사업을 통해 국내외 아동의 삶에 즉각적이며 지속적인 변화를 일으키도록 노력하고 있습니다 Save the Children 비전 및 미션 OUR VISION Is a world in which every child attains the right to survival, protection, development and participation. 우리는 모든 아동이 생존, 보호, 발달 및 참여의 권리를 온전히 누리는 세상을 꿈꿉니다. OUR MISSION Is to inspire break through in the way the world treats children, and to achieve immediate and lasting change in their lives. 우리는 전 세계 아동을 위한 혁신적 해결책을 제시하며, 아동의 삶에 즉각적이고 지속적인 변화를 이뤄냅니다.",
         "participation":  null
@@ -1477,6 +1547,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 관악구 남부순환로 1978-1 2층",
         "website":  "https://www.servingfriends.org/",
         "introduction":  "",
         "participation":  null
@@ -1499,6 +1570,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 동대문구 이문로1길 11",
         "website":  "https://www.adra.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1512,6 +1584,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 성동구 천호대로 362 아름다운가게",
         "website":  "http://www.bstore.org/",
         "introduction":  "아름다운가게는 쓰지 않는 물건, 내게는 필요없는 물건에 새 주인을 찾아줌으로써 물건의 수명을 연장시키고 쓰레기를 줄여 환경을 살리는 새로운 형태의 생활운동입니다.되살려진 물건은 아름다운가게 매장에서 판매되고 판매된 수익금은 국내외 소외된 이웃들을 위해 소중히 사용하고 있습니다. 또한 2007년부터 서남아시아(방글라데시, 네팔 등)의 상습 수해지역 주민들의 삶의 질 개선을 위해 국제구호단체 OXFAM과 협력하여 물자 및 교육 프로그램을 제공합니다.",
         "participation":  null
@@ -1535,6 +1608,7 @@
                         "중앙아시아"
                     ],
         "office":  "부산",
+        "address":  "부산광역시 강서구 생곡로 230-56",
         "website":  null,
         "introduction":  "",
         "participation":  null
@@ -1558,6 +1632,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 돈화문로 88 2층, 3층",
         "website":  "https://www.beautifulcoffee.com/",
         "introduction":  "",
         "participation":  null
@@ -1599,6 +1674,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 송파구 올림픽로43길 88",
         "website":  "https://www.asanfoundation.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1623,6 +1699,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서초구 서초대로46길 25 6층",
         "website":  "https://www.asiadf.org/",
         "introduction":  "",
         "participation":  null
@@ -1641,6 +1718,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 영등포구 영등포로 420-6 3층",
         "website":  "https://www.dorundorun.org/",
         "introduction":  "",
         "participation":  null
@@ -1659,6 +1737,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 성동구 고산자로 269 신한넥스텔 1012호",
         "website":  "https://www.asianfriends.org/",
         "introduction":  "",
         "participation":  null
@@ -1679,6 +1758,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 동작구 사당로 272 삼보빌딩 5층",
         "website":  "https://www.kidsfuture.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1695,6 +1775,7 @@
                         "남아프리카"
                     ],
         "office":  "경기",
+        "address":  "경기도 안양시 만안구 안양로 115 도정오피스텔 1205호, 1206호",
         "website":  "https://www.africaaff.org/",
         "introduction":  "",
         "participation":  null
@@ -1708,6 +1789,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 서초구 바우뫼로 43길 31, 1층",
         "website":  "http://www.africafuture.org/",
         "introduction":  "아프리카 어린이 보육을 통해 미래의 주역으로 성장하여 지역사회의 자립과 평화실현에 기여하고, 기아와 질병의 대륙에 은혜와 상생의 기운을 조성하며, 국가와 인종의 울을 넘어 한 삶 운동을 실천함으로서 공생공영의 대의와 인도주의 정신을 구현하고자 한다.",
         "participation":  null
@@ -1726,6 +1808,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 관악구 남부순환로 1895",
         "website":  "http://www.yangpo.org/",
         "introduction":  "",
         "participation":  null
@@ -1743,6 +1826,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 율곡로17길 14 엘림빌딩 3층",
         "website":  "http://www.healthchild.org/",
         "introduction":  "",
         "participation":  null
@@ -1767,6 +1851,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 중구 무교로 20",
         "website":  "http://www.childfund.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1787,6 +1872,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 중구 동호로28길 12 장충빌딩 7층 7층",
         "website":  "https://www.uhf.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1807,6 +1893,7 @@
                         "중앙아시아"
                     ],
         "office":  "경남",
+        "address":  "경상남도 진주시 강남로 243 히말라얀 아트 갤러리",
         "website":  "https://www.xhimalaya.kr/",
         "introduction":  "",
         "participation":  null
@@ -1820,6 +1907,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 은평구 갈현로 11길 30",
         "website":  "http://www.angels.or.kr/",
         "introduction":  "본 법인은 1959년에 설립되어 재활원(정신지체 장애인 160명 생활),육아시설(비 장애아동 미취학~고등학생 80명 생활),정신지체 장애인 특수학교(유,초~고등부학생 250명),서울재활병원,서부장애인종합복지관,서부재활체육센터, 나눔센터(북한 및 해외아동지원) 등을 운영하는 장애인 중심의 복지법인입니다.",
         "participation":  null
@@ -1839,6 +1927,7 @@
                         "중앙아시아"
                     ],
         "office":  "대구",
+        "address":  "대구광역시 남구 중앙대로 132 젠하우스",
         "website":  null,
         "introduction":  "",
         "participation":  null
@@ -1852,6 +1941,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 중구 태평로1가 76-3 오양수산빌딩 본관 601호",
         "website":  "https://www.opendrs.or.kr/",
         "introduction":  "열린의사회는 종교,정치를 떠나 인도주의에만 입각해 사랑의 의술을 펼치고 있는 것을 목표로 하고 있습니다. 그동안 몽골을 비롯해 남아프리카공화국, 아프가니스탄, 에디오피아, 러시아, 중국, 우즈베키스탄, 스리랑카, 미얀마, 필리핀, 인도, 콜롬비아 등 해외각국의 어려운 이들을 찾아 의료봉사를 해왔습니다. 또한 연간 10회 이상의 해외진료 외에 한달에 두 번 국내 소외계층과 농어촌 어르신들 그리고 외국인 근로자들을 대상으로 무료 진료도 하고 있습니다. 장애인들을 위한 자원봉사자들의 목욕봉사도 매월 한차례 펼치고 있습니다. 열린의사회는 외교통상부 산하 사단법인으로서, 2008년부터 국가보훈처와 함께 6.25 참전국 의료봉사와 현대기아자동차그룹 [해피무브 글로벌 청년 봉사단]과 함께 의료봉사활동을 펼치고 있습니다. 또한 롯데홈쇼핑과 한국수자원공사도 함께 열린의사회 봉사활동을 후원해 주고 계십니다.",
         "participation":  null
@@ -1873,6 +1963,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 중구 퇴계로20길 37 열매나눔빌딩 4층 401호",
         "website":  "https://www.myi.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1891,6 +1982,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서초구 서초대로27길 15 3층",
         "website":  "https://www.openhands.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1920,6 +2012,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 자하문로24길 20 이음빌딩 301호",
         "website":  "http://www.oxfam.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1944,6 +2037,7 @@
                         "중앙아시아"
                     ],
         "office":  "광주",
+        "address":  "광주광역시 동구 학소로62번길 7",
         "website":  "http://www.gjksm.org/",
         "introduction":  "",
         "participation":  null
@@ -1957,6 +2051,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 마포구 마포대로4나길 46 B1 우리민족서로돕기운동",
         "website":  "http://www.ksm.or.kr/",
         "introduction":  "은 북한의 극심한 식량난이 외부세계에 알려지고 북한 이 긴급지원을 호소하던 1996년 6월 21일에 창립함. 창립 당시 은 한국의 천주교, 기독교, 불교계 등 6대종단과 주요 시민사회단체가 함께 참여하는 국민운동조직으로 창립함. 은 인도적 대북지원과 남북간 교류사업을 통해 남북간의 반목과 대립을 깨고 한반도의 평화정착과 민족의 화해와 공존을 이루어가는 데 기여하고자 함. 은 초기 긴급구호방식의 지원에서 한걸음 나아가 북한의 인도적 상황을 구조적으로 개선할 수 있도록 농업과 보건의료 분야의 개발복구 지원사업을 중점적으로 추진하고 있음. 또한 인도적 지원분야 이외에도 다양한 남북간 교류협력사업을 병행 추진하고 있으며 특히 대북지원과 남북교류 활성화, 국내외 지원단체간 네트워크 형성을 위한 각종 정책활동과 캠페인 활동도 중점적으로 추진하고 있음.",
         "participation":  null
@@ -1978,6 +2073,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 사직로12길 25-3 희명빌딩 3층",
         "website":  "https://www.worldtogether.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -1999,6 +2095,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 대학로 19 기독교회관 811호",
         "website":  "https://koreandiakonia.org/",
         "introduction":  "",
         "participation":  null
@@ -2015,6 +2112,7 @@
                         "남아프리카"
                     ],
         "office":  "경기",
+        "address":  "경기도 수원시 영통구 태장로 81 이타운2 5층 508-1호",
         "website":  "https://www.worldbestfriend.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2050,6 +2148,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 영등포구 여의나루로 77-1",
         "website":  "https://www.worldvision.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2063,6 +2162,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강서구 국회대로 243 3층",
         "website":  "http://www.worldsharp.net/",
         "introduction":  "월드샤프(world sharp)는, 음악으로 세상을 반올림하자 라는 기치를 걸고, 현재 인도의 어린이들을 모아 \u0027바나나 어린이 합창단\u0027을 창단하여 운영하고 있습니다. 바나나 어린이 합창단은 인도, 뿌네(Pune)시 빈민가 지역의 어린이들로 구성하여 2010년 8월에 창단되었습니다. 카스트제도에도 들지 못하는 달리트(천민)계급의 아이들을 음악교육과 연주활동의 산교육을 통하여 가난과 차별로 지친마음을 치유하고, 생계지원과 교육지원을 통하여 인도의 다음세대 리더로 양성하고 있습니다. 또한 세계를 다니며, 음악으로 일군 희망을 전하는 메신저 역할을 할 것입니다. 당장 허기를 달랠 빵도 중요하지만, 스스로의 가능성을 깨닫고 희망으로 도전할 수 있는 아이로 키우는 것이 무엇보다 중요하다고 생각 했습니다. 이 아이들의 친구가 되어 주시기 바랍니다.",
         "participation":  null
@@ -2089,6 +2189,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울시 구로구 경인로 75 2층",
         "website":  "https://www.worldshare.or.kr/",
         "introduction":  "월드쉐어는 외교통상부의 허가를 받은 NGO단체로서 제3세계 아이들을 위한 아동보육시설 그룹홈을 현재22개 국가에서 운영하고 있으며, 1:1아동결연, 식수개선사업, 긴급구호, 해외봉사단 파견활동 등 전 세계 27개 국가를 지원하고 있습니다.",
         "participation":  "https://worldshare.or.kr/business/volunteer.asp"
@@ -2102,6 +2203,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "경기도 성남시 분당구 성남대로 925번길 37 한승베네피아 101-1호",
         "website":  "http://www.whb.or.kr/",
         "introduction":  "월드휴먼브리지는 국제구호개발 NGO 로 국내, 해외, 북한 등의 빈곤소외계층을 지원하는 단체입니다.",
         "participation":  null
@@ -2124,6 +2226,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 봉은사로37길 13 6층",
         "website":  "https://www.wgk.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2137,6 +2240,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 마포구 성미산로 2길 47 수양빌딩 3~5층",
         "website":  "http://www.iwith.or.kr/",
         "introduction":  "■ 위드기관 소개 위드(WITH:Wholistic Interest Through Health)는 사랑과 나눔의 정신으로 빈곤, 가난, 재해로 고통받는 지구촌 이웃들의 긴급한 필요와 전인적인 회복을 위해 구호구제, 지속적인 지역역량개발 및 국제식생활영양개선 활동을 하는 비영리 단체입니다. 본 기관은 1986년 8월 결식아동을 돕기 위한 식품영양전문인들의 모임이 모체가 되어 1994년 2월부터 몽골을 시작으로 중국, 방글라데시, 캄보디아 등에서 지역개발사업 및 국제영양구호 활동을 해오던 중 2006년 5월 외교통상부에 (사)위드로 등록되어 활동하고 있습니다. 특히 저영양상태, 모성과 영유아 및 어린이, 식수 및 위생 문제, 빈곤, 질병, 자연재해 등으로 고통받고 있는 지역을 건강한 사회로 회복시키기 위한 국제지역개발 협력의 전문적인 사업을 펼치고 있습니다.",
         "participation":  null
@@ -2150,6 +2254,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울시 종로구 율곡로6길 36 월드오피스텔 705호",
         "website":  "http://www.withasia.kr/",
         "introduction":  "(사)위드아시아는 국내외 소외계층을 지원하는 국제구호 NGO입니다. 지난 1999년 중국 조선족 중고대학생의 장학금 지급을 계기로 아시아 빈곤국을 대상으로 다양한 국제구호사업을 전개해 왔으며, 2004년 대북지원사업단체인 \u0027참여불교운동본부\u0027 설립, 그리고 2010년 3월 원폭2세환우 쉼터인 \u0027합천평화의집\u0027 설립에 이르기까지 지난 10여 년 간 꾸준한 활동을 해오고 있습니다.",
         "participation":  null
@@ -2168,6 +2273,7 @@
                         "동남아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 독막로 331, 마스터즈타워빌딩 2006호",
         "website":  "http://www.withhebron.com/",
         "introduction":  "",
         "participation":  null
@@ -2181,6 +2287,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울시 중구 서소문로 100 중앙빌딩 7층 사단법인 위스타트",
         "website":  "http://www.westart.or.kr/",
         "introduction":  "위스타트(We Start)운동은 빈곤 아동 밀집지역에 센터를 만들어 복지(Welfare),교육(Education),건강 전문인력이 아동과 부모별로 인생의 장애물을 파악해 해법을 개인 맞춤형으로 제공해주는 입체적 역량강화사업입니다.아동에게 공정한 출발선(Start)을 보장하고자 합니다. 서울,경기,강원,전남의 24곳에 We Start센터가 운영중입니다.2010년부터는 캄보디아에도 센터를 운영중입니다. 그동안 단편적이고 일시적이던 빈곤 아동 복지를 탈바꿈시킨 통합적/예방적인 새 모델로 평가받고 있습니다. 세 분야 전문인력이 지역의 자원봉사자,학교,공부방,어린이집,복지기관,의료기관,풀뿌리 시민단체,기업들과 네트워크를 만들어 지역사회가 함께 문제를 풀어가는 체계를 갖고 있습니다.해당 부모의 변화 등 지역사회진흥운동을 목표로 합니다. 위스타트센터가 세워진 곳은 서비스가 반년이상 계속되면 침울했던 아동들의 표정이 확 밝아지는 경이로운 성과를 내고있습니다. 아동들이 사회의 짐이 되지않고 자긍심을 가진 인재로 탈바꿈되도록 하고있습니다. 이 운동은 2004년 중앙일보의 탐사보도인 ‘가난에 갇힌 아이들’시리즈가 가져온 사회적 충격을 계기로 여러 민간단체와 지방자치단체가 주도해 진행되고 있습니다.",
         "participation":  null
@@ -2207,6 +2314,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 중구 명동길 26",
         "website":  "https://www.unesco.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2232,6 +2340,7 @@
                         "남유럽"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 서강로 60 미지빌딩",
         "website":  "https://www.unicef.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2262,6 +2371,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강서구 화곡로63길 65 렘넌트비전센터 601호",
         "website":  "https://uniworld.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2275,6 +2385,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 중구 을지로1가 16 금세기빌딩 7층",
         "website":  "http://www.unhcr.or.kr/",
         "introduction":  "1950년 유엔총회 결의로 난민 보호와 난민문제의 영구적인 해결방안을 모색하기 위해 설립된 유엔기구인 유엔난민기구(UNHCR)는 설립이래 지난 반세기가 넘는 기간 동안 전세계적으로 5천만 명이 새로운 삶을 살 수 있도록 지원했습니다. 오랜 경험에서 축적된 전문성으로 현재는 난민 외에도 국내실향민 및 무국적자에게 국제적 보호를 제공하고 있습니다. 이와 같은 공로를 인정 받아 1954년과 1981년 노벨평화상을 수상하였습니다. 본부는 스위스 제네바에 위치하고 있으며, 한국을 비롯한 117개국에 260여개 사무소를 두고 있고, 6,500여명의 직원들이 3,440만 여명의 UNHCR 보호대상자를 지원하고 있습니다.",
         "participation":  null
@@ -2307,6 +2418,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 영동대로 330 총회회관 202호",
         "website":  "https://www.ilga.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2323,6 +2435,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 관악구 과천대로 939 르메이에르 강남타운2 ,513,909호",
         "website":  "http://www.jhnanum.org/",
         "introduction":  "",
         "participation":  null
@@ -2344,6 +2457,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 광진구 능동로 268 동산빌딩 301호",
         "website":  "http://www.goodhands.or.kr/",
         "introduction":  "지구촌공생회는 너와 나 그리고 세상이 하나임을 깨달아 가난하고 소외된 이웃들과 함께 행복하게 살아가고자 2003년에 창립된 국제개발구호 NGO입니다. 우리는 고통받는 이웃들이 있는 곳에서 종교, 정치, 문화, 이념, 피부색의 다름을 넘는 보편적인 인류애의 실현을 목표로 활동하고 있습니다. (재정경제부로부터 공익성 기부금 대상단체로 지정되어 국세청 연말정산간소화서비스 기부금영수증 발급가능)",
         "participation":  null
@@ -2366,6 +2480,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 율곡로 84 가든타워 901호",
         "website":  "http://www.gcs.or.kr/",
         "introduction":  "지구촌나눔운동은 세계 각지의 빈곤 문제 해결과 시민사회의 발전을 위해 1998년에 한국에서 설립된 국제개발NGO이다. ▲베트남, 몽골, 동티모르, 미얀마, 르완다 등에서 개발도상국의 역량강화를 위한 개발협력사업 ▲지구촌의 빈곤과 개발에 대한 이해를 높이기 위한 교육사업 ▲ 해외원조 정책과 전략 발전을 위한 정책제언사업을 진행하고 있다. 10여 년간의 국제개발사업의 전문성을 바탕으로, 후원금을 효과적으로 운용해 지구촌의 빈곤 문제 해결에 실질적인 도움을 주고 있으며, 재정의 80%를 사업비로 지출하는 건강한 단체이다. 웹사이트: www.gcs.or.kr / 후원 문의: 02-747-7044",
         "participation":  null
@@ -2379,6 +2494,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 성북구 화랑로 13길 17",
         "website":  "http://www.jgo.or.kr/",
         "introduction":  "사회복지법인 진각복지재단은 깨달음과 실천을 중시하는 진각종 정신을 바탕으로 종교, 사상, 이념에 관계없이 가난하고 소외된 사람들을 위한 복지사횝구축을 위해 설립되었다. 1998년 2월 18일 보건복지부 인가호 설립된 이래 진각노인요양센터, 서울시립성북노인종합복지관 등 노인복지시설을 비롯하여 종합사회복지관, 장애인복지시설, 아동복지시설, 청소년수련관, 영유아보육시설, 스리랑카와 네팔JGO센터 등 해외복지시설을 운영하며 활발한 복지사업을 전개하고 있다",
         "participation":  null
@@ -2397,6 +2513,7 @@
                         "동남아시아"
                     ],
         "office":  "경북",
+        "address":  "경상북도 경주시 대현길 436-14",
         "website":  "https://thenest.modoo.at/",
         "introduction":  "",
         "participation":  null
@@ -2422,6 +2539,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서대문구 충정로11길 19 5층",
         "website":  "http://icamp.asia/",
         "introduction":  "",
         "participation":  null
@@ -2443,6 +2561,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 양화로 115 천지빌딩 2층",
         "website":  "https://www.concern.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2467,6 +2586,7 @@
                         "중앙아시아"
                     ],
         "office":  "부산",
+        "address":  "부산광역시 남구 문현금융로 40 부사국제금융센서 59층",
         "website":  null,
         "introduction":  "",
         "participation":  null
@@ -2496,6 +2616,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 영등포구 여의나루로4길 23",
         "website":  "http://namum.ksd.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2517,6 +2638,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 금천구 가산동 543-1 대성디폴리스 A동 1410",
         "website":  "http://www.copion.or.kr/",
         "introduction":  "코피온은 21세기의 대한민국의 희망인 청소년 대학생 및 일반인들을 세계 각 국의 NGOs 및 비영리 기관에 국제자원봉사자로 파견하고 해외 NGO들과 협력함으로써 인류애를 실현하고 지구촌 시민사회 건설에 기여함을 목적으로 설립된 외교통산부 등록 비영리 기관입니다.",
         "participation":  null
@@ -2535,6 +2657,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 창경궁로26길 30 1층",
         "website":  "https://www.tiny-seed.org/",
         "introduction":  "",
         "participation":  null
@@ -2551,6 +2674,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서초구 동광로19길 19 4층",
         "website":  "http://www.teamandteam.org/",
         "introduction":  "팀앤팀은 1999년에 설립되어, 지구촌 재난과 분쟁지역에서 수자원 사업을 기반으로 지역 인프라 구축을 통해 조건없는 사랑을 실천하고 있는 국제 국호개발 NGO입니다.",
         "participation":  null
@@ -2564,6 +2688,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울시 종로구 자하문로5길 22 2층",
         "website":  "http://www.peace3000.net/",
         "introduction":  "평화3000은 남북간 교류협력과 대북 인도적 지원사업을 통해 민족의 화해와 통일에 기여하며, 빈곤과 질병으로 고통받는 지구촌 이웃들에 대한 구호개발사업과 평화의식 확산을 위한 문화예술교육사업을 전개하여 나눔과 평화의 공동체 실현을 목적으로 합니다. 평화3000은 평화, 화해, 나눔의 세상을 지향하며 지구촌 어린이들을 위한 사업을 펼치고 있는 비영리민간단체(NGO)이다. 평범한 일반인이라면 그 누구나 자유롭게 참여하며 일상의 삶 속에서 평화의 가치를 실현할 수 있는 공간입니다. 심각한 식량난의 가장 큰 피해자인 북한의 어린이, 전쟁과 가난 그리고 질병으로 고통받고 있는 지구촌 모든 어린이들이 밝은 미래를 펼칠 수 있도록 돕고 있습니다. 따뜻한 마음과 소중한 나눔으로 평화와 행복이 가득한 인류의 3000년대를 지향합니다. ？ 대북인도적지원사업 : 심각한 식량난의 가장 큰 피해자인 북한 어린이들에게 콩우유와 두부를 안정적으로 제공하여 만성적인 영양결핍상태를 극복하고 어린이들이 정상적으로 성장할 수 있도록 돕는다.(평양과 남포시에 콩우유공장과 두부공장 설립) ？ 해외개발구호사업 : 베트남과 라오스 어린이 지원사업 및 지역개발(학교건립, 식수개발, 화장실 설치, 사랑의 집짓기, 보건의료)을 통해 자립할 수 있도록 돕는다. ？ 국내빈곤아동지원사업 : 복지 혜택을 받지 못하고 있는 강원도 정선 지역(희망의 연못 공부방) 어린이들을 결식의 위험과 방임으로부터 보호하고 건강하게 성장할 수 있도록 돕는다. ？ 문화예술교육사업 : 평화와 통일에 대한 문화적 체험을 통하여 바람직한 평화세대로 성장할 수 있도록 교육사업을 실시한다.",
         "participation":  null
@@ -2584,6 +2709,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "경기도 부천시 원미구 상동로 79, 404-106호 (상동, 부천상동수석프라자)",
         "website":  "http://www.peacecamp.or.kr/",
         "introduction":  "(사)평화캠프의 자원활동은 도움이 필요한 이들, 자원활동가, 지역주민, 코디네이터가 함께 어우러져 각 자원활동 사업을 운영 및 기획하고 있습니다. (사)평화캠프는 국내외 소외계층을 아우르는 자원활동사업을 통해 지구촌 나눔 문화를 확산시키고자 합니다. 현재 서울, 경기, 광주, 대구, 청주, 부산, 울산, 대전 등지에서 자원활동 사업을 기획 운영하고 있습니다.■사업개요해외자원활동 - 아시아 빈곤국가로 떠나는 \u0027워크캠프\u0027 국내자원활동 - 장애아동주말학교 \u0027인연맺기학교\u0027, 저소득층공부방 \u0027인연공부방\u0027, 독거노인 및 중증장애인 목욕보조활동 \u0027비누방울\u0027 정기자원활동 - 장애/비장애아동통합캠프 \u0027인연썸머\u0027, 사람 자연 평화를 노래하는 \u0027인연콘서트\u0027, 저소득가정 김장 지원 사업 비정기자원활동 - 긴급구호활동 교육사업 - 자원활동가 교육 \u0027발런티어학교\u0027, 팀리더 교육 \u0027자원활동가대회\u0027, 코디네이터 워크샵",
         "participation":  null
@@ -2611,6 +2737,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 테헤란로 440 포스코센터",
         "website":  "https://www.poscofoundation.org/",
         "introduction":  "",
         "participation":  null
@@ -2634,6 +2761,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서대문구 경기대로 57 석당빌딩 2층",
         "website":  "http://www.simin.org/",
         "introduction":  "사단법인 푸른아시아(이사장 손봉호)는 유엔 지구환경기구(GEF) 파트너로서 동아시아 범위에서 국제협력을 통한 기후변화저감과 사막화방지를 주요임무로 하는 비영리 국제NGO입니다. 이 임무를 달성하기 위해 1998년부터 몽골 국가에서 사막화방지를 위한 조림사업, 사막화방지와 농업을 결합한 지역개발, 몽골과 중국 내몽고를 대상으로 한 기후변화와 사막화 조사 및 사막화방지 전략개발, 아시아범위에서 기후변화 및 사막화방지 국제 심포지엄 개최 및 아시아 협력 네트워크 구축, 국내의 지구온난화 가이드 북 개발 및 시민교육, 기후변화 저감을 위한 에너지 전환모델개발 등을 실행하고 있습니다.",
         "participation":  null
@@ -2659,6 +2787,7 @@
                         "중앙아시아"
                     ],
         "office":  "충남",
+        "address":  "충청남도 천안시 서북구 개목 5길 30",
         "website":  "http://www.hopefund.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2678,6 +2807,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강동구 강동대로53길 22 두울빌딩 401호",
         "website":  "https://www.hifriends.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2700,6 +2830,7 @@
                         "남아메리카"
                     ],
         "office":  "경기",
+        "address":  "경기도 성남시 분당구 판교역로 231 H스퀘어 S동 912, 913호",
         "website":  "http://www.plankorea.or.kr/",
         "introduction":  "플랜은 어린이들에게 보다 나은 미래를 만들어주기 위해 노력합니다. 플랜은 UN 경제사회이사회 협의 기구로서, 70년 이상의 역사를 가지고 국제적인 신뢰를 인정받아온 세계 최대 국제아동후원단체입니다. 현재 대한민국, 영국, 미국, 일본, 호주 등 21개 선진국으로 구성된 플랜은, 정치, 종교, 국적을 초월하여 아시아, 아프리카, 중？남아메리카 48개국에서 150만 명 이상의 어린이와 그들의 가족에게 의료/보건, 교육, 환경, 생계지원 등의 영역에서 종합적인 후원을 수행하고 있습니다. 플랜코리아는 플랜인터내셔널의 한국지부로,우리나라에서는 6.25전쟁 이후 1953년부터 1979년까지 한국전쟁의 상처로 고통 받고 있던 한국의 어린이들을 전세계 후원자들로부터 지원을 받아 도와주었습니다. 이후, 1996년 한국의 OECD 가입을 계기로 과거 수혜국에서 후원국이 되어 돌아온 플랜코리아는 오래 전 받은 사랑을 이제 우리가 나누어주고 있습니다.",
         "participation":  null
@@ -2732,6 +2863,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 동작구 장승배기로 19라길 35",
         "website":  "http://www.pnan.org/",
         "introduction":  "사단법인 피난처(避難處, The Refuge pNan)는 박해와 전쟁을 피해 타국으로 피난한 국제난민들과 북한난민들에게 피난처를 제공함으로써 난민들이 힘과 도움을 얻어 어려움을 이기고 다른 사람을 도울 수 있도록 지원하는 기독 NGO로서, (1) 국내외 난민과 북한난민의 구호, (2) 재난 및 분쟁의 방지와 국제협력, (3) 국제평화와 인권의 증진 및 안전보호 사업을 수행하는 법무부등록의 비영리법인입니다.",
         "participation":  null
@@ -2756,6 +2888,7 @@
                         "중앙아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 중구 다동길 43 한외빌딩 6동",
         "website":  "https://www.hana-nanum.com/",
         "introduction":  "",
         "participation":  null
@@ -2775,6 +2908,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서대문구 신촌로1길 59 영산빌라 1층 101호",
         "website":  "https://www.hananuri.org/",
         "introduction":  "",
         "participation":  null
@@ -2799,6 +2933,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 계동길 115-6",
         "website":  "https://www.whiteelephant.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -2818,6 +2953,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 영동대로 511 무역센타14층 1403호",
         "website":  "https://korea-arab.org/",
         "introduction":  "",
         "participation":  null
@@ -2839,6 +2975,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 중구 을지로 6 재능교육빌딩 6층 7층동",
         "website":  "https://www.kofih.org/",
         "introduction":  "",
         "participation":  null
@@ -2862,6 +2999,7 @@
                         "남아메리카"
                     ],
         "office":  "울산",
+        "address":  "울산광역시 중구 다운5길 34-3 1층",
         "website":  "http://www.kvo.or.kr/",
         "introduction":  "국가, 종교, 이념, 성별, 나이, 직업의 벽을 넘어 닫힌 마음에서 열린 마음으로 봉사함으로써 도움이 필요한 이들과 도움을 주는 이들이 함께 희망찬 인류의 미래를 창조하고, 세계평화에 기여함을 목적으로 한다.",
         "participation":  null
@@ -2891,6 +3029,7 @@
                         "오세아니아"
                     ],
         "office":  "경기",
+        "address":  "경기도 성남시 수정구 대왕판교로 825",
         "website":  "https://www.koica.go.kr/",
         "introduction":  "",
         "participation":  null
@@ -2917,6 +3056,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 잔다리로 68",
         "website":  "https://ymcakorea.kr/",
         "introduction":  "",
         "participation":  null
@@ -2937,6 +3077,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 영등포구 국제금융로 8길 34 오륜빌딩 510호",
         "website":  "https://www.klwc.net/",
         "introduction":  "",
         "participation":  null
@@ -2950,6 +3091,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "경기도 고양시 덕양구 삼송로 12 반도유스퀘어 808호",
         "website":  "http://www.gainkorea.org/",
         "introduction":  "GAiN(Global Aid Network)은 CCC산하 국제 NGO로서 구호와 개발의 필요가 있는 여러 나라, 지역을 돕기 위한 국제 구호 협력 단체입니다. 또한 여러 프로젝트를 통해 고통받는 지구촌 이웃들을 돕고, 인도주의적 원조를 통해 삶의 변화를 추구하고 있습니다.",
         "participation":  null
@@ -2983,6 +3125,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 봉은사로 406",
         "website":  "https://www.kh.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -3005,6 +3148,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 용산구 청파로 383-10",
         "website":  null,
         "introduction":  "",
         "participation":  null
@@ -3025,6 +3169,7 @@
                         "중앙아시아"
                     ],
         "office":  "경기",
+        "address":  "경기도 안양시 동안구 벌말로 126 평촌 오비즈타워 705호",
         "website":  "https://www.kffa119.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -3046,6 +3191,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 월드컵로12길 7 창비서교빌딩 402호",
         "website":  null,
         "introduction":  "",
         "participation":  null
@@ -3066,6 +3212,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 영등포그 의사당대로 22 이룸센터 4층 405호",
         "website":  "http://dpikorea.org/",
         "introduction":  "",
         "participation":  null
@@ -3086,6 +3233,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 강남구 강남대로 94길 70 청림빌딩 3층",
         "website":  "https://www.kdr.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -3105,6 +3253,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서초구 효령로51길 7 정토회관 2층",
         "website":  "https://www.jts.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -3134,6 +3283,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 광진구 면목로 74",
         "website":  "https://www.caritas.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -3166,6 +3316,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 중구 동호로 195-7 외 1 송죽빌딩 2~5층",
         "website":  "https://www.habitat.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -3201,6 +3352,7 @@
                         "오세아니아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 은평구 진흥로 215",
         "website":  "http://www.keiti.re.kr/",
         "introduction":  "",
         "participation":  null
@@ -3217,6 +3369,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 양화진길 23 SL파크 4층 401호",
         "website":  "https://www.hope365.org/",
         "introduction":  "",
         "participation":  null
@@ -3230,6 +3383,7 @@
 
                     ],
         "office":  "부산",
+        "address":  "부산 해운대구 우동1로 20번가길 46 2층",
         "website":  "http://www.samsal.org/",
         "introduction":  "Skip A Meal Save A Life 우리들의 한끼가 한 생명 을 살립니다. 한끼의 식사기금은 2004년 부산에서 설립된 국제구호 단체 입니다. ‘우리 한 끼가 누군가의 생명이 된다.’는 생각으로 한 달에 한 번, 나의 한 끼를 나누 고자 하는 마음들이 모여 시작되어 인종, 종교, 이념, 문화의 벽을 넘는 따뜻한 인류애를 바탕으로 식량지원사업, 의료지원사업, 교육지원사업, 지역개발사업, 긴급구호사업, 결연사업 등 다양한 구호활동을 통하여 모든 사람들이 평화롭고 행복한 삶을 이루는데 기여하고자 합니다. 지방 자치시대, 분권시대에 지역사회 시민들이 주도하는 해외원조 활동의 역할모델이 되고자 합니다.",
         "participation":  null
@@ -3243,6 +3397,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울 중구 명동길 80",
         "website":  "http://www.obos.or.kr/",
         "introduction":  "고 김수환 추기경님께서 설립하시고 초대이사장을 지내셨던 한마음한몸운동본부는 1989년 제 44차 서울 세계성체대회를 개최하면서 생명존중과 나눔실천이라는 대회정신을 실현하기 위해 설립되었습니다. 이후 헌혈과 헌안운동을 벌이며 교회와 사회의 참여를 이끌어 냈으며 현재는 전 세계 52개국을 대상으로 나눔운동과 생명운동을 실천하고 있는 천주교 NGO입니다.",
         "participation":  null
@@ -3262,6 +3417,7 @@
                         "중앙아시아"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 용산구 효창원로69길 42-3 1층",
         "website":  "http://www.hanbeot.org/",
         "introduction":  "",
         "participation":  null
@@ -3287,6 +3443,7 @@
                         "북아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 월드컵로12길 7 창비서교빌딩 6층 602호",
         "website":  "http://www.hanuran.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -3312,6 +3469,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 월드컵북로 6길 36 함께일하는사회 6층",
         "website":  "https://hamkke.org/",
         "introduction":  "○재단소개\n - 함께일하는재단은 실업극복이라는 사명을 안고 2003년부터 지금까지 양질의 일자리 창출을 통해 사회양극화를 해소하고 건강한 사회를 이루는 데 전념해 온 민간공익재단입니다. 청년, 여성, 중장년, 시니어 등 다양한 계층의 일자리를 지원하고 새로운 일자리 모델로 주목받는 사회적기업 육성 및 지속적인 성장을 지원하고 있습니다.\n\n○주요사업\n- 취약계층일자리지원 : 시니어케어매니저 양성, 소기업비지니스 성장지원, 돌봄서비스종사자 고용안정화, 창년자립지원, 아동·청소년 성장지원, 취업연계, 창업지원\n- 사회적경제지원 : 사회적기업 육성, 사회적경제조직 크라우드펀딩, 협동조합지원, 사회주택, 소셜벤처성장나눔\n- 국제협력 : 해외빈곤아동지원, 사회적기업월드포럼",
         "participation":  null
@@ -3345,6 +3503,7 @@
                         "남아메리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 구로구 경인로 75",
         "website":  "https://www.withgo.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -3371,6 +3530,7 @@
                         "남아프리카"
                     ],
         "office":  "서울",
+        "address":  "서울특별시 마포구 양화로19 합정오피스빌딩 제2호",
         "website":  "https://www.holt.or.kr/",
         "introduction":  "",
         "participation":  null
@@ -3385,6 +3545,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 서초구 강남대로27길 7-19 JVM빌딩 9층동",
         "website":  "https://hisinternational-services.org/",
         "introduction":  "",
         "participation":  null
@@ -3398,6 +3559,7 @@
 
                     ],
         "office":  "서울",
+        "address":  "서울특별시 종로구 대학로8가길 79(동숭동) 3층",
         "website":  "http://healerstory.org/",
         "introduction":  "힐링핸즈 (HEALING HANDS)\n\n성누가회 의료선교 프로젝트로, 의료선교 프로그램을 통해 의료 혜택을 받지 못하는 취약계층에 의료 서비스를 제공하고 있습니다. 수혜 인원은 최대 500명 정도이고, 봉사활동 규모는 현장 사전조사 후 결정합니다. 진행 가능한 진료 과목은 내과, 치과, 한방과, 정형외과 입니다.\n\n- 내과 : 혈압측정, 건강검진 및 상담\n- 치과 : 스케일링\n- 한방과 : 통증 치료\n- 정형외과 : 통증 치료, 외상 소독\n\n의료 봉사는 병원에 근무하는 현직 의료인이 봉사자로 참여합니다. 현장의 의료봉사보다 더 진료가 필요한 몇몇 학생들은 선별하여 병원 치료를 받게 해드립니다.",
         "participation":  null

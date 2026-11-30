@@ -140,11 +140,16 @@
   font-size: 0.85rem;
 }
 
-.ngo-sort-label {
+.ngo-list-controls,
+.ngo-list-controls label {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
+}
+
+.ngo-list-controls {
+  gap: 0.5rem 0.9rem;
 }
 
 .ngo-toolbar select {
@@ -230,23 +235,43 @@
   overflow-wrap: anywhere;
 }
 
-.ngo-card details p {
-  margin-top: 0.35rem;
-  padding: 0.65rem;
-  border-radius: 8px;
-  background: var(--bg-card);
+.ngo-detail {
+  width: min(720px, calc(100% - 1.5rem));
+  max-height: min(85vh, 48rem);
+  margin: auto;
+  color: var(--text-main);
+}
+
+.ngo-detail::backdrop {
+  background: rgba(2, 6, 23, 0.72);
+}
+
+.ngo-detail .modal-title {
+  padding-inline-end: 2.75rem;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+
+.ngo-detail dl {
+  display: grid;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.ngo-detail dt,
+.ngo-detail [data-detail="introduction"] {
   color: var(--text-muted);
   font-size: 0.875rem;
+}
+
+.ngo-detail dd,
+.ngo-detail [data-detail="introduction"] {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
-.ngo-card summary {
-  margin-top: 0.25rem;
-  width: fit-content;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  cursor: pointer;
+.ngo-detail .ngo-links {
+  margin-top: 1rem;
 }
 
 .ngo-links {
@@ -255,11 +280,12 @@
   gap: 0.5rem;
 }
 
-.ngo-links:not(:has(a:not([hidden]))) {
+.ngo-links:not(:has(:is(a, button):not([hidden]))) {
   display: none;
 }
 
-.ngo-links a:not([hidden]) {
+.ngo-links a:not([hidden]),
+.ngo-links .ngo-detail-button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -272,12 +298,18 @@
   text-decoration: none;
 }
 
+.ngo-links .ngo-detail-button {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
 .ngo-links a[data-link="participation"]:not([hidden]) {
   border-color: var(--accent-blue);
   color: var(--accent-blue);
 }
 
 .ngo-links a:not([hidden]):hover,
+.ngo-links .ngo-detail-button:hover,
 .ngo-filters button:hover,
 .ngo-filter-toggle:hover,
 .ngo-pagination button:hover:not(:disabled) {

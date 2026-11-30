@@ -11,11 +11,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=ngo-ui">
+  <link rel="stylesheet" href="../css/style.css?v=ngo-details">
   <link rel="stylesheet" href="../css/mobile.css">
-  <link rel="stylesheet" href="../css/ngo.css?v=ngo-compact-cards">
+  <link rel="stylesheet" href="../css/ngo.css?v=ngo-details">
   <script src="../js/theme.js" defer></script>
-  <script src="../js/ngo.js?v=ngo-ui" defer></script>
+  <script src="../js/ngo.js?v=ngo-details" defer></script>
 </head>
 <body class="ngo-page">
   <header>
@@ -27,6 +27,7 @@
       <nav class="site-nav" aria-label="주 메뉴">
         <a href="../">봉사 공고</a>
         <a href="./" aria-current="page">국제개발 NGO</a>
+        <a href="../about/">소개</a>
       </nav>
       <button type="button" id="themeToggle" class="theme-toggle" role="switch" aria-label="라이트 모드" aria-checked="false">
         <span class="theme-toggle-label" aria-hidden="true">다크</span>
@@ -60,12 +61,21 @@
             <h2 id="ngo-results-title" tabindex="-1">검색 결과</h2>
             <p id="ngo-status" role="status">단체 정보를 불러오는 중입니다.</p>
           </div>
-          <label class="ngo-sort-label" for="ngo-sort">정렬
-            <select id="ngo-sort" class="form-control">
-              <option value="asc">단체명 가나다순</option>
-              <option value="desc">단체명 역순</option>
-            </select>
-          </label>
+          <div class="ngo-list-controls">
+            <label for="ngo-sort">정렬
+              <select id="ngo-sort" class="form-control">
+                <option value="asc">단체명 가나다순</option>
+                <option value="desc">단체명 역순</option>
+              </select>
+            </label>
+            <label for="ngo-page-size">페이지당 표시
+              <select id="ngo-page-size" class="form-control">
+                <option value="10">10개</option>
+                <option value="20" selected>20개</option>
+                <option value="50">50개</option>
+              </select>
+            </label>
+          </div>
         </div>
         <p class="ngo-note">공개 자료에서 확인된 정보를 제공합니다. 일부 항목은 확인되는 대로 추가합니다.</p>
         <ul id="ngo-results" class="ngo-results"></ul>
@@ -84,8 +94,9 @@
       <div class="ngo-card-header">
         <h3></h3>
         <div class="ngo-links">
-          <a class="btn-detail" data-link="website" hidden>공식 홈페이지 ↗</a>
-          <a class="btn-detail" data-link="participation" hidden>참여 안내 ↗</a>
+          <button class="btn-detail ngo-detail-button" type="button" aria-haspopup="dialog">상세보기</button>
+          <a class="btn-detail" data-link="website" target="_blank" rel="noopener noreferrer" aria-label="공식 홈페이지 (새 탭에서 열기)" hidden>공식 홈페이지 ↗</a>
+          <a class="btn-detail" data-link="participation" target="_blank" rel="noopener noreferrer" aria-label="참여 안내 (새 탭에서 열기)" hidden>참여 안내 ↗</a>
         </div>
       </div>
       <dl>
@@ -93,8 +104,24 @@
         <div><dt>사무소 소재지</dt><dd data-field="office"></dd></div>
         <div class="ngo-card-regions"><dt>해외 사업 권역</dt><dd data-field="regions"></dd></div>
       </dl>
-      <details hidden><summary>소개 펼치기</summary><p></p></details>
     </li>
   </template>
+  <dialog class="modal-content ngo-detail" id="ngo-detail" aria-labelledby="ngo-detail-title">
+    <form method="dialog">
+      <button class="modal-close detail-close" type="submit" aria-label="상세 보기 닫기" autofocus>×</button>
+    </form>
+    <h2 class="modal-title" id="ngo-detail-title"></h2>
+    <dl>
+      <div><dt>사업 분야</dt><dd data-detail="fields"></dd></div>
+      <div><dt>해외 사업 권역</dt><dd data-detail="regions"></dd></div>
+      <div><dt>등록 주소</dt><dd data-detail="address"></dd></div>
+    </dl>
+    <h3>단체 소개</h3>
+    <p data-detail="introduction"></p>
+    <div class="ngo-links">
+      <a class="btn-detail" data-link="website" target="_blank" rel="noopener noreferrer" aria-label="공식 홈페이지 (새 탭에서 열기)" hidden>공식 홈페이지 ↗</a>
+      <a class="btn-detail" data-link="participation" target="_blank" rel="noopener noreferrer" aria-label="참여 안내 (새 탭에서 열기)" hidden>참여 안내 ↗</a>
+    </div>
+  </dialog>
 </body>
 </html>

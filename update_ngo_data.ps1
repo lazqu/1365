@@ -34,6 +34,7 @@ $entries = @(foreach ($row in $rows) {
         fields = @(Split-Tags $row.'사업영역')
         regions = @(Split-Tags $row.'사업지역-해외')
         office = ([string]$row.'지역').Trim()
+        address = ([string]$row.'주소').Trim()
         website = [string]$website
         introduction = ([string]$row.'소개').Trim()
         participation = [string]$participationUrl
