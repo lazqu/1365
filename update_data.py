@@ -22,21 +22,25 @@ def listing_snapshot(item):
     return {field: item[field] for field in LISTING_FIELDS if field in item}
 
 
-def track_listing_changes(items, cache_path):
+def track_listing_changes(items, cache_path, previous_items=()):
     if not os.path.exists(cache_path):
         return
     with open(cache_path, encoding="utf-8") as source:
         cache = json.load(source)
     changed = False
+    previous_list = {str(item.get("progrmRegistNo") or ""): listing_snapshot(item)
+                     for item in previous_items}
     for item in items:
         saved = cache.get(str(item.get("progrmRegistNo") or ""))
         if not saved or not saved.get("detail"):
             continue
         snapshot = listing_snapshot(item)
-        previous = saved.get("listingSnapshot")
+        stored = saved.get("listingSnapshot")
+        previous = stored if stored is not None else previous_list.get(str(item.get("progrmRegistNo") or ""))
         if previous is not None and any(previous.get(k) != snapshot.get(k) for k in previous.keys() & snapshot.keys()):
             saved["listingChanged"] = True
-        if previous != snapshot:
+            saved["webListingChanged"] = True
+        if stored != snapshot:
             saved["listingSnapshot"] = snapshot
             changed = True
     if changed:
@@ -196,7 +200,7 @@ def fetch_page(page_no=1, page_size=10000):
         print(f"[WARN] API 응답 수집/파싱 오류: {error}. {delay}초 후 재시도합니다.", file=sys.stderr)
         time.sleep(delay)
 
-def run_update():
+def run_update(*, previous_items=()):
     print("=== 1365 자원봉사 데이터 자동 수집 시작 ===")
     all_items = []
     page_no = 1
@@ -235,7 +239,8 @@ def run_update():
         "items": final_items
     }
 
-    track_listing_changes(final_items, os.path.join(os.path.dirname(__file__), "data", "1365-details.json"))
+    track_listing_changes(final_items, os.path.join(os.path.dirname(__file__), "data", "1365-details.json"),
+                          previous_items)
     merge_cached_details(output_data)
     write_data(output_data)
     print(f"[SUCCESS] Total {len(final_items)} items collected ({now_str})")
