@@ -16,11 +16,11 @@ from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
-from update_data import INVALID_XML_CHARS, load_env
-from collection_summary import save_counters
+from . import ROOT
+from .update_data import INVALID_XML_CHARS, load_env
+from .collection_summary import save_counters
 
 
-ROOT = Path(__file__).resolve().parent
 KST = timezone(timedelta(hours=9))
 API_URL = "https://apis.data.go.kr/B460014/vmsdataview/getVollcolectionList"
 DETAIL_URL = "https://www.vms.or.kr/partspace/recruitView.do?seq="

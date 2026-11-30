@@ -42,7 +42,7 @@ NGO 페이지는 정적 서버에서 JSON을 읽습니다. 저장소 루트에�
 최신 `main`을 받아 저장소 루트에서 실행합니다.
 
 ```sh
-python backfill_web_details.py
+python -m collectors.backfill_web_details
 ```
 
 | 모드 | 목록 | 웹 상세 대상 |
@@ -61,9 +61,9 @@ python backfill_web_details.py
 - `ngo/index.html`, `css/ngo.css`, `js/ngo.js` — NGO 검색 화면
 - `data/ngo/`, `update_ngo_data.ps1` — NGO 원본, 참여 링크, 게시용 데이터 생성
 - `data/` — 1365와 VMS의 정적 데이터 및 1365 상세 수집 캐시
-- `update_data.py`, `collect_1365_details.py`, `collect_1365_web.py`, `update_vms.py` — 목록과 상세 수집
-- `backfill_web_details.py` — 1365·VMS 웹 상세의 로컬 갱신 진입점
-- `merge_1365_web.py` — 수집된 1365 웹 상세의 목록과 캐시 병합
+- `collectors/` — 1365·VMS 목록과 상세 수집, 요청 집계와 실행 요약
+  - `backfill_web_details.py` — 1365·VMS 웹 상세의 로컬 갱신 진입점
+  - `merge_1365_web.py` — 수집된 1365 웹 상세의 목록과 캐시 병합
 - `.github/workflows/` — 출처별 갱신 작업
 - `docs/ARCHITECTURE.md` — 데이터 흐름과 운영 관련 사항
 - `docs/IMPLEMENTATION_PLAN.md` — 구현 계획과 확인 항목

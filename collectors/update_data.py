@@ -9,7 +9,8 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 import tempfile
 from datetime import datetime, timezone, timedelta
-from collection_summary import DailyLimitExceeded, count_request, stop_1365_requests
+from . import ROOT
+from .collection_summary import DailyLimitExceeded, count_request, stop_1365_requests
 
 KST = timezone(timedelta(hours=9))
 
@@ -62,7 +63,7 @@ INVALID_XML_CHARS = re.compile(
 
 def save_response_diagnostics(raw_data, headers, status, error, page_no, attempt):
     """Keep the original response and bounded context without logging its URL/key."""
-    directory = os.path.join(os.path.dirname(__file__), "diagnostics")
+    directory = os.path.join(ROOT, "diagnostics")
     os.makedirs(directory, exist_ok=True)
     name = f"{datetime.now(KST).strftime('%Y%m%d_%H%M%S_%f')}_page{page_no}_attempt{attempt}"
     base = os.path.join(directory, name)
@@ -87,7 +88,7 @@ def save_response_diagnostics(raw_data, headers, status, error, page_no, attempt
 
 def load_env():
     """.env 파일에서 환경변수 로드"""
-    env_path = os.path.join(os.path.dirname(__file__), ".env")
+    env_path = os.path.join(ROOT, ".env")
     if os.path.exists(env_path):
         with open(env_path, "r", encoding="utf-8") as f:
             for line in f:
@@ -239,7 +240,7 @@ def run_update(*, previous_items=()):
         "items": final_items
     }
 
-    track_listing_changes(final_items, os.path.join(os.path.dirname(__file__), "data", "1365-details.json"),
+    track_listing_changes(final_items, os.path.join(ROOT, "data", "1365-details.json"),
                           previous_items)
     merge_cached_details(output_data)
     write_data(output_data)
@@ -247,7 +248,7 @@ def run_update(*, previous_items=()):
 
 
 def merge_cached_details(output_data):
-    cache_path = os.path.join(os.path.dirname(__file__), "data", "1365-details.json")
+    cache_path = os.path.join(ROOT, "data", "1365-details.json")
     if not os.path.exists(cache_path):
         return
     with open(cache_path, encoding="utf-8") as source:
@@ -260,7 +261,7 @@ def merge_cached_details(output_data):
 
 def write_data(output_data):
 
-    data_dir = os.path.join(os.path.dirname(__file__), "data")
+    data_dir = os.path.join(ROOT, "data")
     os.makedirs(data_dir, exist_ok=True)
     cache_path = os.path.join(data_dir, "1365-details.json")
     cache = {}

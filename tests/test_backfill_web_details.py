@@ -6,7 +6,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-import backfill_web_details as backfill
+from collectors import backfill_web_details as backfill
 
 
 class BackfillTests(unittest.TestCase):
@@ -16,13 +16,13 @@ class BackfillTests(unittest.TestCase):
         root = Path(directory.name)
         self.data = root / "data"
         self.data.mkdir()
-        for target, value in ((backfill, self.data), (backfill.update_data, str(root / "update_data.py"))):
-            attribute = "DATA" if target is backfill else "__file__"
+        for target, value in ((backfill, self.data), (backfill.update_data, root)):
+            attribute = "DATA" if target is backfill else "ROOT"
             mocked = patch.object(target, attribute, value)
             mocked.start()
             self.addCleanup(mocked.stop)
-        for target in ("backfill_web_details.time.sleep", "backfill_web_details.update_data.fetch_page",
-                       "backfill_web_details.update_vms.get_page"):
+        for target in ("collectors.backfill_web_details.time.sleep", "collectors.backfill_web_details.update_data.fetch_page",
+                       "collectors.backfill_web_details.update_vms.get_page"):
             mocked = patch(target)
             self.addCleanup(mocked.stop)
             started = mocked.start()

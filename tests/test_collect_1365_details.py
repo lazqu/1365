@@ -6,9 +6,9 @@ import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
-import collect_1365_details as collector
-import update_data
-from collection_summary import write_summary
+from collectors import collect_1365_details as collector
+from collectors import update_data
+from collectors.collection_summary import write_summary
 
 
 class DetailTests(unittest.TestCase):
@@ -80,7 +80,7 @@ class DetailTests(unittest.TestCase):
                 {"progrmRegistNo": "1"}, {"progrmRegistNo": "2"}, {"progrmRegistNo": "3"}
             ]}), encoding="utf-8")
             with patch.object(collector, "ROOT", root), \
-                    patch.object(update_data, "__file__", str(root / "update_data.py")), \
+                    patch.object(update_data, "ROOT", root), \
                     patch.object(collector, "fetch_detail", side_effect=[
                         {"progrmRegistNo": "1", "progrmCn": "saved"},
                         collector.DailyLimitExceeded("limit")
@@ -187,7 +187,7 @@ class DetailTests(unittest.TestCase):
             listings.write_text(json.dumps({"items": [{"progrmRegistNo": "1", "progrmSj": "list"}]}), encoding="utf-8")
             detail = {"progrmRegistNo": "1", "progrmSj": "detail", "progrmCn": "content"}
             with patch.object(collector, "ROOT", root), \
-                    patch.object(update_data, "__file__", str(root / "update_data.py")), \
+                    patch.object(update_data, "ROOT", root), \
                     patch.object(collector, "fetch_detail", return_value=detail):
                 self.assertEqual(collector.collect(listings, cache, 1, 7, 0), 0)
                 published = json.loads(listings.read_text(encoding="utf-8"))

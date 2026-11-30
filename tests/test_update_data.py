@@ -5,7 +5,7 @@ import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
-import update_data
+from collectors import update_data
 
 
 SUCCESS_RESPONSE = b"""\
@@ -47,10 +47,10 @@ class UpdateDataTests(unittest.TestCase):
         for response, error_type in responses:
             with self.subTest(response=response), tempfile.TemporaryDirectory() as temp_dir:
                 with (
-                    patch.object(update_data, "__file__", str(Path(temp_dir) / "update_data.py")),
+                    patch.object(update_data, "ROOT", Path(temp_dir)),
                     patch.object(update_data, "SERVICE_KEY", "test-key"),
-                    patch("update_data.urllib.request.urlopen", return_value=io.BytesIO(response)) as urlopen,
-                    patch("update_data.time.sleep") as sleep,
+                    patch("collectors.update_data.urllib.request.urlopen", return_value=io.BytesIO(response)) as urlopen,
+                    patch("collectors.update_data.time.sleep") as sleep,
                 ):
                     with self.assertRaises(error_type):
                         update_data.fetch_page()
@@ -65,9 +65,9 @@ class UpdateDataTests(unittest.TestCase):
         import json
         with tempfile.TemporaryDirectory() as temp_dir:
             with (
-                patch.object(update_data, "__file__", str(Path(temp_dir) / "update_data.py")),
+                patch.object(update_data, "ROOT", Path(temp_dir)),
                 patch.object(update_data, "SERVICE_KEY", "test-key"),
-                patch("update_data.urllib.request.urlopen", side_effect=urllib.error.HTTPError(
+                patch("collectors.update_data.urllib.request.urlopen", side_effect=urllib.error.HTTPError(
                     "https://example.test/?serviceKey=secret", 403, "Forbidden", {}, io.BytesIO(b"denied")
                 )),
             ):
@@ -87,8 +87,8 @@ class UpdateDataTests(unittest.TestCase):
         )
         with (
             patch.object(update_data, "SERVICE_KEY", "test-key"),
-            patch("update_data.urllib.request.urlopen", return_value=io.BytesIO(response)) as urlopen,
-            patch("update_data.time.sleep") as sleep,
+            patch("collectors.update_data.urllib.request.urlopen", return_value=io.BytesIO(response)) as urlopen,
+            patch("collectors.update_data.time.sleep") as sleep,
         ):
             items, count = update_data.fetch_page()
         self.assertEqual(count, 1)
@@ -102,10 +102,10 @@ class UpdateDataTests(unittest.TestCase):
         response = SUCCESS_RESPONSE.replace(b"test-1", "봉사\x00활동 & 오류".encode("utf-8"))
         with tempfile.TemporaryDirectory() as temp_dir:
             with (
-                patch.object(update_data, "__file__", str(Path(temp_dir) / "update_data.py")),
+                patch.object(update_data, "ROOT", Path(temp_dir)),
                 patch.object(update_data, "SERVICE_KEY", "test-key"),
-                patch("update_data.urllib.request.urlopen", side_effect=lambda *a, **k: io.BytesIO(response)),
-                patch("update_data.time.sleep"),
+                patch("collectors.update_data.urllib.request.urlopen", side_effect=lambda *a, **k: io.BytesIO(response)),
+                patch("collectors.update_data.time.sleep"),
             ):
                 with self.assertRaisesRegex(RuntimeError, "페이지 1 수집 실패"):
                     update_data.fetch_page()
@@ -126,7 +126,7 @@ class UpdateDataTests(unittest.TestCase):
         )
         with (
             patch.object(update_data, "SERVICE_KEY", "test-key"),
-            patch("update_data.urllib.request.urlopen", return_value=io.BytesIO(response)),
+            patch("collectors.update_data.urllib.request.urlopen", return_value=io.BytesIO(response)),
         ):
             items, _ = update_data.fetch_page()
         self.assertEqual(items[0]["progrmSj"], " " * len(forbidden) + valid)
@@ -137,11 +137,11 @@ class UpdateDataTests(unittest.TestCase):
         with (
             patch.object(update_data, "SERVICE_KEY", "test-key"),
             patch(
-                "update_data.urllib.request.urlopen",
+                "collectors.update_data.urllib.request.urlopen",
                 side_effect=[io.BytesIO(b"<response>"), io.BytesIO(SUCCESS_RESPONSE)],
             ) as urlopen,
-            patch("update_data.time.sleep") as sleep,
-            patch("update_data.save_response_diagnostics") as save,
+            patch("collectors.update_data.time.sleep") as sleep,
+            patch("collectors.update_data.save_response_diagnostics") as save,
         ):
             items, count = update_data.fetch_page()
         self.assertEqual(count, 1)
@@ -162,10 +162,10 @@ class UpdateDataTests(unittest.TestCase):
         with (
             patch.object(update_data, "SERVICE_KEY", "test-key"),
             patch(
-                "update_data.urllib.request.urlopen",
+                "collectors.update_data.urllib.request.urlopen",
                 side_effect=[urllib.error.URLError("timed out"), io.BytesIO(SUCCESS_RESPONSE)],
             ) as urlopen,
-            patch("update_data.time.sleep") as sleep,
+            patch("collectors.update_data.time.sleep") as sleep,
         ):
             items, total_count = update_data.fetch_page(page_size=1)
 
@@ -178,7 +178,7 @@ class UpdateDataTests(unittest.TestCase):
         with (
             patch.object(update_data, "SERVICE_KEY", "test-key"),
             patch(
-                "update_data.urllib.request.urlopen",
+                "collectors.update_data.urllib.request.urlopen",
                 return_value=io.BytesIO(EMPTY_RESPONSE),
             ),
         ):
@@ -211,14 +211,14 @@ class UpdateDataTests(unittest.TestCase):
             js_path.write_text("existing js", encoding="utf-8")
 
             with (
-                patch.object(update_data, "__file__", str(temp_path / "update_data.py")),
+                patch.object(update_data, "ROOT", temp_path),
                 patch.object(update_data, "SERVICE_KEY", "test-key"),
                 patch(
-                    "update_data.urllib.request.urlopen",
+                    "collectors.update_data.urllib.request.urlopen",
                     side_effect=urlopen_side_effect,
                     return_value=urlopen_return_value,
                 ),
-                patch("update_data.time.sleep"),
+                patch("collectors.update_data.time.sleep"),
             ):
                 with self.assertRaisesRegex(RuntimeError, error_message):
                     update_data.run_update()

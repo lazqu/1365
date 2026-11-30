@@ -6,16 +6,16 @@ import sys
 import time
 from collections import Counter
 from datetime import datetime, timezone
-from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
-import collect_1365_web as web1365
-import update_data
-import update_vms
-from collect_1365_details import save_cache
+from . import ROOT
+from . import collect_1365_web as web1365
+from . import update_data
+from . import update_vms
+from .collect_1365_details import save_cache
 
 
-DATA = Path(__file__).resolve().parent / "data"
+DATA = ROOT / "data"
 MODES = ("상세 채우기", "모집 중 상세 점검", "목록·상세 갱신")
 
 
