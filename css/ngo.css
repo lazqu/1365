@@ -91,6 +91,33 @@
   accent-color: var(--accent-blue);
 }
 
+.ngo-region-groups {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ngo-region-groups details {
+  min-width: 0;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.ngo-region-groups summary {
+  padding: 0.65rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ngo-region-groups summary span {
+  color: var(--accent-blue);
+}
+
+.ngo-region-groups .ngo-options {
+  padding-bottom: 0.5rem;
+}
+
 .ngo-filter-toggle,
 .ngo-filters button,
 .ngo-pagination button {
