@@ -27,6 +27,14 @@ DETAIL_URL = "https://www.vms.or.kr/partspace/recruitView.do?seq="
 request_counters = {}
 
 
+class DetailRateLimited(RuntimeError):
+    """The detail site declined further requests."""
+
+
+class DetailConnectionFailed(RuntimeError):
+    """A detail request failed at the network layer."""
+
+
 def request(url, *, record_counters=True):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     detail_number = url.removeprefix(DETAIL_URL)
@@ -54,7 +62,11 @@ def request(url, *, record_counters=True):
                 elapsed = time.monotonic() - started
                 print(f"[WARN] VMS {detail_number} 요청 {attempt + 1}/3 실패 "
                       f"({elapsed:.2f}초, {phase}): {failure}", file=sys.stderr, flush=True)
+                if isinstance(error, urllib.error.HTTPError) and error.code in (403, 429, 503):
+                    raise DetailRateLimited(f"VMS 상세 HTTP {error.code}") from None
             if attempt == 2:
+                if is_detail and not isinstance(error, urllib.error.HTTPError):
+                    raise DetailConnectionFailed(f"VMS 상세 연결 실패 ({failure})") from None
                 raise RuntimeError("VMS 요청 실패") from None
             time.sleep(2 ** attempt)
 
@@ -197,6 +209,38 @@ def probe_schedules(numbers):
     return 1 if failures else 0
 
 
+def collect_listings(areas, start, end, old):
+    load_env()
+    key = os.environ.get("VMS_SERVICE_KEY")
+    if not key:
+        raise RuntimeError("VMS_SERVICE_KEY가 설정되지 않았습니다")
+    previous = {str(item["seq"]): item for item in old.get("items", [])}
+    records = {}
+    for area in areas:
+        page = 1
+        received = 0
+        while True:
+            items, total = get_page(key, area, start, end, page)
+            if not items and received < total:
+                raise RuntimeError(f"지역 {area}의 목록 수집이 중단되었습니다")
+            for item in items:
+                seq = item.get("seq", "")
+                if not seq.isdigit():
+                    raise RuntimeError(f"지역 {area}의 공고 번호가 누락되었습니다")
+                old_item = previous.get(seq, {})
+                merged = {**old_item, **item, "url": DETAIL_URL + seq}
+                if old_item.get("detailCheckedAt") and any(old_item.get(k) != v for k, v in item.items()):
+                    merged["listingChanged"] = True
+                records[seq] = merged
+            received += len(items)
+            if received >= total:
+                break
+            page += 1
+        print(f"지역 {area}: {received}건")
+    return {"updatedAt": datetime.now(KST).isoformat(), "totalCount": len(records),
+            "query": {"areas": areas, "start": start, "end": end}, "items": list(records.values())}
+
+
 def main():
     parser = argparse.ArgumentParser(description="VMS 모집 목록 및 일정 수집")
     parser.add_argument("--probe", action="append", metavar="공고번호",
@@ -226,37 +270,11 @@ def main():
         parser.error("날짜 범위 또는 지역코드를 확인하세요")
     if args.detail_limit < 0 or args.refresh_days < 1 or args.delay < 0:
         parser.error("상세 조회 설정을 확인하세요")
-    load_env()
-    key = os.environ.get("VMS_SERVICE_KEY")
-    if not key:
-        raise RuntimeError("VMS_SERVICE_KEY가 설정되지 않았습니다")
     old = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else {}
-    previous = {str(item["seq"]): item for item in old.get("items", [])}
-    records = {}
-    for area in areas:
-        page = 1
-        received = 0
-        while True:
-            items, total = get_page(key, area, args.start, args.end, page)
-            if not items and received < total:
-                raise RuntimeError(f"지역 {area}의 목록 수집이 중단되었습니다")
-            for item in items:
-                seq = item.get("seq", "")
-                if not seq.isdigit():
-                    raise RuntimeError(f"지역 {area}의 공고 번호가 누락되었습니다")
-                old_item = previous.get(seq, {})
-                records[seq] = {**old_item, **item, "url": DETAIL_URL + seq}
-            received += len(items)
-            if received >= total:
-                break
-            page += 1
-        print(f"지역 {area}: {received}건")
-    data = {"updatedAt": datetime.now(KST).isoformat(), "totalCount": len(records),
-            "query": {"areas": areas, "start": args.start, "end": args.end},
-            "items": list(records.values())}
+    data = collect_listings(areas, args.start, args.end, old)
     save_json(args.output, data)
     if args.detail_limit == 0:
-        print(f"목록 {len(records)}건, 상세 조회 0건")
+        print(f"목록 {data['totalCount']}건, 상세 조회 0건")
         return 0
     cutoff = datetime.now(KST) - timedelta(days=args.refresh_days)
     pending = []
@@ -287,6 +305,7 @@ def main():
         try:
             item.update(get_schedule(item["seq"]))
             item.pop("detailAttemptedAt", None)
+            item.pop("listingChanged", None)
             request_counters["succeeded"] += 1
         except (RuntimeError, ValueError) as error:
             failures += 1
@@ -296,7 +315,7 @@ def main():
         save_json(args.output, data)
         save_counters("vms", request_counters)
         time.sleep(args.delay)
-    print(f"목록 {len(records)}건, 상세 대상 {len(pending)}건, 실패 {failures}건")
+    print(f"목록 {data['totalCount']}건, 상세 대상 {len(pending)}건, 실패 {failures}건")
     return 1 if failures else 0
 
 

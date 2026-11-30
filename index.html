@@ -17,7 +17,7 @@
   <script src="area_mapper.js"></script>
   <script src="data/1365.js"></script>
   <script src="data/vms.js"></script>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=source-status-card">
   <link rel="stylesheet" href="css/mobile.css">
   <style>
     .sort-popover { position: relative; }
@@ -69,25 +69,60 @@
 
       <div class="sidebar-content-wrapper" id="sidebarContent">
       <!-- 원천 데이터 상태 -->
-      <div class="panel-title">
+      <div class="source-status-card">
+      <button type="button" id="sourceStatusToggle" class="source-status-toggle"
+        aria-expanded="true" aria-controls="sourceStatus">
         <span>📥 원천 데이터 현황</span>
-        <span class="step-badge">Static Database</span>
-      </div>
+        <span class="source-status-action" aria-hidden="true">접기</span>
+      </button>
 
-      <div
-        style="background: var(--glass-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem; margin-bottom: 1.25rem;">
-        <div
-          style="font-size: 0.825rem; font-weight: 700; color: var(--accent-emerald); display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem;">
-          <span>수집 데이터</span>
-        </div>
-        <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.6rem;">
-          <div id="status1365List">1365 목록 · 확인 중</div>
-          <div id="status1365Detail">1365 상세 · 확인 중</div>
-          <div id="statusVmsList">VMS 목록 · 확인 중</div>
-          <div id="statusVmsDetail">VMS 상세 · 확인 중</div>
-          <div>VMS 상세 본문과 일정은 비정기적으로 갱신됩니다.</div>
-        </div>
+      <div class="source-status" id="sourceStatus">
+        <section aria-labelledby="source1365">
+          <h3 id="source1365">1365</h3>
+          <table aria-labelledby="source1365">
+            <thead><tr><th scope="col">구분</th><th scope="col">건수</th><th scope="col">갱신 시각 (KST)</th></tr></thead>
+            <tbody>
+              <tr id="status1365List"><th scope="row">목록</th><td>확인 중</td><td>확인 중</td></tr>
+              <tr id="status1365Detail"><th scope="row">상세</th><td>확인 중</td><td>확인 중</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <section aria-labelledby="sourceVms">
+          <h3 id="sourceVms">VMS</h3>
+          <table aria-labelledby="sourceVms">
+            <thead><tr><th scope="col">구분</th><th scope="col">건수</th><th scope="col">갱신 시각 (KST)</th></tr></thead>
+            <tbody>
+              <tr id="statusVmsList"><th scope="row">목록</th><td>확인 중</td><td>확인 중</td></tr>
+              <tr id="statusVmsDetail"><th scope="row">상세</th><td>확인 중</td><td>확인 중</td></tr>
+            </tbody>
+          </table>
+          <p>상세는 비정기 갱신</p>
+        </section>
       </div>
+      </div>
+      <script>
+        (() => {
+          const button = document.getElementById('sourceStatusToggle');
+          const content = document.getElementById('sourceStatus');
+          const action = button.querySelector('.source-status-action');
+          const storageKey = 'volunteer_source_status_open';
+          let saved;
+          try { saved = localStorage.getItem(storageKey); } catch { }
+
+          function setExpanded(expanded) {
+            button.setAttribute('aria-expanded', String(expanded));
+            content.hidden = !expanded;
+            action.textContent = expanded ? '접기' : '펼치기';
+          }
+
+          setExpanded(saved === 'true' || (saved !== 'false' && !matchMedia('(max-width: 1024px)').matches));
+          button.addEventListener('click', () => {
+            const expanded = content.hidden;
+            setExpanded(expanded);
+            try { localStorage.setItem(storageKey, String(expanded)); } catch { }
+          });
+        })();
+      </script>
 
         <!-- 반응형 필터 -->
         <div class="panel-title" style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
@@ -1180,7 +1215,7 @@
 
     const updateTimeFormatter = new Intl.DateTimeFormat('sv-SE', {
       timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     });
 
     function updateTimestamp(value) {
@@ -1190,15 +1225,34 @@
       return Date.parse(timestamp);
     }
 
-    function renderSourceStatus(id, label, count, updatedAt, detail) {
-      const listTime = updateTimestamp(updatedAt);
-      const detailTime = updateTimestamp(detail?.updatedAt);
-      const detailCount = Number.isInteger(detail?.count) ? detail.count.toLocaleString() : '확인 중';
-      const total = count.toLocaleString();
-      document.getElementById(`status${id}List`).textContent =
-        `${label} 목록 · ${total}건 · ${Number.isFinite(listTime) ? '갱신 ' + updateTimeFormatter.format(listTime) : '갱신 시각 확인 중'}`;
-      document.getElementById(`status${id}Detail`).textContent =
-        `${label} 상세 · ${detailCount}/${total}건 · ${Number.isFinite(detailTime) ? '최근 갱신 ' + updateTimeFormatter.format(detailTime) : '상세 갱신 기록 없음'}`;
+    function renderStatusTime(cell, value) {
+      const timestamp = updateTimestamp(value);
+      if (!Number.isFinite(timestamp)) {
+        cell.textContent = '기록 없음';
+        return;
+      }
+      const parts = Object.fromEntries(updateTimeFormatter.formatToParts(timestamp)
+        .map(({ type, value }) => [type, value]));
+      const thisYear = updateTimeFormatter.formatToParts(Date.now())
+        .find(part => part.type === 'year').value;
+      const time = document.createElement('time');
+      time.dateTime = new Date(timestamp).toISOString();
+      const shortDate = `${parts.month}.${parts.day} ${parts.hour}:${parts.minute}`;
+      time.textContent = parts.year === thisYear ? shortDate : `${parts.year}.${shortDate}`;
+      time.title = `${parts.year}년 ${parts.month}월 ${parts.day}일 ${parts.hour}:${parts.minute} 한국시간`;
+      time.setAttribute('aria-label', time.title);
+      cell.replaceChildren(time);
+    }
+
+    function renderSourceStatus(id, count, updatedAt, detail) {
+      const total = count.toLocaleString('ko-KR');
+      const list = document.getElementById(`status${id}List`);
+      list.cells[1].textContent = `${total}건`;
+      renderStatusTime(list.cells[2], updatedAt);
+      const details = document.getElementById(`status${id}Detail`);
+      details.cells[1].textContent = Number.isInteger(detail?.count)
+        ? `${detail.count.toLocaleString('ko-KR')} / ${total}건` : '확인 중';
+      renderStatusTime(details.cells[2], detail?.updatedAt);
     }
 
     // ==========================================
@@ -1231,7 +1285,7 @@
       const tElem = document.getElementById('totalCount');
       if (tElem) tElem.textContent = latestTotalCount.toLocaleString();
 
-      renderSourceStatus('1365', '1365', items.length, data.updatedAt, data.detailStatus);
+      renderSourceStatus('1365', items.length, data.updatedAt, data.detailStatus);
 
       windowRawData.forEach(item => {
         if (bookmarks.includes(item.progrmRegistNo)) {
@@ -1316,7 +1370,7 @@
         const detailTimes = data.items
           .map(item => updateTimestamp(item.detailCheckedAt))
           .filter(Number.isFinite);
-        renderSourceStatus('Vms', 'VMS', data.items.length, data.updatedAt, {
+        renderSourceStatus('Vms', data.items.length, data.updatedAt, {
           count: detailTimes.length,
           updatedAt: detailTimes.length ? new Date(Math.max(...detailTimes)).toISOString() : null,
         });
