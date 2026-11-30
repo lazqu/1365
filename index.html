@@ -1251,6 +1251,7 @@
         if (!data) data = window.STATIC_VMS_DATA;
         if (!data) return;
         if (!Array.isArray(data.items)) return;
+        const titleDecoder = document.createElement('textarea');
         const districtCodes = new Map();
         Object.entries(AREA_MAPPER.COMPOSITE_GUGUN).forEach(([key, name]) => {
           const codes = districtCodes.get(name) || [];
@@ -1276,10 +1277,12 @@
               [sidoCode, gugunCode] = eligible[0].split('_');
             }
           }
+          // Preserve literal angle brackets when parsing HTML character references.
+          titleDecoder.innerHTML = String(item.title ?? '').replaceAll('<', '&lt;');
           return {
             source: 'vms', progrmRegistNo: 'vms:' + item.seq,
             vmsCategory: item.actTypeName || '',
-            progrmSj: item.title || '', nanmmbyNm: item.reqName || item.centName || '',
+            progrmSj: titleDecoder.value, nanmmbyNm: item.reqName || item.centName || '',
             locationName: detailRegion || area || '지역 확인 필요', sidoCd: sidoCode, gugunCd: gugunCode,
             actPlace: item.place || '', progrmCn: item.description || '', progrmSttusSe: item.status === '1' ? '2' : '3',
             yngbgsPosblAt: item.teenager || '', rcritNmpr: item.reqCnt || '', appTotal: item.partCnt || '',
