@@ -92,12 +92,32 @@ header {
 .brand-mark {
   display: grid;
   place-items: center;
+  flex: 0 0 32px;
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: var(--accent-blue);
-  color: #fff;
-  font-size: 1rem;
+  background: #142b50;
+}
+
+.brand-mark::before,
+.brand-mark::after {
+  content: "";
+  grid-area: 1 / 1;
+}
+
+.brand-mark::before {
+  width: 21px;
+  height: 21px;
+  border: 1px solid #8aa8d4;
+  border-radius: 50%;
+}
+
+.brand-mark::after {
+  width: 9px;
+  height: 17px;
+  background: #fff;
+  clip-path: polygon(50% 0, 100% 63%, 50% 50%, 0 100%);
+  transform: rotate(40deg);
 }
 
 .theme-toggle {
