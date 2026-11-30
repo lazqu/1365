@@ -18,6 +18,13 @@ const filterLabel = document.getElementById('ngo-filter-label');
 const filterState = document.getElementById('ngo-filter-state');
 const collator = new Intl.Collator('ko');
 const missing = '정보 미확인';
+const regionGroups = [
+  ['아시아', ['동아시아', '동남아시아', '남아시아', '서남아시아', '중앙아시아']],
+  ['아프리카', ['북아프리카', '중아프리카', '남아프리카']],
+  ['유럽', ['동유럽', '서유럽', '북유럽', '남유럽']],
+  ['아메리카', ['북아메리카', '중앙아메리카', '남아메리카']],
+  ['오세아니아', ['오세아니아']]
+];
 
 function setFiltersExpanded(expanded) {
   document.body.classList.toggle('ngo-filters-collapsed', !expanded);
@@ -34,6 +41,10 @@ filterToggle.addEventListener('click', () => {
 function addOptions(entries, key, id) {
   const options = document.querySelector('#' + id + ' .ngo-options');
   const values = [...new Set(entries.flatMap(entry => entry[key]).filter(Boolean))].sort(collator.compare);
+  appendOptions(options, key, values);
+}
+
+function appendOptions(options, key, values) {
   for (const value of values) {
     const label = document.createElement('label');
     const checkbox = document.createElement('input');
@@ -43,6 +54,30 @@ function addOptions(entries, key, id) {
     label.append(checkbox, value);
     options.append(label);
   }
+}
+
+function addRegionGroups(entries) {
+  const container = document.querySelector('.ngo-region-groups');
+  const available = new Set(entries.flatMap(entry => entry.regions).filter(Boolean));
+  const expandByDefault = !window.matchMedia('(max-width: 1024px)').matches;
+
+  function appendGroup(name, regions) {
+    if (!regions.length) return;
+    const group = document.createElement('details');
+    group.open = expandByDefault;
+    const summary = document.createElement('summary');
+    summary.append(name, document.createElement('span'));
+    const options = document.createElement('div');
+    options.className = 'ngo-options';
+    appendOptions(options, 'regions', regions);
+    group.append(summary, options);
+    container.append(group);
+  }
+
+  for (const [name, regions] of regionGroups) {
+    appendGroup(name, regions.filter(region => available.delete(region)));
+  }
+  appendGroup('기타 권역', [...available].sort(collator.compare));
 }
 
 function setLinks(container, entry) {
@@ -87,7 +122,7 @@ async function loadDirectory() {
   if (!response.ok) throw new Error('NGO directory request failed');
   const entries = await response.json();
   addOptions(entries, 'fields', 'ngo-fields');
-  addOptions(entries, 'regions', 'ngo-regions');
+  addRegionGroups(entries);
   addOptions(entries, 'office', 'ngo-offices');
   let page = 1;
 
@@ -117,6 +152,10 @@ async function loadDirectory() {
 
     const appliedCount = fields.length + regions.length + offices.length + Number(Boolean(name));
     filterLabel.textContent = appliedCount ? `필터 설정 (${appliedCount})` : '필터 설정';
+    for (const group of form.querySelectorAll('.ngo-region-groups details')) {
+      const count = group.querySelectorAll('input:checked').length;
+      group.querySelector('summary span').textContent = count ? ` (${count})` : '';
+    }
     pager.hidden = totalPages === 1;
     previous.disabled = page === 1;
     next.disabled = page === totalPages;
