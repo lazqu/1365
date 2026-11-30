@@ -36,7 +36,7 @@ GitHub Pages 저장소 경로 아래에서도 메뉴, 정적 자산, 데이터�
 
 ### 기존 봉사 공고 상세 수집 스크립트
 
-1365·VMS 수집과 상세 갱신 스크립트는 `collectors/`에 모았다. 로컬 실행 진입점은 `python -m collectors.backfill_web_details`이며, GitHub Actions와 테스트도 같은 패키지를 참조한다. `merge_1365_web.py`는 독립 실행 가능한 병합 도구로 패키지에 보관한다.
+1365·VMS 수집과 상세 갱신 스크립트는 [`collectors/`](../collectors/)에 모았다. 저장소 루트에서 `python -m collectors.backfill_web_details`로 로컬 갱신을 실행한다. GitHub Actions와 테스트도 같은 패키지를 참조한다. [`collectors/merge_1365_web.py`](../collectors/merge_1365_web.py)는 독립 실행 가능한 병합 도구다. 전체 파일 목록은 [README의 파일 구성](../README.md#파일-구성)에 정리했다.
 
 ## 데이터 정리와 갱신
 
