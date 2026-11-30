@@ -1,8 +1,11 @@
 # 자원봉사 탐색기
 
-1365와 VMS의 자원봉사 모집 공고를 함께 검색하는 정적 웹 서비스입니다. 모집 정보는 각 출처에서 수집하며 신청과 최신 일정은 원문에서 확인할 수 있습니다.
+1365·VMS 봉사 공고와 국제개발 NGO를 탐색하는 정적 웹 서비스입니다. 모집 일정과 신청은 공고 원문에서 확인할 수 있습니다.
 
 [웹 서비스 열기](https://lazqu.github.io/volunteer-hub/)
+
+- **봉사 공고**에서 지역과 일정에 맞는 1365·VMS 공고를 찾습니다.
+- **국제개발 NGO**(`ngo/`)에서 단체명, 사업 분야, 해외 사업 권역으로 단체를 찾습니다. 자원봉사 모집 여부와 신청 방법은 각 단체 사이트에서 확인합니다.
 
 ## 검색과 개인 설정
 
@@ -15,6 +18,14 @@
 ## 로컬 실행
 
 저장소를 받은 뒤 `index.html`을 브라우저에서 열거나 정적 웹 서버로 제공합니다. JSON과 JavaScript 데이터 파일을 함께 유지하면 파일을 직접 열 때도 공고를 볼 수 있습니다.
+
+NGO 페이지는 정적 서버에서 JSON을 읽습니다. 저장소 루트에서 `python -m http.server 8000`을 실행하고 브라우저에서 `http://localhost:8000/ngo/`를 엽니다.
+
+## NGO 목록 갱신
+
+제공받은 `ngo_final.csv` 원본은 `data/ngo/source.csv`에 보관합니다. 원본의 기준일은 미확인이며 일부 정보는 보완 중입니다. 공식 자원봉사 참여 안내를 확인한 경우 `data/ngo/participation.json`에 단체명, URL, 확인일을 기록합니다.
+
+원본 또는 참여 안내를 갱신한 뒤 저장소 루트의 PowerShell에서 `./update_ngo_data.ps1`을 실행합니다. 생성된 `data/ngo/directory.json`의 변경 사항을 검토하고 검색, 필터, 링크를 확인한 뒤 함께 반영합니다.
 
 ## 데이터 수집
 
@@ -47,11 +58,16 @@ python backfill_web_details.py
 ## 파일 구성
 
 - `index.html`, `css/`, `js/`, `area_mapper.js` — 검색 화면과 지역 매핑
+- `ngo/index.html`, `css/ngo.css`, `js/ngo.js` — NGO 검색 화면
+- `data/ngo/`, `update_ngo_data.ps1` — NGO 원본, 참여 링크, 게시용 데이터 생성
 - `data/` — 1365와 VMS의 정적 데이터 및 1365 상세 수집 캐시
 - `update_data.py`, `collect_1365_details.py`, `collect_1365_web.py`, `update_vms.py` — 목록과 상세 수집
+- `backfill_web_details.py` — 1365·VMS 웹 상세의 로컬 갱신 진입점
+- `merge_1365_web.py` — 수집된 1365 웹 상세의 목록과 캐시 병합
 - `.github/workflows/` — 출처별 갱신 작업
 - `docs/ARCHITECTURE.md` — 데이터 흐름과 운영 관련 사항
 - `docs/IMPLEMENTATION_PLAN.md` — 구현 계획과 확인 항목
+- `docs/NGO_DIRECTORY_PLAN.md` — NGO 페이지 구축과 데이터 보완 계획
 
 VMS API에서 선택한 조회 범위가 전체 모집 공고를 포함하는지는 확인되지 않았습니다. 원문에 날짜가 없거나 유효하지 않은 공고의 해당 날짜는 미확인으로 표시됩니다.
 
