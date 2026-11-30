@@ -1695,6 +1695,13 @@
 
       // Missing bookmarks handling (원천 데이터에 없는 과거 북마크 항목 보존 및 표시)
 
+      const missingHiddenItems = currentTab === 'hidden'
+        ? hiddenItems.filter(id => !rawIds.has(id)).map(id => ({
+          progrmRegistNo: id,
+          _isMissingHidden: true
+        }))
+        : [];
+      filtered = missingHiddenItems.concat(filtered);
       currentFilteredItems = filtered;
       const filteredCountElem = document.getElementById('filteredCount');
       if (filteredCountElem) filteredCountElem.textContent = filtered.length;
@@ -1842,6 +1849,24 @@
       const visible = currentFilteredItems.slice(startIdx, startIdx + displayLimit);
 
       const cardsHtml = visible.map(item => {
+        if (item._isMissingHidden) {
+          const id = item.progrmRegistNo;
+          const idArgument = escapeText(JSON.stringify(id));
+          return `
+            <div class="item-card">
+              <div class="item-heading">
+                <h3 class="item-title">현재 공고 데이터에 없음</h3>
+              </div>
+              <div class="item-meta">
+                <div class="meta-row"><span class="meta-label">공고 번호</span><span>${escapeText(id)}</span></div>
+              </div>
+              <div class="card-footer">
+                <button type="button" class="btn-detail" onclick="toggleHide(${idArgument}, event)">숨김 해제</button>
+              </div>
+            </div>
+          `;
+        }
+
         const title = escapeText(item.progrmSj || '제목 없음');
         const regNo = item.progrmRegistNo || '-';
         const regNoArgument = escapeText(JSON.stringify(String(regNo)));
