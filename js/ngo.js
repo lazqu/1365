@@ -33,7 +33,7 @@ filterToggle.addEventListener('click', () => {
 
 function addOptions(entries, key, id) {
   const options = document.querySelector('#' + id + ' .ngo-options');
-  const values = [...new Set(entries.flatMap(entry => entry[key]))].sort(collator.compare);
+  const values = [...new Set(entries.flatMap(entry => entry[key]).filter(Boolean))].sort(collator.compare);
   for (const value of values) {
     const label = document.createElement('label');
     const checkbox = document.createElement('input');
@@ -88,6 +88,7 @@ async function loadDirectory() {
   const entries = await response.json();
   addOptions(entries, 'fields', 'ngo-fields');
   addOptions(entries, 'regions', 'ngo-regions');
+  addOptions(entries, 'office', 'ngo-offices');
   let page = 1;
 
   function renderResults() {
@@ -95,10 +96,12 @@ async function loadDirectory() {
     const name = query.value.trim().normalize('NFC').toLocaleLowerCase('ko');
     const fields = filters.getAll('fields');
     const regions = filters.getAll('regions');
+    const offices = filters.getAll('office');
     const matches = entries.filter(entry =>
       entry.name.normalize('NFC').toLocaleLowerCase('ko').includes(name) &&
       (!fields.length || fields.some(field => entry.fields.includes(field))) &&
-      (!regions.length || regions.some(region => entry.regions.includes(region))));
+      (!regions.length || regions.some(region => entry.regions.includes(region))) &&
+      (!offices.length || offices.includes(entry.office)));
     const direction = sort.value === 'desc' ? -1 : 1;
     matches.sort((a, b) => direction * collator.compare(a.name, b.name));
 
@@ -112,7 +115,7 @@ async function loadDirectory() {
       ? `총 ${matches.length}개 단체 · ${start + 1}–${end}번째`
       : '조건에 맞는 단체가 없습니다.';
 
-    const appliedCount = fields.length + regions.length + Number(Boolean(name));
+    const appliedCount = fields.length + regions.length + offices.length + Number(Boolean(name));
     filterLabel.textContent = appliedCount ? `필터 설정 (${appliedCount})` : '필터 설정';
     pager.hidden = totalPages === 1;
     previous.disabled = page === 1;
