@@ -6,10 +6,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import collect_1365_web as web
-import merge_1365_web
-import update_data
-from collection_summary import write_summary
+from collectors import collect_1365_web as web
+from collectors import merge_1365_web
+from collectors import update_data
+from collectors.collection_summary import write_summary
 
 
 class Response(io.BytesIO):
@@ -88,7 +88,7 @@ class WebDetailTests(unittest.TestCase):
                                                     {"progrmRegistNo": "2"}, {"progrmRegistNo": "3"}]}), encoding="utf-8")
             cache.write_text(json.dumps({"1": {"checkedAt": "2020-01-01T00:00:00+00:00",
                                                "detail": {"progrmCn": "old"}}}), encoding="utf-8")
-            with patch.object(web, "ROOT", root), patch.object(update_data, "__file__", str(root / "update_data.py")), \
+            with patch.object(web, "ROOT", root), patch.object(update_data, "ROOT", root), \
                     patch.object(web, "fetch_web_detail", side_effect=[{"progrmRegistNo": "2", "progrmCn": "web"}, RuntimeError("closed")]) as fetch:
                 self.assertEqual(web.collect(listing, cache, 10, 0), 1)
             self.assertEqual([c.args[0] for c in fetch.call_args_list], ["2", "3"])
@@ -99,7 +99,7 @@ class WebDetailTests(unittest.TestCase):
             published = json.loads(listing.read_text(encoding="utf-8"))
             self.assertEqual(published["items"][1]["progrmCn"], "web")
             self.assertEqual(published["items"][0]["progrmSj"], "title")
-            with patch.object(web, "ROOT", root), patch.object(update_data, "__file__", str(root / "update_data.py")), \
+            with patch.object(web, "ROOT", root), patch.object(update_data, "ROOT", root), \
                     patch.object(web, "fetch_web_detail", return_value={"progrmRegistNo": "3", "progrmCn": "later"}) as fetch:
                 self.assertEqual(web.collect(listing, cache, 10, 0), 0)
             self.assertEqual([c.args[0] for c in fetch.call_args_list], ["3"])

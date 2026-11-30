@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import update_vms
-from collection_summary import write_summary
+from collectors import update_vms
+from collectors.collection_summary import write_summary
 
 
 class VmsCollectionTests(unittest.TestCase):

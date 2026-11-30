@@ -8,11 +8,14 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('volunteer_theme') || 'dark'; }
     catch (e) { document.documentElement.dataset.theme = 'dark'; }
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=ngo-directory">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=ngo-ui">
   <link rel="stylesheet" href="../css/mobile.css">
-  <link rel="stylesheet" href="../css/ngo.css">
+  <link rel="stylesheet" href="../css/ngo.css?v=ngo-ui">
   <script src="../js/theme.js" defer></script>
-  <script src="../js/ngo.js" defer></script>
+  <script src="../js/ngo.js?v=ngo-ui" defer></script>
 </head>
 <body class="ngo-page">
   <header>
@@ -38,19 +41,41 @@
       <p>관심 있는 NGO를 찾아보세요. 자원봉사 모집 여부와 신청 방법은 각 단체의 공식 홈페이지에서 확인할 수 있습니다.</p>
     </div>
     <div class="ngo-layout">
-      <form id="ngo-filters" class="ngo-filters">
-        <label for="ngo-query">단체명 검색</label>
-        <input id="ngo-query" type="search" placeholder="단체명을 입력하세요">
-        <fieldset id="ngo-fields"><legend>사업 분야</legend><div class="ngo-options"></div></fieldset>
-        <fieldset id="ngo-regions"><legend>해외 사업 권역</legend><div class="ngo-options"></div></fieldset>
-        <button type="reset">필터 초기화</button>
-      </form>
-      <section aria-labelledby="ngo-results-title">
-        <h2 id="ngo-results-title">검색 결과</h2>
+      <div class="ngo-filter-panel">
+        <button type="button" class="ngo-filter-toggle" aria-controls="ngo-filters" aria-expanded="true" hidden>
+          <span id="ngo-filter-label">필터 설정</span>
+          <span id="ngo-filter-state">접기</span>
+        </button>
+        <form id="ngo-filters" class="panel ngo-filters">
+          <label for="ngo-query">단체명 검색</label>
+          <input id="ngo-query" class="form-control" type="search" placeholder="단체명을 입력하세요">
+          <fieldset id="ngo-fields"><legend>사업 분야</legend><div class="ngo-options"></div></fieldset>
+          <fieldset id="ngo-regions"><legend>해외 사업 권역</legend><div class="ngo-options"></div></fieldset>
+          <button type="reset" class="btn-detail">필터 초기화</button>
+        </form>
+      </div>
+      <section class="panel ngo-results-panel" aria-labelledby="ngo-results-title">
+        <div class="ngo-toolbar">
+          <div>
+            <h2 id="ngo-results-title" tabindex="-1">검색 결과</h2>
+            <p id="ngo-status" role="status">단체 정보를 불러오는 중입니다.</p>
+          </div>
+          <label class="ngo-sort-label" for="ngo-sort">정렬
+            <select id="ngo-sort" class="form-control">
+              <option value="asc">단체명 가나다순</option>
+              <option value="desc">단체명 역순</option>
+            </select>
+          </label>
+        </div>
         <p class="ngo-note">일부 단체의 정보는 보완 중입니다.</p>
-        <p id="ngo-status" role="status">단체 정보를 불러오는 중입니다.</p>
         <ul id="ngo-results" class="ngo-results"></ul>
-        <p class="ngo-note">데이터 출처 · 제공받은 국제개발 NGO 목록(ngo_final.csv) · 기준일 미확인</p>
+        <nav class="ngo-pagination" aria-label="단체 목록 페이지" hidden>
+          <button id="ngo-previous" class="btn-detail" type="button">이전</button>
+          <div class="ngo-page-numbers" id="ngo-page-numbers"></div>
+          <span class="ngo-page-summary" id="ngo-page-summary"></span>
+          <button id="ngo-next" class="btn-detail" type="button">다음</button>
+        </nav>
+        <p class="ngo-source">이 목록은 CRC Korea 자료를 참고했습니다.</p>
       </section>
     </div>
   </main>
@@ -64,8 +89,8 @@
       </dl>
       <details hidden><summary>소개 펼치기</summary><p></p></details>
       <div class="ngo-links">
-        <a data-link="website" hidden>공식 홈페이지 ↗</a>
-        <a data-link="participation" hidden>참여 안내 ↗</a>
+        <a class="btn-detail" data-link="website" hidden>공식 홈페이지 ↗</a>
+        <a class="btn-detail" data-link="participation" hidden>참여 안내 ↗</a>
       </div>
     </li>
   </template>

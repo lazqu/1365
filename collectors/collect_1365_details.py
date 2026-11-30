@@ -13,10 +13,9 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
-from update_data import BASE_URL, INVALID_XML_CHARS, LISTING_FIELDS, SERVICE_KEY, write_data, xml_to_dict, listing_snapshot
-from collection_summary import DailyLimitExceeded, save_counters, count_request, stop_1365_requests
-
-ROOT = Path(__file__).resolve().parent
+from . import ROOT
+from .update_data import BASE_URL, INVALID_XML_CHARS, LISTING_FIELDS, SERVICE_KEY, write_data, xml_to_dict, listing_snapshot
+from .collection_summary import DailyLimitExceeded, save_counters, count_request, stop_1365_requests
 
 
 def fetch_detail(registration_number, *, probe=False):

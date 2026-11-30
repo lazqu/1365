@@ -5,7 +5,7 @@
 [웹 서비스 열기](https://lazqu.github.io/volunteer-hub/)
 
 - **봉사 공고**에서 지역과 일정에 맞는 1365·VMS 공고를 찾습니다.
-- **국제개발 NGO**(`ngo/`)에서 단체명, 사업 분야, 해외 사업 권역으로 단체를 찾습니다. 자원봉사 모집 여부와 신청 방법은 각 단체 사이트에서 확인합니다.
+- **국제개발 NGO**(`ngo/`)에서 단체명, 사업 분야, 해외 사업 권역으로 단체를 찾습니다. 결과는 단체명 가나다순·역순으로 정렬하고 페이지당 20개를 표시합니다. 자원봉사 모집 여부와 신청 방법은 각 단체 사이트에서 확인합니다.
 
 ## 검색과 개인 설정
 
@@ -23,7 +23,7 @@ NGO 페이지는 정적 서버에서 JSON을 읽습니다. 저장소 루트에�
 
 ## NGO 목록 갱신
 
-제공받은 `ngo_final.csv` 원본은 `data/ngo/source.csv`에 보관합니다. 원본의 기준일은 미확인이며 일부 정보는 보완 중입니다. 공식 자원봉사 참여 안내를 확인한 경우 `data/ngo/participation.json`에 단체명, URL, 확인일을 기록합니다.
+제공받은 `ngo_final.csv` 원본은 `data/ngo/source.csv`에 보관합니다. 목록은 CRC Korea 자료를 참고했습니다. 원본의 기준일은 미확인이며 일부 정보는 보완 중입니다. 공식 자원봉사 참여 안내를 확인한 경우 `data/ngo/participation.json`에 단체명, URL, 확인일을 기록합니다.
 
 원본 또는 참여 안내를 갱신한 뒤 저장소 루트의 PowerShell에서 `./update_ngo_data.ps1`을 실행합니다. 생성된 `data/ngo/directory.json`의 변경 사항을 검토하고 검색, 필터, 링크를 확인한 뒤 함께 반영합니다.
 
@@ -42,7 +42,7 @@ NGO 페이지는 정적 서버에서 JSON을 읽습니다. 저장소 루트에�
 최신 `main`을 받아 저장소 루트에서 실행합니다.
 
 ```sh
-python backfill_web_details.py
+python -m collectors.backfill_web_details
 ```
 
 | 모드 | 목록 | 웹 상세 대상 |
@@ -61,13 +61,17 @@ python backfill_web_details.py
 - `ngo/index.html`, `css/ngo.css`, `js/ngo.js` — NGO 검색 화면
 - `data/ngo/`, `update_ngo_data.ps1` — NGO 원본, 참여 링크, 게시용 데이터 생성
 - `data/` — 1365와 VMS의 정적 데이터 및 1365 상세 수집 캐시
-- `update_data.py`, `collect_1365_details.py`, `collect_1365_web.py`, `update_vms.py` — 목록과 상세 수집
-- `backfill_web_details.py` — 1365·VMS 웹 상세의 로컬 갱신 진입점
-- `merge_1365_web.py` — 수집된 1365 웹 상세의 목록과 캐시 병합
+- [`collectors/`](collectors/) — 1365·VMS 목록과 상세 수집
+  - [`collectors/update_data.py`](collectors/update_data.py), [`collectors/update_vms.py`](collectors/update_vms.py) — 1365·VMS 목록 갱신
+  - [`collectors/collect_1365_details.py`](collectors/collect_1365_details.py), [`collectors/collect_1365_web.py`](collectors/collect_1365_web.py) — 1365 API·웹 상세 수집
+  - [`collectors/backfill_web_details.py`](collectors/backfill_web_details.py) — 1365·VMS 웹 상세의 로컬 갱신 진입점
+  - [`collectors/merge_1365_web.py`](collectors/merge_1365_web.py) — 수집된 1365 웹 상세의 목록과 캐시 병합
+  - [`collectors/collection_summary.py`](collectors/collection_summary.py) — 요청 집계와 실행 요약
 - `.github/workflows/` — 출처별 갱신 작업
 - `docs/ARCHITECTURE.md` — 데이터 흐름과 운영 관련 사항
 - `docs/IMPLEMENTATION_PLAN.md` — 구현 계획과 확인 항목
 - `docs/NGO_DIRECTORY_PLAN.md` — NGO 페이지 구축과 데이터 보완 계획
+- `docs/NGO_UI_UX_IMPROVEMENT_PLAN.md` — NGO 화면과 탐색 기능 개선 계획
 
 VMS API에서 선택한 조회 범위가 전체 모집 공고를 포함하는지는 확인되지 않았습니다. 원문에 날짜가 없거나 유효하지 않은 공고의 해당 날짜는 미확인으로 표시됩니다.
 

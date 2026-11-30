@@ -53,15 +53,15 @@ jobs:
           IDS: ${{ inputs.ids }}
         run: |
           case "$SERVICE" in
-            1365-web) script=collect_1365_web.py ;;
-            vms) script=update_vms.py ;;
+            1365-web) module=collectors.collect_1365_web ;;
+            vms) module=collectors.update_vms ;;
             *) exit 2 ;;
           esac
           read -r -a ids <<< "$IDS"
           args=()
           for id in "${ids[@]}"; do args+=(--probe "$id"); done
           set -o pipefail
-          python -u "$script" "${args[@]}" |& tee -a "$GITHUB_STEP_SUMMARY"
+          python -u -m "$module" "${args[@]}" |& tee -a "$GITHUB_STEP_SUMMARY"
       - name: 웹 상세 연결 단계 측정
         if: ${{ !cancelled() && steps.validate.outcome == 'success' && inputs.network_timing && inputs.service != '1365-api' }}
         env:
@@ -85,4 +85,4 @@ jobs:
           V1365_SERVICE_KEY: ${{ secrets.V1365_SERVICE_KEY || secrets.SERVICE_KEY }}
         run: |
           set -o pipefail
-          python -u collect_1365_details.py --probe "$ID" |& tee -a "$GITHUB_STEP_SUMMARY"
+          python -u -m collectors.collect_1365_details --probe "$ID" |& tee -a "$GITHUB_STEP_SUMMARY"

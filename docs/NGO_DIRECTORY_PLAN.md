@@ -36,7 +36,7 @@ GitHub Pages 저장소 경로 아래에서도 메뉴, 정적 자산, 데이터�
 
 ### 기존 봉사 공고 상세 수집 스크립트
 
-첫 배포에서는 현재 실행 경로를 유지하고 README에 파일별 역할을 정리한다. `backfill_web_details.py`는 README에 안내된 로컬 실행 진입점이며, `collect_1365_details.py`와 `collect_1365_web.py`는 로컬 갱신과 GitHub Actions에서 참조한다. `merge_1365_web.py`는 테스트에서 참조하며, 정리 전에 실제 운영 호출과 독립 실행 용도를 확인한다. 폴더 이동이 필요하면 별도 변경으로 진행하고 Python import, 워크플로, 로컬 실행 명령, 관련 테스트를 함께 검증한다.
+1365·VMS 수집과 상세 갱신 스크립트는 [`collectors/`](../collectors/)에 모았다. 저장소 루트에서 `python -m collectors.backfill_web_details`로 로컬 갱신을 실행한다. GitHub Actions와 테스트도 같은 패키지를 참조한다. [`collectors/merge_1365_web.py`](../collectors/merge_1365_web.py)는 독립 실행 가능한 병합 도구다. 전체 파일 목록은 [README의 파일 구성](../README.md#파일-구성)에 정리했다.
 
 ## 데이터 정리와 갱신
 

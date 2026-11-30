@@ -13,9 +13,9 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
-from collection_summary import save_counters
-from collect_1365_details import ROOT, save_cache
-from update_data import write_data
+from .collection_summary import save_counters
+from .collect_1365_details import ROOT, save_cache
+from .update_data import write_data
 
 DETAIL_URL = "https://www.1365.go.kr/vols/P9210/partcptn/timeCptn.do"
 

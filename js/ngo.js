@@ -3,8 +3,31 @@ const query = document.getElementById('ngo-query');
 const resultStatus = document.getElementById('ngo-status');
 const results = document.getElementById('ngo-results');
 const card = document.getElementById('ngo-card');
+const sort = document.getElementById('ngo-sort');
+const resultsTitle = document.getElementById('ngo-results-title');
+const pager = document.querySelector('.ngo-pagination');
+const pageNumbers = document.getElementById('ngo-page-numbers');
+const pageSummary = document.getElementById('ngo-page-summary');
+const previous = document.getElementById('ngo-previous');
+const next = document.getElementById('ngo-next');
+const filterToggle = document.querySelector('.ngo-filter-toggle');
+const filterLabel = document.getElementById('ngo-filter-label');
+const filterState = document.getElementById('ngo-filter-state');
 const collator = new Intl.Collator('ko');
 const missing = '정보 미확인';
+const pageSize = 20;
+
+function setFiltersExpanded(expanded) {
+  document.body.classList.toggle('ngo-filters-collapsed', !expanded);
+  filterToggle.setAttribute('aria-expanded', String(expanded));
+  filterState.textContent = expanded ? '접기' : '펼치기';
+}
+
+setFiltersExpanded(false);
+filterToggle.hidden = false;
+filterToggle.addEventListener('click', () => {
+  setFiltersExpanded(filterToggle.getAttribute('aria-expanded') === 'false');
+});
 
 function addOptions(entries, key, id) {
   const options = document.querySelector('#' + id + ' .ngo-options');
@@ -47,9 +70,9 @@ async function loadDirectory() {
   const response = await fetch('../data/ngo/directory.json');
   if (!response.ok) throw new Error('NGO directory request failed');
   const entries = await response.json();
-  entries.sort((a, b) => collator.compare(a.name, b.name));
   addOptions(entries, 'fields', 'ngo-fields');
   addOptions(entries, 'regions', 'ngo-regions');
+  let page = 1;
 
   function renderResults() {
     const filters = new FormData(form);
@@ -60,12 +83,56 @@ async function loadDirectory() {
       entry.name.normalize('NFC').toLocaleLowerCase('ko').includes(name) &&
       (!fields.length || fields.some(field => entry.fields.includes(field))) &&
       (!regions.length || regions.some(region => entry.regions.includes(region))));
-    results.replaceChildren(...matches.map(renderCard));
-    resultStatus.textContent = matches.length ? `총 ${matches.length}개 단체` : '조건에 맞는 단체가 없습니다.';
+    const direction = sort.value === 'desc' ? -1 : 1;
+    matches.sort((a, b) => direction * collator.compare(a.name, b.name));
+
+    const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
+    page = Math.min(page, totalPages);
+    const start = (page - 1) * pageSize;
+    const end = Math.min(start + pageSize, matches.length);
+    results.replaceChildren(...matches.slice(start, end).map(renderCard));
+    resultStatus.textContent = matches.length
+      ? `총 ${matches.length}개 단체 · ${start + 1}–${end}번째`
+      : '조건에 맞는 단체가 없습니다.';
+
+    const appliedCount = fields.length + regions.length + Number(Boolean(name));
+    filterLabel.textContent = appliedCount ? `필터 설정 (${appliedCount})` : '필터 설정';
+    pager.hidden = totalPages === 1;
+    previous.disabled = page === 1;
+    next.disabled = page === totalPages;
+    pageSummary.textContent = `${page} / ${totalPages} 페이지`;
+    pageNumbers.replaceChildren();
+    if (totalPages > 1) {
+      for (let number = 1; number <= totalPages; number++) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn-detail';
+        button.textContent = number;
+        button.setAttribute('aria-label', `${number}페이지`);
+        if (number === page) button.setAttribute('aria-current', 'page');
+        button.addEventListener('click', () => moveToPage(number));
+        pageNumbers.append(button);
+      }
+    }
   }
 
-  form.addEventListener('input', renderResults);
-  form.addEventListener('reset', () => requestAnimationFrame(renderResults));
+  function resetPage() {
+    page = 1;
+    renderResults();
+  }
+
+  function moveToPage(target) {
+    if (target === page) return;
+    page = target;
+    renderResults();
+    resultsTitle.focus();
+  }
+
+  form.addEventListener('input', resetPage);
+  form.addEventListener('reset', () => requestAnimationFrame(resetPage));
+  sort.addEventListener('change', resetPage);
+  previous.addEventListener('click', () => moveToPage(page - 1));
+  next.addEventListener('click', () => moveToPage(page + 1));
   renderResults();
 }
 

@@ -217,6 +217,10 @@ header {
   gap: 0.35rem;
 }
 
+.header-content > .theme-toggle {
+  margin-inline-start: auto;
+}
+
 .site-nav a {
   display: grid;
   align-items: center;

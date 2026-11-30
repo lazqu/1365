@@ -10,8 +10,10 @@
 
 1365와 VMS 데이터를 각각 수집해 저장소의 정적 파일로 배포한다. `index.html`은 브라우저에서 두 출처의 공고를 읽어 검색·정렬하고, 상세 화면과 원문 링크를 제공한다. `area_mapper.js`는 1365 지역 코드를 표시와 필터에 사용한다.
 
-- 1365 목록은 `update_data.py`가 봉사참여정보 API에서 가져온다. `collect_1365_details.py`는 공고 번호로 상세 API를 호출하고 `data/1365-details.json`에 결과를 보관한다. `collect_1365_web.py`는 상세 캐시가 없는 공고의 공개 페이지에서 본문을 보완한다. 목록과 상세를 합쳐 `data/1365.json`과 로컬 파일 실행용 `data/1365.js`를 만든다.
-- VMS 목록은 `update_vms.py`가 모집정보 API에서 지역별로 가져온다. 공고 `seq`로 공개 상세 페이지를 읽어 일정·지역·본문을 수집하고 `data/vms.json`과 로컬 파일 실행용 `data/vms.js`에 저장한다.
+수집 코드는 `collectors/` 패키지에 둔다. 로컬 갱신과 GitHub Actions는 저장소 루트에서 `python -m collectors.<모듈명>`으로 실행한다. 모듈은 패키지 위치에서 저장소 루트를 찾아 기존 `.env`, `data/`, `diagnostics/` 경로를 사용한다.
+
+- 1365 목록은 `collectors/update_data.py`가 봉사참여정보 API에서 가져온다. `collectors/collect_1365_details.py`는 공고 번호로 상세 API를 호출하고 `data/1365-details.json`에 결과를 보관한다. `collectors/collect_1365_web.py`는 상세 캐시가 없는 공고의 공개 페이지에서 본문을 보완한다. 목록과 상세를 합쳐 `data/1365.json`과 로컬 파일 실행용 `data/1365.js`를 만든다.
+- VMS 목록은 `collectors/update_vms.py`가 모집정보 API에서 지역별로 가져온다. 공고 `seq`로 공개 상세 페이지를 읽어 일정·지역·본문을 수집하고 `data/vms.json`과 로컬 파일 실행용 `data/vms.js`에 저장한다.
 - 화면의 관심·숨김과 필터, 테마 설정은 브라우저 `localStorage`에 저장된다. 기존 1365 식별자는 유지하고 VMS는 `vms:` 접두어를 사용한다.
 
 ## 갱신 설정
