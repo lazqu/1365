@@ -1,5 +1,7 @@
 # 봉사활동 검색 확장 계획
 
+국제개발 NGO 목록의 구현과 후속 데이터 보완은 [별도 계획](NGO_DIRECTORY_PLAN.md)에 기록한다.
+
 ## 원천 데이터 현황 UI 및 로컬 갱신 메뉴
 
 작업 브랜치는 `fix/source-status-and-local-backfill`이다.

@@ -1,5 +1,11 @@
 # 자원봉사 검색 아키텍처
 
+## 국제개발 NGO 페이지
+
+`index.html`과 `ngo/index.html`은 상대 경로의 공통 메뉴와 `js/theme.js`를 사용한다. 테마는 동일한 브라우저 저장 키로 유지된다. NGO 페이지의 검색과 필터는 정적 JSON을 내려받은 뒤 브라우저에서 처리한다.
+
+`update_ngo_data.ps1`은 `data/ngo/source.csv`에서 공개 필드를 추리고, `data/ngo/participation.json`의 확인된 링크를 결합해 `data/ngo/directory.json`을 생성한다. GitHub Pages의 정적 배포는 이 생성물을 제공한다.
+
 ## 데이터 흐름
 
 1365와 VMS 데이터를 각각 수집해 저장소의 정적 파일로 배포한다. `index.html`은 브라우저에서 두 출처의 공고를 읽어 검색·정렬하고, 상세 화면과 원문 링크를 제공한다. `area_mapper.js`는 1365 지역 코드를 표시와 필터에 사용한다.
