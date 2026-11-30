@@ -1,0 +1,121 @@
+.ngo-page {
+  height: auto;
+  min-height: 100vh;
+  overflow: auto;
+}
+
+.ngo-main {
+  display: block;
+  max-width: 1400px;
+  overflow: visible;
+}
+
+.ngo-intro {
+  margin: 0.5rem 0 1.25rem;
+}
+
+.ngo-intro p, .ngo-note {
+  color: var(--text-muted);
+}
+
+.ngo-layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.ngo-filters, .ngo-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.ngo-filters {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.ngo-filters > label, .ngo-filters legend {
+  font-weight: 700;
+}
+
+.ngo-filters fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+.ngo-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+}
+
+.ngo-options label {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  min-height: 32px;
+}
+
+.ngo-filters input[type="search"], .ngo-filters button, .ngo-links a {
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid var(--glass-border);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  color: var(--text-main);
+  background: var(--bg-input);
+}
+
+.ngo-filters button, .ngo-card summary {
+  cursor: pointer;
+}
+
+.ngo-results {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0.65rem 0;
+  list-style: none;
+}
+
+.ngo-card dl {
+  margin: 0.35rem 0;
+}
+
+.ngo-card dl div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ngo-card dt {
+  flex: 0 0 6.8rem;
+  color: var(--text-muted);
+}
+
+.ngo-card details p {
+  white-space: pre-line;
+}
+
+.ngo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ngo-links a {
+  margin-top: 0.5rem;
+  text-decoration: none;
+  border-color: var(--accent-blue);
+}
+
+.ngo-links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .ngo-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

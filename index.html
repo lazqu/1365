@@ -17,7 +17,7 @@
   <script src="area_mapper.js"></script>
   <script src="data/1365.js"></script>
   <script src="data/vms.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=source-status-card">
+  <link rel="stylesheet" href="css/style.css?v=ngo-directory">
   <link rel="stylesheet" href="css/mobile.css">
   <style>
     .sort-popover { position: relative; }
@@ -40,6 +40,7 @@
     .sort-popover-content > .form-group { margin-bottom: 0; }
   </style>
   <script src="js/mobile-ui.js" defer></script>
+  <script src="js/theme.js" defer></script>
 </head>
 
 <body>
@@ -50,6 +51,10 @@
         <span class="brand-mark" aria-hidden="true">♥</span>
         <div class="brand-title">자원봉사 탐색기</div>
       </div>
+      <nav class="site-nav" aria-label="주 메뉴">
+        <a href="./" aria-current="page">봉사 공고</a>
+        <a href="ngo/">국제개발 NGO</a>
+      </nav>
       <button type="button" id="themeToggle" class="theme-toggle" role="switch" aria-label="라이트 모드" aria-checked="false">
         <span class="theme-toggle-label" aria-hidden="true">다크</span>
         <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
@@ -488,18 +493,6 @@
       return '#';
     }
 
-    const themeToggle = document.getElementById('themeToggle');
-    function updateThemeButton() {
-      const isLight = document.documentElement.dataset.theme === 'light';
-      themeToggle.setAttribute('aria-checked', String(isLight));
-    }
-    themeToggle.addEventListener('click', () => {
-      const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-      document.documentElement.dataset.theme = theme;
-      try { localStorage.setItem('volunteer_theme', theme); } catch (e) { }
-      updateThemeButton();
-    });
-    updateThemeButton();
     // Global State
     let windowRawData = [];
     let vmsItems = [];

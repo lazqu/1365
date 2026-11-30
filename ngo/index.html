@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>국제개발 NGO 찾기 | 자원봉사 탐색기</title>
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('volunteer_theme') || 'dark'; }
+    catch (e) { document.documentElement.dataset.theme = 'dark'; }
+  </script>
+  <link rel="stylesheet" href="../css/style.css?v=ngo-directory">
+  <link rel="stylesheet" href="../css/mobile.css">
+  <link rel="stylesheet" href="../css/ngo.css">
+  <script src="../js/theme.js" defer></script>
+  <script src="../js/ngo.js" defer></script>
+</head>
+<body class="ngo-page">
+  <header>
+    <div class="header-content">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">♥</span>
+        <div class="brand-title">자원봉사 탐색기</div>
+      </div>
+      <nav class="site-nav" aria-label="주 메뉴">
+        <a href="../">봉사 공고</a>
+        <a href="./" aria-current="page">국제개발 NGO</a>
+      </nav>
+      <button type="button" id="themeToggle" class="theme-toggle" role="switch" aria-label="라이트 모드" aria-checked="false">
+        <span class="theme-toggle-label" aria-hidden="true">다크</span>
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+        <span class="theme-toggle-label" aria-hidden="true">라이트</span>
+      </button>
+    </div>
+  </header>
+  <main class="ngo-main">
+    <div class="ngo-intro">
+      <h1>국제개발 NGO 찾기</h1>
+      <p>관심 있는 NGO를 찾아보세요. 자원봉사 모집 여부와 신청 방법은 각 단체의 공식 홈페이지에서 확인할 수 있습니다.</p>
+    </div>
+    <div class="ngo-layout">
+      <form id="ngo-filters" class="ngo-filters">
+        <label for="ngo-query">단체명 검색</label>
+        <input id="ngo-query" type="search" placeholder="단체명을 입력하세요">
+        <fieldset id="ngo-fields"><legend>사업 분야</legend><div class="ngo-options"></div></fieldset>
+        <fieldset id="ngo-regions"><legend>해외 사업 권역</legend><div class="ngo-options"></div></fieldset>
+        <button type="reset">필터 초기화</button>
+      </form>
+      <section aria-labelledby="ngo-results-title">
+        <h2 id="ngo-results-title">검색 결과</h2>
+        <p class="ngo-note">일부 단체의 정보는 보완 중입니다.</p>
+        <p id="ngo-status" role="status">단체 정보를 불러오는 중입니다.</p>
+        <ul id="ngo-results" class="ngo-results"></ul>
+        <p class="ngo-note">데이터 출처 · 제공받은 국제개발 NGO 목록(ngo_final.csv) · 기준일 미확인</p>
+      </section>
+    </div>
+  </main>
+  <template id="ngo-card">
+    <li class="ngo-card">
+      <h3></h3>
+      <dl>
+        <div><dt>사업 분야</dt><dd data-field="fields"></dd></div>
+        <div><dt>해외 사업 권역</dt><dd data-field="regions"></dd></div>
+        <div><dt>사무소 소재지</dt><dd data-field="office"></dd></div>
+      </dl>
+      <details hidden><summary>소개 펼치기</summary><p></p></details>
+      <div class="ngo-links">
+        <a data-link="website" hidden>공식 홈페이지 ↗</a>
+        <a data-link="participation" hidden>참여 안내 ↗</a>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
