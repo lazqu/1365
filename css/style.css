@@ -243,6 +243,35 @@ header {
   outline-offset: 2px;
 }
 
+.about-page {
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+}
+
+.about-main {
+  display: block;
+  max-width: 800px;
+  overflow: visible;
+}
+
+.about-article {
+  padding: clamp(1.25rem, 5vw, 2rem);
+}
+
+.about-article h1 {
+  font-size: clamp(1.4rem, 4vw, 1.85rem);
+}
+
+.about-article p {
+  margin-top: 1rem;
+}
+
+.about-article a {
+  color: var(--accent-blue);
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 640px) {
   .site-nav {
     order: 1;

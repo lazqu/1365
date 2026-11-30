@@ -4,6 +4,9 @@ const resultStatus = document.getElementById('ngo-status');
 const results = document.getElementById('ngo-results');
 const card = document.getElementById('ngo-card');
 const sort = document.getElementById('ngo-sort');
+const pageSizeControl = document.getElementById('ngo-page-size');
+const detail = document.getElementById('ngo-detail');
+const detailTitle = document.getElementById('ngo-detail-title');
 const resultsTitle = document.getElementById('ngo-results-title');
 const pager = document.querySelector('.ngo-pagination');
 const pageNumbers = document.getElementById('ngo-page-numbers');
@@ -15,7 +18,6 @@ const filterLabel = document.getElementById('ngo-filter-label');
 const filterState = document.getElementById('ngo-filter-state');
 const collator = new Intl.Collator('ko');
 const missing = '정보 미확인';
-const pageSize = 20;
 
 function setFiltersExpanded(expanded) {
   document.body.classList.toggle('ngo-filters-collapsed', !expanded);
@@ -43,26 +45,40 @@ function addOptions(entries, key, id) {
   }
 }
 
+function setLinks(container, entry) {
+  for (const link of container.querySelectorAll('[data-link]')) {
+    const url = entry[link.dataset.link];
+    link.hidden = !url || !/^https?:\/\//i.test(url);
+    if (link.hidden) link.removeAttribute('href');
+    else link.href = url;
+  }
+}
+
+function showDetail(entry, opener) {
+  detailTitle.textContent = entry.name;
+  for (const field of detail.querySelectorAll('[data-detail]')) {
+    const key = field.dataset.detail;
+    const value = entry[key];
+    const fallback = key === 'address' ? '등록 주소 미확인' : missing;
+    field.textContent = (Array.isArray(value) ? value.join(', ') : value) || fallback;
+  }
+  setLinks(detail, entry);
+  opener.focus({ preventScroll: true });
+  detail.showModal();
+  detail.scrollTop = 0;
+}
+
 function renderCard(entry) {
   const item = card.content.cloneNode(true);
   item.querySelector('h3').textContent = entry.name;
-  for (const key of ['fields', 'regions', 'office']) {
-    const value = entry[key];
-    item.querySelector('[data-field="' + key + '"]').textContent =
-      (Array.isArray(value) ? value.join(', ') : value) || missing;
+  for (const field of item.querySelectorAll('[data-field]')) {
+    const value = entry[field.dataset.field];
+    field.textContent = (Array.isArray(value) ? value.join(', ') : value) || missing;
   }
-  const details = item.querySelector('details');
-  if (entry.introduction) {
-    details.hidden = false;
-    details.querySelector('p').textContent = entry.introduction;
-  }
-  for (const link of item.querySelectorAll('[data-link]')) {
-    const url = entry[link.dataset.link];
-    if (url && /^https?:\/\//i.test(url)) {
-      link.href = url;
-      link.hidden = false;
-    }
-  }
+  const opener = item.querySelector('.ngo-detail-button');
+  opener.setAttribute('aria-label', entry.name + ' 상세보기');
+  opener.addEventListener('click', () => showDetail(entry, opener));
+  setLinks(item, entry);
   return item;
 }
 
@@ -86,6 +102,7 @@ async function loadDirectory() {
     const direction = sort.value === 'desc' ? -1 : 1;
     matches.sort((a, b) => direction * collator.compare(a.name, b.name));
 
+    const pageSize = Number(pageSizeControl.value);
     const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
     page = Math.min(page, totalPages);
     const start = (page - 1) * pageSize;
@@ -131,6 +148,7 @@ async function loadDirectory() {
   form.addEventListener('input', resetPage);
   form.addEventListener('reset', () => requestAnimationFrame(resetPage));
   sort.addEventListener('change', resetPage);
+  pageSizeControl.addEventListener('change', resetPage);
   previous.addEventListener('click', () => moveToPage(page - 1));
   next.addEventListener('click', () => moveToPage(page + 1));
   renderResults();

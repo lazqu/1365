@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>소개 | 자원봉사 탐색기</title>
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('volunteer_theme') || 'dark'; }
+    catch (e) { document.documentElement.dataset.theme = 'dark'; }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=ngo-details">
+  <link rel="stylesheet" href="../css/mobile.css">
+  <script src="../js/theme.js" defer></script>
+</head>
+<body class="about-page">
+  <header>
+    <div class="header-content">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">♥</span>
+        <div class="brand-title">자원봉사 탐색기</div>
+      </div>
+      <nav class="site-nav" aria-label="주 메뉴">
+        <a href="../">봉사 공고</a>
+        <a href="../ngo/">국제개발 NGO</a>
+        <a href="./" aria-current="page">소개</a>
+      </nav>
+      <button type="button" id="themeToggle" class="theme-toggle" role="switch" aria-label="라이트 모드" aria-checked="false">
+        <span class="theme-toggle-label" aria-hidden="true">다크</span>
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+        <span class="theme-toggle-label" aria-hidden="true">라이트</span>
+      </button>
+    </div>
+  </header>
+  <main class="about-main">
+    <article class="panel about-article">
+      <h1>자원봉사 탐색기를 만든 이유</h1>
+      <p>1365와 VMS의 봉사 공고를 한곳에서 검색하고 싶어 자원봉사 탐색기를 만들었습니다. 관심 있는 분야에서 활동하는 단체도 찾아볼 수 있도록 국제개발 NGO 목록을 추가했습니다.</p>
+      <p>앞으로는 찾고 싶은 활동과 단체에 더 쉽게 도달할 수 있도록 검색과 필터를 다듬고, 공개 자료에서 확인되는 단체 정보와 공식 참여 안내를 보완하려고 합니다.</p>
+      <p>사용하면서 불편했던 점이나 추가하면 좋을 기능이 있다면 이메일로 알려주세요.</p>
+      <p><a href="mailto:rkwowns@naver.com">rkwowns@naver.com</a></p>
+    </article>
+  </main>
+</body>
+</html>
