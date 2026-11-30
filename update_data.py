@@ -9,7 +9,7 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 import tempfile
 from datetime import datetime, timezone, timedelta
-from collection_summary import count_request
+from collection_summary import DailyLimitExceeded, count_request, stop_1365_requests
 
 KST = timezone(timedelta(hours=9))
 
@@ -122,8 +122,8 @@ def fetch_page(page_no=1, page_size=10000):
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
         print(f"[{datetime.now(KST).strftime('%Y-%m-%d %H:%M:%S')}] API 수집 요청 (page {page_no}, 시도 {attempt}/{MAX_ATTEMPTS})...")
+        count_request("1365-list-http")
         try:
-            count_request("1365-list-http")
             with urllib.request.urlopen(req, timeout=45) as response:
                 raw_data = response.read()
                 response_headers = dict(response.headers.items()) if hasattr(response, "headers") else {}
@@ -143,6 +143,8 @@ def fetch_page(page_no=1, page_size=10000):
                 )
                 raise
 
+            if (root.findtext("header/resultCode") or root.findtext(".//returnReasonCode")) == "22":
+                stop_1365_requests("1365 API 일일 호출 한도 초과")
             header = root.find("header")
             if header is None:
                 raise RuntimeError("API 응답에 header가 없습니다.")
@@ -164,6 +166,8 @@ def fetch_page(page_no=1, page_size=10000):
                 raise ValueError("API totalCount는 음수일 수 없습니다.")
             items = [xml_to_dict(item_node) for item_node in items_node.findall("item")]
             return items, total_count
+        except DailyLimitExceeded:
+            raise
         except (RuntimeError, ValueError) as e:
             # API error codes, missing fields and invalid totalCount are not
             # transient: preserve the response and keep the original failure.
@@ -177,7 +181,9 @@ def fetch_page(page_no=1, page_size=10000):
                     e.read(), dict(e.headers.items()) if e.headers else {}, e.code,
                     RuntimeError(f"API HTTP Error {e.code}: {e.reason}"), page_no, attempt,
                 )
-            if e.code != 429 and not 500 <= e.code < 600:
+            if e.code == 429:
+                stop_1365_requests("1365 API 호출 한도 초과 (HTTP 429)")
+            if not 500 <= e.code < 600:
                 raise RuntimeError(f"API HTTP Error {e.code}: {e.reason}") from e
             error = e
         except (urllib.error.URLError, OSError, ET.ParseError, UnicodeDecodeError) as e:
@@ -251,6 +257,27 @@ def write_data(output_data):
 
     data_dir = os.path.join(os.path.dirname(__file__), "data")
     os.makedirs(data_dir, exist_ok=True)
+    cache_path = os.path.join(data_dir, "1365-details.json")
+    cache = {}
+    if os.path.isfile(cache_path):
+        with open(cache_path, encoding="utf-8") as source:
+            cache = json.load(source)
+    detail_count = 0
+    detail_times = []
+    for item in output_data["items"]:
+        entry = cache.get(str(item.get("progrmRegistNo", "")), {})
+        if not entry.get("detail"):
+            continue
+        detail_count += 1
+        try:
+            checked = datetime.fromisoformat(entry.get("checkedAt") or "")
+        except (TypeError, ValueError):
+            continue
+        detail_times.append((checked if checked.tzinfo else checked.replace(tzinfo=KST)).astimezone(KST))
+    output_data["detailStatus"] = {
+        "count": detail_count,
+        "updatedAt": max(detail_times).isoformat() if detail_times else None,
+    }
     out_path = os.path.join(data_dir, "1365.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(output_data, f, ensure_ascii=False, indent=2)

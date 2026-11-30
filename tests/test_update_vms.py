@@ -185,6 +185,22 @@ class VmsCollectionTests(unittest.TestCase):
         resumed = json.loads(self.output.read_text(encoding="utf-8"))
         self.assertEqual(resumed["items"][1]["activityStart"], "2026-12-28")
 
+    def test_list_only_preserves_details_without_web_requests(self):
+        detail = {"seq": "1", "description": "old", "activityStart": "2026-12-28",
+                  "detailCheckedAt": "2026-11-29T12:00:00+09:00"}
+        self.output.write_text(json.dumps({"items": [detail]}), encoding="utf-8")
+        args = self.args.copy()
+        args[args.index("--detail-limit") + 1] = "0"
+        pages = [([{"seq": "1", "title": "new title"}, {"seq": "2"}], 2), ([], 0)]
+        with patch("sys.argv", args), patch.object(update_vms, "get_page", side_effect=pages), \
+                patch.object(update_vms, "get_schedule") as fetch:
+            self.assertEqual(update_vms.main(), 0)
+        fetch.assert_not_called()
+        saved = json.loads(self.output.read_text(encoding="utf-8"))
+        self.assertEqual(saved["items"][0]["title"], "new title")
+        self.assertEqual({key: saved["items"][0][key] for key in detail}, detail)
+        self.assertNotIn("detailCheckedAt", saved["items"][1])
+
     def test_failed_new_detail_does_not_block_next_new_record(self):
         pages = lambda *args: ([{"seq": "1"}, {"seq": "2"}], 2) if args[1] == "0101" else ([], 0)
         with patch("sys.argv", self.args), patch.object(update_vms, "get_page", side_effect=pages), \

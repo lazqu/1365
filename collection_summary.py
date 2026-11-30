@@ -5,6 +5,15 @@ import os
 from pathlib import Path
 
 
+class DailyLimitExceeded(RuntimeError):
+    """The request budget or the provider's quota was exhausted."""
+
+
+def stop_1365_requests(reason):
+    save_counters("1365-stop", {"reason": reason})
+    raise DailyLimitExceeded(reason)
+
+
 def counter_path(source):
     directory = os.environ.get("RUNNER_TEMP")
     return Path(directory) / f"volunteer-{source}-counters.json" if directory else None
@@ -20,6 +29,22 @@ def save_counters(source, counters):
 
 def count_request(source):
     path = counter_path(source)
+    budget = os.environ.get("V1365_HTTP_REQUEST_BUDGET")
+    sources = ("1365-list-http", "1365-detail-http")
+    if budget and source in sources:
+        if path is None:
+            raise DailyLimitExceeded("1365 요청 예산 기록 경로 없음")
+        counts = {}
+        for name in sources:
+            counter = counter_path(name)
+            try:
+                counts[name] = json.loads(counter.read_text(encoding="utf-8"))["requests"]
+            except FileNotFoundError:
+                counts[name] = 0
+        if sum(counts.values()) >= int(budget):
+            stop_1365_requests("1365 실행 HTTP 요청 예산 소진")
+        save_counters(source, {"requests": counts[source] + 1})
+        return
     if path:
         try:
             counters = json.loads(path.read_text(encoding="utf-8"))
@@ -50,6 +75,13 @@ def write_summary(source, data_path, cache_path=None, status="unknown", list_sta
         rows.append(("목록 API 결과", list_status))
     if web_status is not None:
         rows.append(("웹 보완 결과", web_status))
+    if source == "1365":
+        rows.append(("1365 전체 HTTP 요청", counters.get("list_http", 0) + counters.get("detail_http", 0)))
+        stop_path = counter_path("1365-stop")
+        if stop_path and stop_path.exists():
+            rows.append(("1365 API 중단 이유", json.loads(stop_path.read_text(encoding="utf-8"))["reason"]))
+    elif source == "vms":
+        rows.append(("갱신 방식", "목록 자동 갱신"))
     try:
         data = json.loads(Path(data_path).read_text(encoding="utf-8"))
         items = data["items"]

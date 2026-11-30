@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - name: VMS 목록과 상세 일정 수집
+      - name: VMS 목록 자동 갱신
         id: collect
         continue-on-error: true
         timeout-minutes: 90
@@ -32,7 +32,7 @@ jobs:
           python update_vms.py
           --areas 0101,0102,0103,0104,0105,0106,0107,0108,0109,0110,0111,0112,0113,0114,0115,0116,0117,0118
           --start 2000-01-01 --end 2099-12-31
-          --detail-limit 1000 --refresh-days 7 --delay 1
+          --detail-limit 0
       - name: VMS 수집 현황 요약
         if: always()
         continue-on-error: true

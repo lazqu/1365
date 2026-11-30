@@ -219449,5 +219449,9 @@ window.STATIC_1365_DATA = {
       "url": "https://1365.go.kr/vols/P9210/partcptn/timeCptn.do?type=show&progrmRegistNo=3545933",
       "yngbgsPosblAt": "Y"
     }
-  ]
+  ],
+  "detailStatus": {
+    "count": 9499,
+    "updatedAt": "2026-11-30T11:43:00.752891+09:00"
+  }
 };

@@ -10,18 +10,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from update_data import BASE_URL, INVALID_XML_CHARS, LISTING_FIELDS, SERVICE_KEY, write_data, xml_to_dict, listing_snapshot
-from collection_summary import save_counters, count_request
+from collection_summary import DailyLimitExceeded, save_counters, count_request, stop_1365_requests
 
-KST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent
-
-
-class DailyLimitExceeded(RuntimeError):
-    """The API gateway reported that the request quota was exhausted."""
 
 
 def fetch_detail(registration_number, *, probe=False):
@@ -48,7 +43,7 @@ def fetch_detail(registration_number, *, probe=False):
                 code_label = code if code and code.isascii() and code.isdigit() and len(code) <= 8 else "unknown"
                 print(f"1365 API result code: {code_label}")
             if code == "22":
-                raise DailyLimitExceeded("1365 API 일일 호출 한도 초과")
+                stop_1365_requests("1365 API 일일 호출 한도 초과")
             if code != "00":
                 raise RuntimeError(f"1365 상세 API 오류 ({code or '코드 없음'})")
             item = root.find("body/items/item")
@@ -62,7 +57,7 @@ def fetch_detail(registration_number, *, probe=False):
             if probe:
                 print(f"1365 API HTTP status: {error.code}")
             if error.code == 429:
-                raise DailyLimitExceeded("1365 API 호출 한도 초과") from None
+                stop_1365_requests("1365 API 호출 한도 초과 (HTTP 429)")
             if attempt == attempts - 1:
                 raise RuntimeError(f"상세정보 HTTP 오류 ({error.code})") from None
             time.sleep(2 ** attempt)
@@ -103,8 +98,7 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
     else:
         cache = {}
 
-    now = datetime.now(timezone.utc)
-    queues = [[], [], [], []]
+    queues = [[], []]
     items_by_number = {}
     for item in listings:
         number = str(item.get("progrmRegistNo") or "")
@@ -114,12 +108,8 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
         saved = cache.get(number, {})
         if not saved.get("detail"):
             queues[0].append(number)
-        elif saved.get("source") == "web":
-            queues[1].append(number)
         elif saved.get("listingChanged"):
-            queues[2].append(number)
-        elif item.get("progrmSttusSe") == "2" and (not item.get("noticeEndde") or item["noticeEndde"] >= now.astimezone(KST).strftime("%Y%m%d")):
-            queues[3].append(number)
+            queues[1].append(number)
 
     for queue in queues:
         queue.sort(key=lambda number: cache.get(number, {}).get("attemptedAt")
