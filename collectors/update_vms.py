@@ -24,6 +24,7 @@ from .collection_summary import save_counters
 KST = timezone(timedelta(hours=9))
 API_URL = "https://apis.data.go.kr/B460014/vmsdataview/getVollcolectionList"
 DETAIL_URL = "https://www.vms.or.kr/partspace/recruitView.do?seq="
+ACTIVITY_CATEGORY_PATH = ROOT / "data" / "vms-activity-categories.json"
 request_counters = {}
 
 
@@ -209,12 +210,31 @@ def probe_schedules(numbers):
     return 1 if failures else 0
 
 
+def apply_activity_category(item, previous, taxonomy):
+    """Keep confirmed categories for unchanged activity types and infer unique candidates."""
+    label = item.get("actTypeName")
+    previous_code = previous.get("activityMajorCode")
+    for field in ("activityMajorCode", "activityMajorSource"):
+        item.pop(field, None)
+    if (previous.get("actTypeName") == label
+            and previous.get("activityMajorSource") == "official"
+            and any(group["code"] == previous_code for group in taxonomy["groups"])):
+        item["activityMajorCode"] = previous_code
+        item["activityMajorSource"] = "official"
+        return
+    candidates = taxonomy["bySubcategory"].get(label, ())
+    if len(candidates) == 1:
+        item["activityMajorCode"] = candidates[0]
+        item["activityMajorSource"] = "mapping"
+
+
 def collect_listings(areas, start, end, old):
     load_env()
     key = os.environ.get("VMS_SERVICE_KEY")
     if not key:
         raise RuntimeError("VMS_SERVICE_KEY가 설정되지 않았습니다")
     previous = {str(item["seq"]): item for item in old.get("items", [])}
+    taxonomy = json.loads(ACTIVITY_CATEGORY_PATH.read_text(encoding="utf-8"))
     records = {}
     for area in areas:
         page = 1
@@ -229,6 +249,7 @@ def collect_listings(areas, start, end, old):
                     raise RuntimeError(f"지역 {area}의 공고 번호가 누락되었습니다")
                 old_item = previous.get(seq, {})
                 merged = {**old_item, **item, "url": DETAIL_URL + seq}
+                apply_activity_category(merged, old_item, taxonomy)
                 if old_item.get("detailCheckedAt") and any(old_item.get(k) != v for k, v in item.items()):
                     merged["listingChanged"] = True
                 records[seq] = merged
@@ -238,7 +259,8 @@ def collect_listings(areas, start, end, old):
             page += 1
         print(f"지역 {area}: {received}건")
     return {"updatedAt": datetime.now(KST).isoformat(), "totalCount": len(records),
-            "query": {"areas": areas, "start": start, "end": end}, "items": list(records.values())}
+            "query": {"areas": areas, "start": start, "end": end},
+            "activityCategories": taxonomy, "items": list(records.values())}
 
 
 def main():

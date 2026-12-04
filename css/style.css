@@ -440,7 +440,8 @@ main {
   margin-bottom: 1.1rem;
 }
 
-.form-group label {
+.form-group label,
+.vms-category-label {
   display: block;
   font-size: 0.85rem;
   font-weight: 600;
@@ -463,6 +464,76 @@ main {
   outline: none;
   border-color: var(--accent-blue);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.vms-category-picker {
+  position: relative;
+}
+
+.vms-category-picker summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.vms-category-picker summary::-webkit-details-marker {
+  display: none;
+}
+
+.vms-category-caption {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vms-category-menu {
+  max-height: min(19rem, 48vh);
+  margin-top: 0.35rem;
+  overflow: auto;
+  padding: 0.3rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-input);
+}
+
+.vms-category-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.vms-category-option:hover,
+.vms-category-option[aria-current] {
+  background: var(--bg-card);
+}
+
+.vms-category-option[aria-current] {
+  font-weight: 700;
+}
+
+.vms-category-option:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: -2px;
+}
+
+.vms-category-back {
+  color: var(--text-muted);
 }
 
 input[type="date"].form-control {
