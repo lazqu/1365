@@ -115,8 +115,8 @@ def write_summary(source, data_path, cache_path=None, status="unknown", list_sta
         if key in counters:
             rows.append((label, counters[key]))
     rows.append(("기준", "저장된 목록과 상세 캐시 기준. 요청 횟수에는 재시도가 포함됩니다."))
+    summary = f"## {source} 수집 현황\n\n| 항목 | 값 |\n|---|---:|\n"
+    summary += "".join(f"| {label} | {value} |\n" for label, value in rows) + "\n"
     with open(summary_path, "a", encoding="utf-8") as output:
-        output.write(f"## {source} 수집 현황\n\n| 항목 | 값 |\n|---|---:|\n")
-        for label, value in rows:
-            output.write(f"| {label} | {value} |\n")
-        output.write("\n")
+        output.write(summary)
+    print(summary, end="")
