@@ -1331,8 +1331,10 @@
           if (detailRegion && (sidoCode || area === '전남광주')) {
             const tokens = detailRegion.match(/[가-힣]+(?:시|군|구)/g) || [];
             const matches = [...new Set(tokens.flatMap(token => districtCodes.get(token) || []))];
-            const eligible = sidoCode ? matches.filter(code => code.startsWith(sidoCode + '_')) : matches;
-            if (eligible.length === 1 && (sidoCode || /^(6290000|6460000)_/.test(eligible[0]))) {
+            const eligible = sidoCode
+              ? matches.filter(code => code.startsWith(sidoCode + '_'))
+              : matches.filter(code => /^(6290000|6460000)_/.test(code));
+            if (eligible.length === 1) {
               [sidoCode, gugunCode] = eligible[0].split('_');
             }
           }
@@ -1342,7 +1344,10 @@
             source: 'vms', progrmRegistNo: 'vms:' + item.seq,
             vmsCategory: item.actTypeName || '',
             progrmSj: titleDecoder.value, nanmmbyNm: item.reqName || item.centName || '',
-            locationName: detailRegion || area || '지역 확인 필요', sidoCd: sidoCode, gugunCd: gugunCode,
+            locationName: area === '전남광주' && !sidoCode
+              ? '전남광주 · 지역 확인 필요'
+              : detailRegion || area || '지역 확인 필요',
+            sidoCd: sidoCode, gugunCd: gugunCode,
             actPlace: item.place || '', progrmCn: item.description || '', progrmSttusSe: item.status === '1' ? '2' : '3',
             yngbgsPosblAt: item.teenager || '', rcritNmpr: item.reqCnt || '', appTotal: item.partCnt || '',
             progrmBgnde: (item.activityStart || '').replace(/-/g, ''),

@@ -9,9 +9,15 @@ class DailyLimitExceeded(RuntimeError):
     """The request budget or the provider's quota was exhausted."""
 
 
-def stop_1365_requests(reason):
+class RequestBudgetExhausted(DailyLimitExceeded):
+    """The local request budget stopped a request before it was sent."""
+
+    retry_blocked = False
+
+
+def stop_1365_requests(reason, error_type=DailyLimitExceeded):
     save_counters("1365-stop", {"reason": reason})
-    raise DailyLimitExceeded(reason)
+    raise error_type(reason)
 
 
 def counter_path(source):
@@ -42,7 +48,7 @@ def count_request(source):
             except FileNotFoundError:
                 counts[name] = 0
         if sum(counts.values()) >= int(budget):
-            stop_1365_requests("1365 실행 HTTP 요청 예산 소진")
+            stop_1365_requests("1365 실행 HTTP 요청 예산 소진", RequestBudgetExhausted)
         save_counters(source, {"requests": counts[source] + 1})
         return
     if path:
@@ -115,8 +121,8 @@ def write_summary(source, data_path, cache_path=None, status="unknown", list_sta
         if key in counters:
             rows.append((label, counters[key]))
     rows.append(("기준", "저장된 목록과 상세 캐시 기준. 요청 횟수에는 재시도가 포함됩니다."))
+    summary = f"## {source} 수집 현황\n\n| 항목 | 값 |\n|---|---:|\n"
+    summary += "".join(f"| {label} | {value} |\n" for label, value in rows) + "\n"
     with open(summary_path, "a", encoding="utf-8") as output:
-        output.write(f"## {source} 수집 현황\n\n| 항목 | 값 |\n|---|---:|\n")
-        for label, value in rows:
-            output.write(f"| {label} | {value} |\n")
-        output.write("\n")
+        output.write(summary)
+    print(summary, end="")
