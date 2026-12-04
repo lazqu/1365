@@ -441,7 +441,7 @@ main {
 }
 
 .form-group label,
-.vms-category-label {
+.activity-field-label {
   display: block;
   font-size: 0.85rem;
   font-weight: 600;
@@ -466,40 +466,81 @@ main {
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
 
-.vms-category-picker {
-  position: relative;
-}
-
-.vms-category-picker summary {
+.activity-field-trigger {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   min-height: 44px;
-  list-style: none;
+  font-family: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.vms-category-picker summary::-webkit-details-marker {
-  display: none;
+.activity-field-trigger[aria-expanded="true"] {
+  border-color: var(--accent-blue);
 }
 
-.vms-category-caption {
+.activity-field-caption {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.vms-category-menu {
-  max-height: min(19rem, 48vh);
-  margin-top: 0.35rem;
-  overflow: auto;
-  padding: 0.3rem;
+.activity-field-dialog {
+  position: fixed;
+  inset: auto;
+  z-index: 900;
+  box-sizing: border-box;
+  width: 19rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--bg-input);
+  color: var(--text-main);
+  box-shadow: var(--shadow);
 }
 
-.vms-category-option {
+.activity-field-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.activity-field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.85rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.activity-field-heading h2 {
+  margin: 0;
+  font-size: 0.93rem;
+}
+
+.activity-field-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+.activity-field-options {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.3rem;
+}
+
+.activity-field-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -518,22 +559,44 @@ main {
   cursor: pointer;
 }
 
-.vms-category-option:hover,
-.vms-category-option[aria-current] {
+.activity-field-close:hover,
+.activity-field-option:hover,
+.activity-field-option[aria-current] {
   background: var(--bg-card);
 }
 
-.vms-category-option[aria-current] {
+.activity-field-option[aria-current] {
   font-weight: 700;
 }
 
-.vms-category-option:focus-visible {
+.activity-field-close:focus-visible,
+.activity-field-option:focus-visible {
   outline: 2px solid var(--accent-blue);
   outline-offset: -2px;
 }
 
-.vms-category-back {
+.activity-field-back {
   color: var(--text-muted);
+}
+
+@media (max-width: 1024px) {
+  html:has(.activity-field-dialog:modal),
+  body:has(.activity-field-dialog:modal) {
+    overflow: hidden;
+  }
+
+  .activity-field-dialog {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: min(32rem, 78vh);
+    max-height: min(32rem, 78dvh);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .activity-field-dialog::backdrop {
+    background: rgba(2, 6, 23, 0.48);
+  }
 }
 
 input[type="date"].form-control {

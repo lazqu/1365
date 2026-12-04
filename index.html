@@ -17,8 +17,8 @@
   <script src="area_mapper.js"></script>
   <script src="data/1365.js"></script>
   <script src="data/vms.js"></script>
-  <script src="js/vms-category-picker.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=compass">
+  <script src="js/vms-category-picker.js?v=field-dialog"></script>
+  <link rel="stylesheet" href="css/style.css?v=field-dialog">
   <link rel="stylesheet" href="css/mobile.css">
   <style>
     .sort-popover { position: relative; }
@@ -235,18 +235,23 @@
 
         <div class="form-group">
           <div id="category1365Group">
-            <label for="serviceCategory">1365 봉사 분야</label>
-            <select id="serviceCategory" class="form-control"><option value="">전체 분야</option></select>
+            <span class="activity-field-label" id="serviceCategoryLabel">1365 봉사 분야</span>
+            <select id="serviceCategory" hidden><option value="">전체 분야</option></select>
+            <button type="button" class="form-control activity-field-trigger" id="serviceCategoryTrigger"
+              aria-labelledby="serviceCategoryLabel serviceCategoryCaption" aria-haspopup="dialog"
+              aria-expanded="false" aria-controls="activityFieldDialog">
+              <span class="activity-field-caption" id="serviceCategoryCaption">전체 분야</span>
+              <span aria-hidden="true">▾</span>
+            </button>
           </div>
           <div id="categoryVmsGroup">
-            <span class="vms-category-label" id="vmsCategoryLabel">VMS 활동 분야</span>
-            <details class="vms-category-picker" id="vmsCategoryPicker">
-              <summary class="form-control" aria-labelledby="vmsCategoryLabel vmsCategoryCaption" aria-expanded="false" aria-controls="vmsCategoryOptions">
-                <span class="vms-category-caption" id="vmsCategoryCaption">전체 분야</span>
-                <span aria-hidden="true">▾</span>
-              </summary>
-              <div class="vms-category-menu" id="vmsCategoryOptions"></div>
-            </details>
+            <span class="activity-field-label" id="vmsCategoryLabel">VMS 활동 분야</span>
+            <button type="button" class="form-control activity-field-trigger" id="vmsCategoryTrigger"
+              aria-labelledby="vmsCategoryLabel vmsCategoryCaption" aria-haspopup="dialog"
+              aria-expanded="false" aria-controls="activityFieldDialog">
+              <span class="activity-field-caption" id="vmsCategoryCaption">전체 분야</span>
+              <span aria-hidden="true">▾</span>
+            </button>
           </div>
           <small>전체 탭에서 분야를 선택하면 선택한 출처의 분야에 해당하는 공고만 표시됩니다.</small>
         </div>
@@ -487,6 +492,14 @@
     </div>
   </div>
 
+  <dialog id="activityFieldDialog" class="activity-field-dialog" aria-labelledby="activityFieldTitle">
+    <div class="activity-field-heading">
+      <h2 id="activityFieldTitle"></h2>
+      <button type="button" id="activityFieldClose" class="activity-field-close" aria-label="분야 선택 닫기">×</button>
+    </div>
+    <div id="activityFieldOptions" class="activity-field-options"></div>
+  </dialog>
+
   <script>
     function escapeText(value) {
       return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -509,10 +522,29 @@
     let windowRawData = [];
     let vmsItems = [];
     let sourceFilter = 'all';
-    const vmsCategoryPicker = new VmsCategoryPicker(
-      document.getElementById('vmsCategoryPicker'), () => applyFiltersAndRender());
+    const activityFieldDialog = new ActivityFieldDialog(document.getElementById('activityFieldDialog'));
+    const serviceCategorySelect = document.getElementById('serviceCategory');
+    const serviceCategoryTrigger = document.getElementById('serviceCategoryTrigger');
+    function updateServiceCategoryCaption() {
+      document.getElementById('serviceCategoryCaption').textContent =
+        serviceCategorySelect.selectedOptions[0]?.textContent || '전체 분야';
+    }
+    serviceCategoryTrigger.addEventListener('click', () => {
+      activityFieldDialog.open(serviceCategoryTrigger, document.getElementById('serviceCategoryLabel').textContent, () => {
+        for (const option of serviceCategorySelect.options) {
+          activityFieldDialog.addOption(option.textContent, () => {
+            serviceCategorySelect.value = option.value;
+            activityFieldDialog.close(true);
+            serviceCategorySelect.dispatchEvent(new Event('change'));
+          }, { current: serviceCategorySelect.value === option.value });
+        }
+      });
+    });
+    const vmsCategoryPicker = new VmsCategoryPicker(document.getElementById('vmsCategoryTrigger'),
+      activityFieldDialog, () => applyFiltersAndRender());
     document.querySelectorAll('[data-source]').forEach(button => {
       button.addEventListener('click', () => {
+        activityFieldDialog.close();
         sourceFilter = button.dataset.source;
         document.getElementById('category1365Group').hidden = sourceFilter === 'vms';
         document.getElementById('categoryVmsGroup').hidden = sourceFilter === '1365';
@@ -838,6 +870,7 @@
         const state = JSON.parse(saved);
         document.getElementById('serviceCategory').dataset.saved = state.serviceCategory || '';
         document.getElementById('serviceCategory').value = state.serviceCategory || '';
+        updateServiceCategoryCaption();
         vmsCategoryPicker.restore(state.vmsMajorCategory, state.vmsCategory);
 
         if (Array.isArray(state.selectedRegions)) {
@@ -936,8 +969,9 @@
       document.getElementById('hideExpired').checked = false;
       document.getElementById('serviceCategory').value = '';
       document.getElementById('serviceCategory').dataset.saved = '';
+      updateServiceCategoryCaption();
       vmsCategoryPicker.restore('', '');
-      vmsCategoryPicker.close();
+      activityFieldDialog.close();
       document.querySelectorAll('#keywordFields input').forEach(el => { el.checked = el.value === 'progrmSj'; });
 
       const sido = document.getElementById('sidoSelect');
@@ -1288,6 +1322,7 @@
       categorySelect.replaceChildren(new Option('전체 분야', ''));
       [...new Set(items.map(item => item.srvcClCode).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko')).forEach(name => categorySelect.add(new Option(name, name)));
       categorySelect.value = categoryValue;
+      updateServiceCategoryCaption();
       latestTotalCount = windowRawData.length;
       const tElem = document.getElementById('totalCount');
       if (tElem) tElem.textContent = latestTotalCount.toLocaleString();
@@ -2162,6 +2197,7 @@
     // 1. 체크박스 / 드롭다운 / 날짜 ➔ 클릭 즉시 0초 실시간반영
     document.getElementById('serviceCategory').addEventListener('change', event => {
       event.target.dataset.saved = event.target.value;
+      updateServiceCategoryCaption();
     });
     ['recruitingOnly', 'adultPosbl', 'youthPosbl', 'hideExpired', 'serviceCategory', 'sidoSelect', 'useKwds', 'useTargetDate', 'useSorting', 'targetDate'].forEach(id => {
       const el = document.getElementById(id);
