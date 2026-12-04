@@ -201,6 +201,37 @@ class VmsCollectionTests(unittest.TestCase):
         self.assertEqual({key: saved["items"][0][key] for key in detail}, detail)
         self.assertNotIn("detailCheckedAt", saved["items"][1])
 
+    def test_list_refresh_preserves_confirmed_categories_and_maps_new_items_offline(self):
+        life_support = "생활지원(식사,목욕,세탁,간병,이미용 등)"
+        old = {
+            "items": [
+                {"seq": seq, "actTypeName": life_support,
+                 "activityMajorCode": "02", "activityMajorSource": "official"}
+                for seq in ("1", "2")
+            ]
+        }
+        records = [
+            {"seq": "1", "actTypeName": life_support},
+            {"seq": "2", "actTypeName": "업무보조"},
+            {"seq": "3", "actTypeName": "환경보호(동식물보호,쓰레기분리수거 등)"},
+            {"seq": "4", "actTypeName": life_support},
+            {"seq": "5", "actTypeName": "미분류 활동"},
+        ]
+        with patch.object(update_vms, "get_page", return_value=(records, len(records))), \
+                patch.object(update_vms, "get_schedule") as fetch:
+            output = update_vms.collect_listings(["0101"], "2000-01-01", "2099-12-31", old)
+        fetch.assert_not_called()
+        self.assertEqual(output["activityCategories"]["bySubcategory"][life_support], ["01", "02"])
+        self.assertEqual(
+            [(item["actTypeName"], item.get("activityMajorCode"), item.get("activityMajorSource"))
+             for item in output["items"]],
+            [(records[0]["actTypeName"], "02", "official"),
+             (records[1]["actTypeName"], "01", "mapping"),
+             (records[2]["actTypeName"], "04", "mapping"),
+             (records[3]["actTypeName"], None, None),
+             (records[4]["actTypeName"], None, None)],
+        )
+
     def test_failed_new_detail_does_not_block_next_new_record(self):
         pages = lambda *args: ([{"seq": "1"}, {"seq": "2"}], 2) if args[1] == "0101" else ([], 0)
         with patch("sys.argv", self.args), patch.object(update_vms, "get_page", side_effect=pages), \
