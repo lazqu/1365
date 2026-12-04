@@ -17,6 +17,7 @@
   <script src="area_mapper.js"></script>
   <script src="data/1365.js"></script>
   <script src="data/vms.js"></script>
+  <script src="js/vms-category-picker.js"></script>
   <link rel="stylesheet" href="css/style.css?v=compass">
   <link rel="stylesheet" href="css/mobile.css">
   <style>
@@ -238,8 +239,14 @@
             <select id="serviceCategory" class="form-control"><option value="">전체 분야</option></select>
           </div>
           <div id="categoryVmsGroup">
-            <label for="vmsCategory">VMS 활동 분야</label>
-            <select id="vmsCategory" class="form-control"><option value="">전체 분야</option></select>
+            <span class="vms-category-label" id="vmsCategoryLabel">VMS 활동 분야</span>
+            <details class="vms-category-picker" id="vmsCategoryPicker">
+              <summary class="form-control" aria-labelledby="vmsCategoryLabel vmsCategoryCaption" aria-expanded="false" aria-controls="vmsCategoryOptions">
+                <span class="vms-category-caption" id="vmsCategoryCaption">전체 분야</span>
+                <span aria-hidden="true">▾</span>
+              </summary>
+              <div class="vms-category-menu" id="vmsCategoryOptions"></div>
+            </details>
           </div>
           <small>전체 탭에서 분야를 선택하면 선택한 출처의 분야에 해당하는 공고만 표시됩니다.</small>
         </div>
@@ -374,6 +381,10 @@
           <strong>지역 위치 (Location)</strong>
           <span id="mLocName">-</span>
         </div>
+        <div class="detail-item" id="mVmsCategoryRow" hidden>
+          <strong>VMS 활동 분야</strong>
+          <span id="mVmsCategory">-</span>
+        </div>
         <div class="detail-item">
           <strong>📢 모집 기간</strong>
           <span id="mNoticePeriod" style="color: var(--accent-amber); font-weight: 600;">-</span>
@@ -498,6 +509,8 @@
     let windowRawData = [];
     let vmsItems = [];
     let sourceFilter = 'all';
+    const vmsCategoryPicker = new VmsCategoryPicker(
+      document.getElementById('vmsCategoryPicker'), () => applyFiltersAndRender());
     document.querySelectorAll('[data-source]').forEach(button => {
       button.addEventListener('click', () => {
         sourceFilter = button.dataset.source;
@@ -798,7 +811,8 @@
           youthPosbl: document.getElementById('youthPosbl')?.checked || false,
           selectedRegions,
           serviceCategory: document.getElementById('serviceCategory').value || document.getElementById('serviceCategory').dataset.saved || '',
-          vmsCategory: document.getElementById('vmsCategory').value || document.getElementById('vmsCategory').dataset.saved || '',
+          vmsCategory: vmsCategoryPicker.subcategory,
+          vmsMajorCategory: vmsCategoryPicker.majorCode,
           hideExpired: document.getElementById('hideExpired')?.checked || false,
           keywordFields: Array.from(document.querySelectorAll('#keywordFields input:checked'), el => el.value),
           sidoSelect: document.getElementById('sidoSelect')?.value || '',
@@ -824,8 +838,7 @@
         const state = JSON.parse(saved);
         document.getElementById('serviceCategory').dataset.saved = state.serviceCategory || '';
         document.getElementById('serviceCategory').value = state.serviceCategory || '';
-        document.getElementById('vmsCategory').dataset.saved = state.vmsCategory || '';
-        document.getElementById('vmsCategory').value = state.vmsCategory || '';
+        vmsCategoryPicker.restore(state.vmsMajorCategory, state.vmsCategory);
 
         if (Array.isArray(state.selectedRegions)) {
           selectedRegions = state.selectedRegions.filter(r => r && AREA_MAPPER.SIDO_MAP[r.sido]);
@@ -923,8 +936,8 @@
       document.getElementById('hideExpired').checked = false;
       document.getElementById('serviceCategory').value = '';
       document.getElementById('serviceCategory').dataset.saved = '';
-      document.getElementById('vmsCategory').value = '';
-      document.getElementById('vmsCategory').dataset.saved = '';
+      vmsCategoryPicker.restore('', '');
+      vmsCategoryPicker.close();
       document.querySelectorAll('#keywordFields input').forEach(el => { el.checked = el.value === 'progrmSj'; });
 
       const sido = document.getElementById('sidoSelect');
@@ -1343,6 +1356,7 @@
           return {
             source: 'vms', progrmRegistNo: 'vms:' + item.seq,
             vmsCategory: item.actTypeName || '',
+            vmsMajorCategory: item.activityMajorCode || '',
             progrmSj: titleDecoder.value, nanmmbyNm: item.reqName || item.centName || '',
             locationName: area === '전남광주' && !sidoCode
               ? '전남광주 · 지역 확인 필요'
@@ -1358,13 +1372,7 @@
           };
         });
         windowRawData = windowRawData.filter(item => item.source !== 'vms').concat(vmsItems);
-        const categorySelect = document.getElementById('vmsCategory');
-        const categoryValue = categorySelect.value || categorySelect.dataset.saved || '';
-        categorySelect.replaceChildren(new Option('전체 분야', ''));
-        [...new Set(vmsItems.map(item => item.vmsCategory).filter(Boolean))]
-          .sort((a, b) => a.localeCompare(b, 'ko'))
-          .forEach(name => categorySelect.add(new Option(name, name)));
-        categorySelect.value = categoryValue;
+        vmsCategoryPicker.setData(data.activityCategories || window.STATIC_VMS_DATA?.activityCategories, vmsItems);
         latestTotalCount = windowRawData.length;
         const detailTimes = data.items
           .map(item => updateTimestamp(item.detailCheckedAt))
@@ -1668,9 +1676,8 @@
       const youthPosbl = document.getElementById('youthPosbl')?.checked || false;
       const hideExpired = document.getElementById('hideExpired').checked;
       const serviceCategory = document.getElementById('serviceCategory').value;
-      const vmsCategory = document.getElementById('vmsCategory').value;
       const active1365Category = sourceFilter !== 'vms' && serviceCategory;
-      const activeVmsCategory = sourceFilter !== '1365' && vmsCategory;
+      const activeVmsCategory = sourceFilter !== '1365' && vmsCategoryPicker.active;
       const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date()).replace(/-/g, '');
       const keywordFields = Array.from(document.querySelectorAll('#keywordFields input:checked'), el => el.value);
       const normalizeKeyword = value => String(value || '').normalize('NFC').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
@@ -1714,7 +1721,7 @@
         if (hideExpired && /^\d{8}$/.test(item.noticeEndde || '') && item.noticeEndde < today) return false;
         if (active1365Category || activeVmsCategory) {
           const matchesCategory = item.source === 'vms'
-            ? activeVmsCategory && item.vmsCategory === activeVmsCategory
+            ? activeVmsCategory && vmsCategoryPicker.matches(item)
             : active1365Category && item.srvcClCode === active1365Category;
           if (!matchesCategory) return false;
         }
@@ -1862,7 +1869,7 @@
       if (adultPosbl) badges.push('<span class="tag tag-emerald">✓ 성인가능</span>');
       if (youthPosbl) badges.push('<span class="tag tag-emerald">✓ 청소년가능</span>');
       if (active1365Category) badges.push(`<span class="tag tag-blue">1365 분야: ${escapeText(active1365Category)}</span>`);
-      if (activeVmsCategory) badges.push(`<span class="tag tag-blue">VMS 분야: ${escapeText(activeVmsCategory)}</span>`);
+      if (activeVmsCategory) badges.push(`<span class="tag tag-blue">VMS 분야: ${escapeText(vmsCategoryPicker.label)}</span>`);
       if (locText) badges.push(`<span class="tag tag-amber">📍 지역: ${escapeText(locText)}</span>`);
       if (useKwds && includeKwds.length > 0) badges.push(`<span class="tag tag-purple">🔍 포함: ${escapeText(includeKwds.join(', '))}</span>`);
       if (useKwds && excludeKwds.length > 0) badges.push(`<span class="tag tag-amber" style="color:#f43f5e; border-color:#f43f5e;">🚫 제외: ${escapeText(excludeKwds.join(', '))}</span>`);
@@ -1955,7 +1962,7 @@
           actTime = `${escapeText(item.actEndTm)}시 종료`;
         }
         const locName = escapeText(item.locationName || '지역 확인 필요');
-        const category = escapeText((item.source === 'vms' ? item.vmsCategory : item.srvcClCode) || '미제공');
+        const category = escapeText((item.source === 'vms' ? vmsCategoryPicker.itemLabel(item) : item.srvcClCode) || '미제공');
         const adult = item.adultPosblAt === 'Y' ? '<span class="tag tag-blue">성인가능</span>' : '';
         const youth = item.yngbgsPosblAt === 'Y' ? '<span class="tag tag-emerald">청소년가능</span>' : '';
 
@@ -2098,6 +2105,7 @@
       modal.classList.add('active');
 
       const d = windowRawData.find(it => String(it.progrmRegistNo) === String(regNo)) || bookmarkDetails[regNo];
+      document.getElementById('mVmsCategoryRow').hidden = d?.source !== 'vms';
       if (d) {
         document.getElementById('mTitle').textContent = d.progrmSj || '자원봉사 상세';
         document.getElementById('mRegNo').textContent = d.progrmRegistNo || '-';
@@ -2107,6 +2115,7 @@
 
         document.getElementById('mMnnstNm').textContent = mnnst || cleanAgencyName(nanm);
         document.getElementById('mLocName').textContent = d.locationName || '-';
+        if (d.source === 'vms') document.getElementById('mVmsCategory').textContent = vmsCategoryPicker.itemLabel(d, true);
 
         const dDayInfo = calculateDDay(d.noticeEndde);
         const dDayStr = dDayInfo ? ` [${dDayInfo.label}]` : '';
@@ -2151,11 +2160,10 @@
     }
 
     // 1. 체크박스 / 드롭다운 / 날짜 ➔ 클릭 즉시 0초 실시간반영
-    ['serviceCategory', 'vmsCategory'].forEach(id => {
-      const select = document.getElementById(id);
-      select.addEventListener('change', () => { select.dataset.saved = select.value; });
+    document.getElementById('serviceCategory').addEventListener('change', event => {
+      event.target.dataset.saved = event.target.value;
     });
-    ['recruitingOnly', 'adultPosbl', 'youthPosbl', 'hideExpired', 'serviceCategory', 'vmsCategory', 'sidoSelect', 'useKwds', 'useTargetDate', 'useSorting', 'targetDate'].forEach(id => {
+    ['recruitingOnly', 'adultPosbl', 'youthPosbl', 'hideExpired', 'serviceCategory', 'sidoSelect', 'useKwds', 'useTargetDate', 'useSorting', 'targetDate'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('change', applyFiltersAndRender);
     });
