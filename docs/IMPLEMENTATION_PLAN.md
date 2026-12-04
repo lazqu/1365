@@ -7,7 +7,7 @@
 - [PR #22](https://github.com/lazqu/volunteer-hub/pull/22)는 단위 테스트 50건과 전남·광주 공고 325건 검증 후 `main`에 병합했다. [Pages 배포](https://github.com/lazqu/volunteer-hub/actions/runs/47395103667)가 성공했고 공개 `index.html`과 두 출처의 JSON이 `main`과 일치했다. 이 검증에 1365 API를 호출하지 않았다.
 - VMS 활동 분야는 [PR #23](https://github.com/lazqu/volunteer-hub/pull/23)에서 구현했다. 현재 목록 4,897건 중 4,827건의 대분류를 공식 웹 목록에서 공고 번호로 확인했고, 66건은 단일 후보표로 분류했다. 대분류가 미확인인 생활지원 4건은 시설봉사와 재가봉사 양쪽 검색에 포함한다. 정기 갱신은 확인값과 후보표를 사용한다. 단위 테스트 51건과 Chrome 데스크톱·320px에서 계층 메뉴, 키보드 조작, 저장 필터 복원과 중복 방지를 확인했다.
 - PR #22 병합 후 1365 자동 갱신 검증은 기존 예약 실행을 사용한다. 06:25 KST부터 실행 로그와 Pages 데이터만 확인하는 일회성 작업을 등록했다. 검증 결과는 로컬 `%LOCALAPPDATA%\VolunteerHub\1365-verification-20261205.txt`에 남긴다. 검증용 수동 수집은 실행하지 않았다.
-- 별도 워크트리 `.worktrees/local-detail-backfill`에서 로컬 메뉴 1번을 실행했다. 1365는 빈 상세가 0건이었고, VMS는 빈 상세 466건을 모두 채워 실패 0건으로 끝났다. 최신 `main`과 공고 번호를 대조해 기존 상세 4,431건과 목록이 유지되는지 확인했다. VMS의 JSON과 JavaScript 내용이 일치한다. 해당 두 파일은 로컬 워크트리에 보관했다. API 호출은 없었다.
+- 별도 워크트리 `.worktrees/local-detail-backfill`에서 로컬 메뉴 1번을 실행했다. 1365는 빈 상세가 0건이었고, VMS는 빈 상세 466건을 모두 채워 실패 0건으로 끝났다. 공고 번호로 [PR #23](https://github.com/lazqu/volunteer-hub/pull/23)의 데이터와 연결해 활동 분야 정보와 기존 상세 4,431건을 유지하고 신규 상세만 추가했다. 4,897건 모두 상세 본문이 있고 VMS JSON과 JavaScript 내용이 일치한다. API 호출은 없었다.
 
 ## 2026-12-05 후속 검증
 
