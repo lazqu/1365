@@ -23,11 +23,29 @@ class DetailTests(unittest.TestCase):
                     urllib.error.URLError("timeout"),
                 ]) as urlopen, patch("time.sleep"):
             update_data.fetch_page()
-            with self.assertRaisesRegex(collector.DailyLimitExceeded, "예산 소진"):
+            with self.assertRaisesRegex(collector.RequestBudgetExhausted, "예산 소진") as exhausted:
                 collector.fetch_detail("1")
+            self.assertTrue(exhausted.exception.retry_blocked)
             self.assertEqual(urlopen.call_count, 2)
             stop = Path(directory) / "volunteer-1365-stop-counters.json"
             self.assertIn("예산 소진", json.loads(stop.read_text(encoding="utf-8"))["reason"])
+
+    def test_local_budget_stop_does_not_count_unsent_detail_as_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            listings, cache = root / "data.json", root / "cache.json"
+            listings.write_text(json.dumps({"items": [{"progrmRegistNo": "1"},
+                                                       {"progrmRegistNo": "2"}]}), encoding="utf-8")
+            response = (b"<response><header><resultCode>00</resultCode></header><body><items>"
+                        b"<item><progrmRegistNo>1</progrmRegistNo></item></items></body></response>")
+            with patch.dict("os.environ", {"RUNNER_TEMP": directory, "V1365_HTTP_REQUEST_BUDGET": "1"}), \
+                    patch.object(collector, "SERVICE_KEY", "test"), \
+                    patch("urllib.request.urlopen", return_value=io.BytesIO(response)) as urlopen:
+                self.assertEqual(collector.collect(listings, cache, 2, 7, 0), 0)
+            self.assertEqual(urlopen.call_count, 1)
+            counters = json.loads((root / "volunteer-1365-counters.json").read_text(encoding="utf-8"))
+            self.assertEqual((counters["attempted"], counters["succeeded"], counters["failed"]), (1, 1, 0))
+            self.assertEqual(counters["new_remaining"], 1)
 
     def test_summary_reports_actual_results_after_quota_failure(self):
         with tempfile.TemporaryDirectory() as directory:

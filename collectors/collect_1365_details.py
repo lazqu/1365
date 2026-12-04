@@ -15,7 +15,9 @@ from pathlib import Path
 
 from . import ROOT
 from .update_data import BASE_URL, INVALID_XML_CHARS, LISTING_FIELDS, SERVICE_KEY, write_data, xml_to_dict, listing_snapshot
-from .collection_summary import DailyLimitExceeded, save_counters, count_request, stop_1365_requests
+from .collection_summary import (
+    DailyLimitExceeded, RequestBudgetExhausted, save_counters, count_request, stop_1365_requests,
+)
 
 
 def fetch_detail(registration_number, *, probe=False):
@@ -52,6 +54,9 @@ def fetch_detail(registration_number, *, probe=False):
             if str(detail.get("progrmRegistNo")) != str(registration_number):
                 raise RuntimeError("상세정보의 공고 번호가 일치하지 않습니다")
             return detail
+        except RequestBudgetExhausted as error:
+            error.retry_blocked = attempt > 0
+            raise
         except urllib.error.HTTPError as error:
             if probe:
                 print(f"1365 API HTTP status: {error.code}")
@@ -141,6 +146,15 @@ def collect(list_path, cache_path, limit, refresh_days, delay):
             else:
                 counters["stale_remaining"] -= 1
             save_counters("1365", counters)
+        except RequestBudgetExhausted as error:
+            if error.retry_blocked:
+                failed += 1
+            else:
+                attempted -= 1
+            counters.update(attempted=attempted, failed=failed)
+            save_counters("1365", counters)
+            print(f"[INFO] {error}; 수집을 종료합니다.")
+            break
         except DailyLimitExceeded as error:
             failed += 1
             counters["failed"] = failed
